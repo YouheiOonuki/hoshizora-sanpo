@@ -33,7 +33,7 @@ const ADSENSE = `<meta name="google-adsense-account" content="ca-pub-53752679560
 // 通ったら本文を足したページからここを外して戻す（サイト本体 tools/check-site.mjs の REVIEW_NO_AD_PAGES と同じ）
 const ADSENSE_META = ADSENSE.split('\n')[0];
 const reviewNoAd = file => /^zukan\/[a-z]+\.html$/.test(file) || file === 'shinwa/seiza/index.html';
-// 審査員の目で広告を外した読み物（yorozu-plans ROADMAP 7.269・D863。サイト本体 tools/ad-lists.mjs の META_ONLY_PAGES と同じ。審査の後も戻さない）
+// 審査員の目で広告を外した読み物（yorozu-plans ROADMAP 7.269・D863。サイト本体 tools/ad-lists.mjs の REVIEW_HOLD_PAGES と同じ。審査の後に戻すかは、その時に決める。D898）
 const NO_AD = new Set(['shinwa/index.html', 'shinwa/keizu.html', 'shinwa/hyoki.html', 'calendar/new-moon.html', 'en/calendar/new-moon.html']);
 const adFor = file => (reviewNoAd(file) || NO_AD.has(file) ? ADSENSE_META : ADSENSE);
 const BEACON = `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->`;
