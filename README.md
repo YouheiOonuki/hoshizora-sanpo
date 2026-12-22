@@ -46,6 +46,7 @@
 | `sw.js` / `manifest.webmanifest` | オフライン対応・PWA |
 | `tests/astro.test.js` | 天文計算を PyEphem の値と照合するテスト |
 | `tests/hayamiban.test.js` | 早見盤の目盛りを合わせたときの星の位置を、プラネタリウムと同じ計算（歳差・恒星時・高度方位）の空と比べるテスト（2026〜2050 年・5 地点で 1° 以内、窓の内外が地平線の上下と一致） |
+| `tests/old-eclipses.test.js` | 599〜2035 年の日食 10 件の最大の時刻を NASA の表と照合（昔の月と太陽の位置。599 年で 20 分、1600 年より後で 7 分以内） |
 | `tests/moonrise.test.js` | 月の出・南中・月の入り・方位・月齢を国立天文台「各地のこよみ」の表と照合（時刻 1 分以内） |
 | `tests/build-pages.test.js` | `node tools/build-pages.js --out <一時フォルダ>` の出力がリポジトリのページと同じか（生成済みのページを手で直して生成元に戻し忘れると落ちる。直すのは生成元） |
 | `tests/calendar.test.js` | カレンダーのデータを計算と突き合わせ、書き写しの誤りを見つけるテスト |
@@ -89,7 +90,7 @@ node tools/build-catalog.js path/to/bsc5-all.json > catalog.js   # 星のカタ�
 
 - 英語の星の名前: IAU WGSN「IAU Catalog of Star Names」（https://exopla.net/star-names/modern-iau-star-names/ ）
 - 恒星: Yale Bright Star Catalogue 5th ed. (Hoffleit & Warren 1991)。JSON 版 [brettonw/YaleBrightStarCatalog](https://github.com/brettonw/YaleBrightStarCatalog)（MIT）
-- 惑星: JPL "Approximate Positions of the Planets"（1800–2050 年向け）／月: P. Schlyter の簡略理論／惑星の等級: Mallama & Hilton (2018)
+- 惑星: JPL "Approximate Positions of the Planets"（1800–2050 年向け）／月: P. Schlyter の簡略理論に、IERS Conventions (2003) の基本引数の t² の項を足したもの（係数は [ERFA](https://github.com/liberfa/erfa/tree/master/src) の fal03・falp03・faf03・fad03・faom03 で確かめた）／惑星の等級: Mallama & Hilton (2018)
 - 位置は肉眼の星空として十分な近似です（月・惑星のずれは数分角程度）。大気差は計算していません
 - 星座の神話はギリシャ神話などの一般的な伝承に基づく要約です
 - 天文カレンダーの日付: 国立天文台（暦計算室「暦要項」「日月食等データベース」、「ほしぞら情報」）。流星群の極大日時は国立天文台が IMO の予報をもとに掲載しているもの。クレジット：国立天文台
