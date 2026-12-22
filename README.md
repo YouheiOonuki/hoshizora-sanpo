@@ -47,6 +47,8 @@
 | `tests/astro.test.js` | 天文計算を PyEphem の値と照合するテスト |
 | `tests/hayamiban.test.js` | 早見盤の目盛りを合わせたときの星の位置を、プラネタリウムと同じ計算（歳差・恒星時・高度方位）の空と比べるテスト（2026〜2050 年・5 地点で 1° 以内、窓の内外が地平線の上下と一致） |
 | `tests/old-eclipses.test.js` | 599〜2035 年の日食 10 件の最大の時刻を NASA の表と照合（昔の月と太陽の位置。599 年で 20 分、1600 年より後で 7 分以内） |
+| `anohi/nanohana/`（`sora.js`・`ku.js`・`app.js`・`nanohana.css`・`index.html`） | 「菜の花や月は東に日は西に」の空。1774-05-03 の前後 60 日の日の入りの月と太陽。`?d=1774-04-25` で日付を渡す。`ku.js` は `tools/build-ku.py`（Noto Serif JP、OFL 1.1）の生成物。noindex で、どのページからもリンクしていない |
+| `tests/anohi-nanohana.test.js` | 合う日の一覧・旧暦・URL の日付 |
 | `tests/moonrise.test.js` | 月の出・南中・月の入り・方位・月齢を国立天文台「各地のこよみ」の表と照合（時刻 1 分以内） |
 | `tests/build-pages.test.js` | `node tools/build-pages.js --out <一時フォルダ>` の出力がリポジトリのページと同じか（生成済みのページを手で直して生成元に戻し忘れると落ちる。直すのは生成元） |
 | `tests/calendar.test.js` | カレンダーのデータを計算と突き合わせ、書き写しの誤りを見つけるテスト |

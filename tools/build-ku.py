@@ -1,0 +1,22 @@
+"""句の字を SVG の path にする（端末の書体で見た目が変わらないようにするため）。
+使い方: python tools/build-ku.py <NotoSerifJP-VF.ttf> <出す先.js>
+書体は Noto Serif JP（SIL Open Font License 1.1）。fontTools が要る。"""
+import io, json, sys
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+
+COLS = ['菜の花や', '月は東に', '日は西に', '蕪村']
+f = instantiateVariableFont(TTFont(sys.argv[1]), {'wght': 600})
+cmap, gs, upm = f.getBestCmap(), f.getGlyphSet(), f['head'].unitsPerEm
+out = []
+for col in COLS:
+    pen = SVGPathPen(gs, ntos=lambda v: str(round(v)))
+    for i, c in enumerate(col):
+        g = gs[cmap[ord(c)]]
+        g.draw(TransformPen(pen, (100 / upm, 0, 0, -100 / upm, 50 - 50 * g.width / upm, i * 106 + 88)))
+    out.append({'t': col, 'd': pen.getCommands()})
+io.open(sys.argv[2], 'w', encoding='utf-8', newline='\n').write(
+    "'use strict';\n/* 生成物: tools/build-ku.py（書体は Noto Serif JP、SIL Open Font License 1.1）。1 行が 1 列、1 字は 100×106 */\nconst KU = "
+    + json.dumps(out, ensure_ascii=False) + ";\n")
