@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>菜の花や月は東に日は西に｜1774年の春、日の入りの空｜ほしぞらさんぽ</title>
+<title>蕪村の句の日の空「菜の花や月は東に日は西に」｜ほしぞらさんぽ</title>
 <meta name="description" content="蕪村の句「菜の花や月は東に日は西に」が詠まれたとされる1774年5月3日と、その前後60日の日の入りの空。日付を動かして、月が東、日が西に来る日を探せます。">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://yorozu-craft.com/hoshizora-sanpo/anohi/nanohana/">
-<meta property="og:title" content="菜の花や月は東に日は西に｜1774年の春、日の入りの空">
+<meta property="og:title" content="蕪村の句の日の空「菜の花や月は東に日は西に」">
 <meta property="og:description" content="月が東、日が西に来るのは何日か。句が詠まれた春の空を、日付を動かして見る。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/nanohana/">
@@ -22,7 +22,7 @@
 <body>
 <header class="bar"><a href="../../">ほしぞらさんぽ</a></header>
 <main>
-  <h1 class="vh">菜の花や月は東に日は西に　与謝蕪村</h1>
+  <div class="ttl"><h1>蕪村の句の日の空</h1><p>1774年、日の入りの時刻</p></div>
   <div class="scene" id="scene">
     <canvas id="paint" aria-hidden="true"></canvas>
     <canvas id="bloom" aria-hidden="true"></canvas>
@@ -35,6 +35,7 @@
       <p class="set" id="set"></p>
       <p class="moon" id="moon"></p>
     </div>
+    <p class="count"><span>月は東、日は西の日</span><b id="count"></b></p>
     <div class="strip" id="strip">
       <svg id="cells" aria-hidden="true"></svg>
       <input type="range" id="day" min="-60" max="60" step="1" value="0" aria-label="日付">
@@ -43,7 +44,12 @@
       <button type="button" id="prev">前の日</button>
       <button type="button" id="next">次の日</button>
       <button type="button" id="made">詠んだ日</button>
+      <button type="button" id="answer" aria-pressed="false">答えを見る</button>
       <button type="button" id="share" class="main">この空をシェア</button>
+    </div>
+    <div class="card" id="card" hidden>
+      <img id="card-img" width="1200" height="630" alt="">
+      <div class="acts"><a id="card-save" download>画像を保存</a><button type="button" id="card-copy">リンクをコピー</button></div>
     </div>
     <p class="msg" id="msg" role="status"></p>
   </section>
@@ -59,13 +65,15 @@
       <li>詠んだ日: 高井几董「宿の日記」安永3年に「三月廿三日即興」とある（<a href="https://yeahscars.com/kuhi/nanohanaya/">句碑の紹介ページ</a>）。句は『続明烏』（1776年）の「春興二十六句」に入る（<a href="https://yaenk.sakura.ne.jp/archives/kotenkouza/3165">吉海直人の古典講座</a>）。</li>
       <li>景色を見た日の推定: <a href="https://koyomi8.com/doc/mlwa/200904090.html">日刊☆こよみのページ 2009年4月9日号</a>。</li>
       <li>場所: 摩耶山（神戸市）で計算。詠んだ場所ははっきりしていない。</li>
-      <li>黄色い日: 日の入りの時刻に、月が東側の空の高さ0〜40°にある日。</li>
+      <li>月は東、日は西の日: 日の入りの時刻に、月が真東から左右45°の中の、高さ0〜40°にある日。</li>
       <li>旧暦と今の暦の対応: 国立天文台「日本の暦日データベース」。山の高さと天気は計算に入れていない。月と太陽は実際より大きく描いた。</li>
     </ul>
+    <p class="keep">見つけた日はこの端末のブラウザにだけ保存されます。<br><button type="button" data-reset-storage="hoshizora-sanpo_anohi-nanohana">保存した内容をすべて消す（初期状態に戻す）</button></p>
   </section>
 </main>
 <footer><nav><a href="https://yorozu-craft.com/">yorozu-craft トップ</a><a href="../../">プラネタリウム</a><a href="../../tsuki/">月の出入り</a><a href="../../../about.html">運営者情報</a><a href="../../../privacy-policy.html">プライバシーポリシー</a></nav></footer>
 <script src="../../used.js"></script>
+<script src="../../reset-storage.js"></script>
 <script src="../../astro.js"></script>
 <script src="../../tsuki/moonrise.js"></script>
 <script src="./ku.js"></script>

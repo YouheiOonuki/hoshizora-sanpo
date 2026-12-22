@@ -1,5 +1,5 @@
 'use strict';
-/* 画面。計算は sora.js、句の字は ku.js。保存はしない（日付は URL の ?d= だけ） */
+/* 画面。計算は sora.js、句の字は ku.js。保存は、見つけた日の一覧だけ（localStorage）。日付は URL の ?d= */
 (function () {
   const S = window.AnohiSora, DAYS = S.days(), N = S.SPAN, NS = 'http://www.w3.org/2000/svg', RAD = Math.PI / 180;
   const $ = (id) => document.getElementById(id);
@@ -9,11 +9,24 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
   let k = S.parse(new URLSearchParams(location.search).get('d')); if (k == null) k = 0;
-  let shown = k, raf = 0, G = null, P = null;
+  let shown = k, raf = 0, G = null, P = null, answer = false, fresh = null;
+
+  /* ---- 見つけた日。合う日で止まった時に残る ---- */
+  const KEY = 'hoshizora-sanpo_anohi-nanohana', HITS = DAYS.filter((o) => o.match).map((o) => o.iso);
+  const found = new Set();
+  try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) v.forEach((s) => { if (HITS.includes(s)) found.add(s); }); } catch (e) { /* 保存を読めない時は 0 日から */ }
+  const lit = (o) => o.match && (answer || found.has(o.iso));
+  function rest() {
+    const o = at(k); if (!o.match || found.has(o.iso)) return;
+    found.add(o.iso); fresh = o.iso;
+    try { localStorage.setItem(KEY, JSON.stringify([...found].sort())); } catch (e) { /* 保存できない時は、開いている間だけ */ }
+    strip(); draw(shown); count(); fresh = null;
+  }
+  function count() { $('count').textContent = `${HITS.length}日のうち${found.size}日`; }
 
   /* ---- 絵の寸法。南を向いて、左が東、右が西。空の半球を正面から見た形（真横に平らにつぶす） ---- */
-  function size() {
-    const w = scene.clientWidth, h = scene.clientHeight, small = w < 640;
+  function size(w, h) {
+    const small = w < 640;
     const r = small ? 17 : 27, hy = Math.round(h * .66);
     return { w, h, small, r, hy, cx: w / 2, rx: Math.min(w / 2 - r - 6, 620), up: hy - r - 10, dn: h - hy - r - 10 };
   }
@@ -21,7 +34,7 @@
 
   /* ---- 紙に描く ---- */
   function rnd(seed) { let a = seed; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; }
-  function canvas(c) { const d = Math.min(2, devicePixelRatio || 1); c.width = G.w * d; c.height = G.h * d; const x = c.getContext('2d'); x.scale(d, d); return x; }
+  function canvas(c, d) { c.width = G.w * d; c.height = G.h * d; const x = c.getContext('2d'); x.scale(d, d); return x; }
   function wash(x, cx, cy, rx, ry, col, a) {
     x.save(); x.translate(cx, cy); x.scale(1, ry / rx);
     const g = x.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(.55, `rgba(${col},${a * .5})`); g.addColorStop(1, `rgba(${col},0)`);
@@ -43,8 +56,8 @@
     }
     x.globalAlpha = 1;
   }
-  function paint() {
-    const x = canvas($('paint')), { w, h, hy } = G, r = rnd(1774);
+  function paint(back, front, d) {
+    const x = canvas(back, d), { w, h, hy } = G, r = rnd(1774);
     x.fillStyle = '#f4ead3'; x.fillRect(0, 0, w, h);
     x.save(); x.beginPath(); x.rect(0, 0, w, hy); x.clip();
     wash(x, w * .04, hy * .72, w * .62, hy * 1.0, '120,112,166', .62);         // 東の藤
@@ -64,24 +77,30 @@
     for (let i = w; i > -6; i -= 6) x.lineTo(i, hy + deep * (1 + .13 * Math.sin(i / w * 23) + .08 * Math.sin(i / w * 61))); x.closePath(); x.fill();
     flowers(x, 11, 1.5, ['#b9ae45', '#d7b93a', '#7f8d43', '#c9b548']);
     x.fillStyle = 'rgba(43,39,35,.75)'; x.fillRect(0, hy - .75, w, 1.5);
-    const y = canvas($('bloom')); flowers(y, 29, 3.6, ['#efb81c', '#f7cf3e', '#ffdf63', '#e3a50f']);
+    const y = canvas(front, d); flowers(y, 29, 3.6, ['#efb81c', '#f7cf3e', '#ffdf63', '#e3a50f']);
   }
 
   /* ---- 月の形（光っている側を日に向ける） ---- */
   function phase(r, f) { const t = r * (1 - 2 * f); return `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${Math.abs(t).toFixed(2)} ${r} 0 0 ${t > 0 ? 0 : 1} 0 ${-r}Z`; }
 
+  /* ---- 句の 4 列の置き場所 ---- */
+  function kuAt() {
+    const ch = Math.min((G.up - G.r * 2 - 34) / 4.3, G.small ? 36 : 58), sc = ch / 106, step = ch * 1.32, ktop = G.hy - ch * 4 - (G.small ? 16 : 22);
+    return KU.map((c, i) => {
+      const name = i === 3, z = name ? sc * .5 : sc;                      // 作者の名は半分の大きさで左下
+      return { d: c.d, z, x: G.cx + step * (1 - i) + (name ? step * .22 : 0) - 50 * z, y: ktop + (name ? ch * 4 - 212 * z : 0) };
+    });
+  }
+
   function build() {
-    G = size(); paint(); sky.setAttribute('viewBox', `0 0 ${G.w} ${G.h}`);
+    G = size(scene.clientWidth, scene.clientHeight); paint($('paint'), $('bloom'), Math.min(2, devicePixelRatio || 1)); sky.setAttribute('viewBox', `0 0 ${G.w} ${G.h}`);
     while (sky.childNodes.length > 1) sky.removeChild(sky.lastChild);
     P = DAYS.map((o) => place(o.moon.alt, o.moon.az));
     el('g', { id: 'trail' }, sky);                                       // 前後 14 日の月の位置（点）
     // 句: 右の列から
-    const ch = Math.min((G.up - G.r * 2 - 34) / 4.3, G.small ? 36 : 58), sc = ch / 106, step = ch * 1.32, ktop = G.hy - ch * 4 - (G.small ? 16 : 22);
     const ku = el('g', { 'aria-hidden': 'true', fill: '#2b2723' }, sky);
-    KU.forEach((c, i) => {
-      const name = i === 3, z = name ? sc * .5 : sc;                      // 作者の名は半分の大きさで左下
-      const x = G.cx + step * (1 - i) + (name ? step * .22 : 0) - 50 * z, y = ktop + (name ? ch * 4 - 212 * z : 0);
-      el('path', { d: c.d, id: ['ku-nanohana', 'ku-moon', 'ku-sun', 'ku-name'][i], transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${z.toFixed(4)})` }, ku);
+    kuAt().forEach((c, i) => {
+      el('path', { d: c.d, id: ['ku-nanohana', 'ku-moon', 'ku-sun', 'ku-name'][i], transform: `translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) scale(${c.z.toFixed(4)})` }, ku);
     });
     // 方角
     const dy = G.hy + (G.small ? 22 : 28);
@@ -104,7 +123,7 @@
     $('luna-d').setAttribute('fill-opacity', under ? 0 : .55); $('luna-l').setAttribute('fill-opacity', under ? .55 : 1);
     $('luna-r').setAttribute('stroke-dasharray', under ? '4 4' : 'none');
     const tr = $('trail'); tr.textContent = '';
-    for (let j = -14; j <= 14; j++) { const n = Math.round(v) + j; if (!j || Math.abs(n) > N) continue; const e = P[n + N]; el('circle', { cx: e.x.toFixed(1), cy: e.y.toFixed(1), r: G.small ? 2 : 3, fill: at(n).match ? '#efb81c' : '#2b2723', 'fill-opacity': at(n).match ? 1 : .32, stroke: at(n).match ? '#2b2723' : 'none', 'stroke-width': .8 }, tr); }
+    for (let j = -14; j <= 14; j++) { const n = Math.round(v) + j; if (!j || Math.abs(n) > N) continue; const e = P[n + N], on = lit(at(n)); el('circle', { cx: e.x.toFixed(1), cy: e.y.toFixed(1), r: G.small ? 2 : 3, fill: on ? '#efb81c' : '#2b2723', 'fill-opacity': on ? 1 : .32, stroke: on ? '#2b2723' : 'none', 'stroke-width': .8 }, tr); }
     const lt = $('luna-t'), depth = Math.round(-o.moon.alt); lt.textContent = under && depth > 0 ? '地平線の下 ' + depth + '°' : '';
     const left = x < G.w / 2 - 60, right = x > G.w / 2 + 60;
     lt.setAttribute('x', x + (left ? G.r + 10 : right ? -G.r - 10 : 0) + (left || right ? 0 : G.r + 10)); lt.setAttribute('y', y + 5); lt.setAttribute('text-anchor', right ? 'end' : 'start');
@@ -119,8 +138,8 @@
     const w = cells.clientWidth; cw = w / (2 * N + 1); cells.textContent = ''; cells.setAttribute('viewBox', `0 0 ${w} 96`);
     const y0 = 62;
     for (const o of DAYS) {
-      const x = cellX(o.k), g = Math.max(1, cw * .62), h = o.match ? 34 : 14;
-      el('rect', { x: (x - g / 2).toFixed(2), y: y0 - h, width: (o.match ? Math.max(g, cw * .86) : g).toFixed(2), height: h, fill: o.match ? '#efb81c' : '#b9aa88' }, cells);
+      const x = cellX(o.k), g = Math.max(1, cw * .62), on = lit(o), h = on ? 34 : 14, got = found.has(o.iso);
+      el('rect', { x: (x - g / 2).toFixed(2), y: y0 - h, width: (on ? Math.max(g, cw * .86) : g).toFixed(2), height: h, fill: on && got ? '#efb81c' : on ? '#f4ead3' : '#b9aa88', stroke: on && !got ? '#a87b00' : 'none', 'stroke-width': 1.2, class: o.iso === fresh ? 'new' : '' }, cells);
       if (o.lunar.d === 1 || o.k === -N) { if (o.lunar.d === 1) el('rect', { x: (x - cw / 2).toFixed(2), y: 6, width: 1, height: y0 - 6, fill: '#cdbf9f' }, cells); if (o.k !== -N || o.lunar.d < 15) el('text', { x: x - cw / 2 + 5, y: 13 }, cells, '旧暦' + o.lunar.m + '月'); }
     }
     el('rect', { x: 0, y: y0, width: w, height: 1.5, fill: '#2b2723' }, cells);
@@ -143,25 +162,67 @@
 
   function go(to, jump) {
     to = Math.max(-N, Math.min(N, to)); if (to === k && shown === k) return;
-    k = to; $('msg').textContent = ''; text();
+    k = to; $('msg').textContent = ''; $('card').hidden = true; text();
     try { history.replaceState(null, '', location.pathname + '?d=' + at(k).iso); } catch (e) { /* 枠の中で開いた時 */ }
     cancelAnimationFrame(raf);
-    if (still.matches || !jump) { shown = k; draw(k); } else {
+    if (still.matches || !jump) { shown = k; draw(k); if (jump) rest(); } else {
       const from = shown, t0 = performance.now(), T = Math.min(900, 260 + Math.abs(k - from) * 30);
-      (function f(now) { const u = Math.min(1, Math.max(0, (now - t0) / T)), e = u * u * (3 - 2 * u); shown = from + (k - from) * e; if (u >= 1) shown = k; draw(shown); if (u < 1) raf = requestAnimationFrame(f); })(t0);
+      (function f(now) { const u = Math.min(1, Math.max(0, (now - t0) / T)), e = u * u * (3 - 2 * u); shown = from + (k - from) * e; if (u >= 1) shown = k; draw(shown); if (u >= 1) rest(); else raf = requestAnimationFrame(f); })(t0);
     }
     if (window.yzUsed) window.yzUsed();
   }
 
   range.addEventListener('input', () => go(+range.value, false));
+  range.addEventListener('change', rest);                               // 指を離した日だけを数える
   $('prev').addEventListener('click', () => go(k - 1, true));
   $('next').addEventListener('click', () => go(k + 1, true));
   $('made').addEventListener('click', () => go(0, true));
+  $('answer').addEventListener('click', () => {
+    answer = !answer; $('answer').textContent = answer ? '答えを隠す' : '答えを見る'; $('answer').setAttribute('aria-pressed', String(answer));
+    strip(); draw(shown);
+  });
+
+  /* ---- シェアの画像（1200×630）。画面と同じ絵を、この端末の canvas で描く ---- */
+  function picture(o) {
+    const keep = G, W = 1200, H = 630, SH = 520, c = document.createElement('canvas'), back = document.createElement('canvas'), front = document.createElement('canvas');
+    c.width = W; c.height = H; const x = c.getContext('2d');
+    try {
+      G = size(W, SH); paint(back, front, 1);
+      x.fillStyle = '#f4ead3'; x.fillRect(0, 0, W, H); x.drawImage(back, 0, 0); if (o.match) x.drawImage(front, 0, 0);
+      const s = place(o.sun.alt, o.sun.az), m = place(o.moon.alt, o.moon.az), r = G.r, under = m.y > G.hy;
+      x.save(); x.beginPath(); x.rect(0, 0, W, G.hy); x.clip(); x.fillStyle = '#d9482b'; x.beginPath(); x.arc(s.x, G.hy - r * .2, r, 0, 7); x.fill(); x.restore();
+      x.fillStyle = '#2b2723';
+      kuAt().forEach((k4, i) => { x.save(); x.globalAlpha = i === 1 && !o.match ? .2 : 1; x.translate(k4.x, k4.y); x.scale(k4.z, k4.z); x.fill(new Path2D(k4.d)); x.restore(); });
+      x.save(); x.translate(m.x, m.y);
+      if (!under) { x.fillStyle = 'rgba(139,131,173,.55)'; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); }
+      x.save(); x.rotate(Math.atan2(s.y - m.y, s.x - m.x)); x.globalAlpha = under ? .55 : 1; x.fillStyle = '#fffbe9'; x.fill(new Path2D(phase(r, o.moon.illum))); x.restore();
+      x.strokeStyle = '#2b2723'; x.lineWidth = 1.5; x.setLineDash(under ? [4, 4] : []); x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); x.restore();
+      const f = getComputedStyle(document.body).fontFamily, put = (t, px, py, sz, al, w) => { x.font = `${w || 700} ${sz}px ${f}`; x.textAlign = al; x.fillText(t, px, py); };
+      x.fillStyle = '#2b2723';
+      [['東', 90], ['南', 180], ['西', 270]].forEach(([t, z]) => put(t, Math.max(24, Math.min(W - 24, place(0, z).x)), G.hy + 32, 22, 'center'));
+      x.fillStyle = '#f4ead3'; x.fillRect(0, SH, W, H - SH); x.fillStyle = '#2b2723';
+      put(`1774年${o.m}月${o.d}日`, 40, SH + 50, 40, 'left'); put(`旧暦${o.lunar.m}月${o.lunar.d}日の日の入り　${S.moonText(o)}`, 40, SH + 88, 24, 'left');
+      put('蕪村の句の日の空', W - 40, SH + 48, 26, 'right'); put('ほしぞらさんぽ', W - 40, SH + 86, 22, 'right', 400);
+    } finally { G = keep; }
+    return c;
+  }
+  const link = () => location.origin + location.pathname + '?d=' + at(k).iso;
+  const words = (o) => `1774年${o.m}月${o.d}日の日の入り、${S.moonText(o)}。菜の花や月は東に日は西に（蕪村）`;
+  function card(c, o) {
+    const u = c.toDataURL('image/jpeg', .92);
+    $('card-img').src = u; $('card-img').alt = words(o); $('card-save').href = u; $('card-save').download = `buson-${o.iso}.jpg`;
+    $('card').hidden = false; $('card').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
+  }
   $('share').addEventListener('click', async () => {
-    const o = at(k), url = location.origin + location.pathname + '?d=' + o.iso;
-    const title = `1774年${o.m}月${o.d}日の日の入り、${S.moonText(o)}。菜の花や月は東に日は西に（蕪村）`;
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text: title, url }); } catch (e) { /* 閉じただけ */ } return; }
-    try { await navigator.clipboard.writeText(title + '\n' + url); $('msg').textContent = 'リンクをコピーしました'; } catch (e) { $('msg').textContent = url; }
+    const o = at(k), c = picture(o);
+    if (navigator.canShare && matchMedia('(pointer: coarse)').matches) {
+      const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', .92)), data = { files: [new File([b], `buson-${o.iso}.jpg`, { type: 'image/jpeg' })], text: words(o) + '\n' + link() };
+      if (navigator.canShare(data)) { try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    }
+    card(c, o);
+  });
+  $('card-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(words(at(k)) + '\n' + link()); $('msg').textContent = 'リンクをコピーしました'; } catch (e) { $('msg').textContent = link(); }
   });
 
   const rows = [['詠んだ日', '3月23日', '5月3日', [0]], ['景色を見た日の推定', '3月10〜15日ごろ', '4月20〜25日ごろ', [-13, -8]]];
@@ -170,5 +231,6 @@
     for (const v of [a, '旧暦' + b, c, t]) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); } $('setsu').appendChild(tr);
   }
 
+  count();
   let last = 0; new ResizeObserver(() => { const w = scene.clientWidth * 10000 + scene.clientHeight; if (w !== last) { last = w; build(); } }).observe(scene);
 })();

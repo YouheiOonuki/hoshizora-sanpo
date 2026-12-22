@@ -4,7 +4,7 @@
    ・詠んだ日とされる 1774-05-03 の前後 60 日について、日の入りの時刻の太陽と月の向きと高さを出す
    ・月の位置は tsuki/moonrise.js の moonTopo()（地表から見た高さ）に大気差（Bennett の式）を足す
    ・日の入りは太陽の上の縁が地平線に来る時刻（中心の高さ −(35′8″＋16′)）。山の高さと周りの山は考えない
-   ・合う日 = 日の入りに、月が東の側（方位 0〜180°）の高さ 0〜40° に在る日
+   ・合う日 = 日の入りに、月が四方の東（真東から左右 45°、方位 45〜135°）の高さ 0〜40° に在る日
    ・旧暦は国立天文台「日本の暦日データベース」で引いた月初めの日付から数える（2026-12-23 に確認）
    ================================================================= */
 function soraAstro() { return { DEG, sun, lstRad, altAz }; }
@@ -14,7 +14,7 @@ function soraAstro() { return { DEG, sun, lstRad, altAz }; }
   const { DEG } = A;
   const DAY = 86400000, JST = 9 * 3600000;
   const PLACE = { name: '摩耶山', lat: 34.73, lon: 135.20 };
-  const SPAN = 60, MAX_ALT = 40;
+  const SPAN = 60, MAX_ALT = 40, EAST = [45, 135];
   const MADE = Date.UTC(1774, 4, 3);                                   // 安永 3 年 3 月 23 日
   const SEEN = [Date.UTC(1774, 3, 20), Date.UTC(1774, 3, 25)];         // 旧暦 3 月 10〜15 日
   /** 安永 3 年の旧暦の月初め（グレゴリオ暦） */
@@ -44,7 +44,7 @@ function soraAstro() { return { DEG, sun, lstRad, altAz }; }
     const day = MADE + k * DAY, ms = sunset(day), t = R.moonTopo(ms, PLACE.lat, PLACE.lon), h = t.alt / DEG;
     const alt = h + refraction(h), az = t.az / DEG, d = new Date(day);
     return { k, iso: d.toISOString().slice(0, 10), m: d.getUTCMonth() + 1, d: d.getUTCDate(), lunar: lunar(day), ms,
-      sun: sunAt(ms), moon: { alt, az, illum: t.M.illum }, match: alt > 0 && alt <= MAX_ALT && az < 180,
+      sun: sunAt(ms), moon: { alt, az, illum: t.M.illum }, match: alt > 0 && alt <= MAX_ALT && az >= EAST[0] && az <= EAST[1],
       seen: day >= SEEN[0] && day <= SEEN[1] };
   }
   const days = () => { const out = []; for (let k = -SPAN; k <= SPAN; k++) out.push(one(k)); return out; };
