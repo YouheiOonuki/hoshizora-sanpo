@@ -239,13 +239,13 @@
     try { await navigator.clipboard.writeText(words(at(k)) + '\n' + link()); $('msg').textContent = 'リンクをコピーしました'; } catch (e) { $('msg').textContent = link(); }
   });
 
-  const rows = [['詠んだ日', '3月23日', '5月3日', [0]], ['景色を見た日の推定', '3月10〜15日ごろ', '4月20〜25日ごろ', [-13, -8]]];
+  const rows = [['詠んだとされる日', '3月23日', '5月3日', [0]], ['景色を見た日の推定', '3月10〜15日ごろ', '4月20〜25日ごろ', [-13, -8]]];
   for (const [a, b, c, ks] of rows) {
     const tr = document.createElement('tr'), t = ks.length === 1 ? S.moonText(at(ks[0])) + Math.round(-at(ks[0]).moon.alt) + '°' : `20日は高さ${Math.round(at(ks[0]).moon.alt)}°、25日は高さ${Math.round(at(ks[1]).moon.alt)}°`;
     for (const v of [a, '旧暦' + b, c, t]) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); } $('setsu').appendChild(tr);
   }
 
-  { const o = at(0), h2 = Math.round((S.rise(o).ms - o.ms) / 1800000), half = Math.floor(h2 / 2) + '時間' + (h2 % 2 ? '半' : ''), b = document.createElement('b'); b.textContent = '詠んだ日の日の入りに、月は地平線の下。'; $('made-line').append(b, `月が出るのは日の入りの約${half}後、${S.riseText(o)}。`); }
+  { const o = at(0), h2 = Math.round((S.rise(o).ms - o.ms) / 1800000), half = Math.floor(h2 / 2) + '時間' + (h2 % 2 ? '半' : ''), b = document.createElement('b'); b.textContent = '詠んだとされる日の日の入りに、月は地平線の下。'; $('made-line').append(b, `月が出るのは日の入りの約${half}後、${S.riseText(o)}。`); }
   count();
   let last = 0; new ResizeObserver(() => { const w = scene.clientWidth * 10000 + scene.clientHeight; if (w !== last) { last = w; build(); } }).observe(scene);
 })();

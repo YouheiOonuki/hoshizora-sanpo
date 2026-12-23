@@ -41,3 +41,8 @@ test('画面は「作者は見ていない」「写生ではない」と言わ�
   assert.deepEqual([...new Set(all.match(/hoshizora-sanpo_[\w-]+/g))], ['hoshizora-sanpo_anohi-nanohana']);
   assert.equal((all.match(/localStorage\.setItem\(/g) || []).length, 1); assert.match(all, /localStorage\.setItem\(KEY,/);
 });
+test('詠んだ日は「とされる」と書き、中を読んでいない記事は題と号だけを出す', () => {
+  const dir = path.join(__dirname, '..', 'anohi', 'nanohana'), h = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), a = fs.readFileSync(path.join(dir, 'app.js'), 'utf8');
+  assert.match(h, /<li>詠んだとされる日: /); assert.match(a, /\['詠んだとされる日', '3月23日'/); assert.match(a, /'詠んだとされる日の日の入りに、月は地平線の下。'/);
+  assert.match(h, /『天文教育』2022年7月号、14ページから。このページの計算には使っていない。/);
+});
