@@ -47,7 +47,7 @@
   <div class="ttl"><h1>西行が亡くなった日の月</h1></div>
   <div class="lead">
     <p>「春の満月のころ、桜の下で死にたい」とよんだ西行は、1190年の<span class="nw">旧暦2月16日</span>に亡くなった。</p>
-    <p><b>計算すると、満月の瞬間は<span class="nw">その日の</span><span class="nw">午後9時半ごろ</span>。</b></p>
+    <p><b>計算すると、満月の瞬間は<span class="nw">その日の</span><span class="nw">午後9時半ごろ</span>。</b> 歌は、釈迦の命日と同じ15日に死ぬことを願ったものとされる。</p>
   </div>
   <div class="scene" id="scene"><canvas id="paint" role="img"></canvas></div>
 
@@ -61,6 +61,7 @@
       <svg id="cells" aria-hidden="true"></svg>
       <input type="range" id="day" min="0" max="29" step="1" value="15" aria-label="旧暦2月の日付">
     </div>
+    <div class="row">
     <div class="two" role="group" aria-label="15日の月と16日の月">
       <button type="button" id="jugo"></button>
       <button type="button" id="juroku"></button>
@@ -69,6 +70,7 @@
       <button type="button" id="prev">前の日</button>
       <button type="button" id="next">次の日</button>
       <button type="button" id="share" class="main">この月をシェア</button>
+    </div>
     </div>
     <div class="card" id="card" hidden>
       <img id="card-img" width="1200" height="630" alt="">
@@ -96,6 +98,8 @@
     <blockquote>文治六年二月十六日未時、円位上人入滅</blockquote>
     <p>慈円の家集『拾玉集』。円位は西行の法名。未の時は午後1〜3時。</p>
     <blockquote>建久元年二月十六日、西行上人身まかりにけるを</blockquote>
+    <blockquote>望月の比はたがはぬ空なれど消けん雲のゆくへかなしな</blockquote>
+    <p>西行の死を聞いた定家の歌。満月のころは違わない空だが、消えたであろう雲の行方が悲しい。</p>
     <blockquote>上人先年詠云、ねがはくは花の下にて春しなん云々。今年十六日望月也</blockquote>
     <p>藤原定家の家集『拾遺愚草』。文治6年は4月に改元して建久元年になった。</p>
     <h2>午後9時の月をNASAの値と比べる</h2>
@@ -105,8 +109,8 @@
     </table>
     <h2>出典と計算</h2>
     <ul>
-      <li>歌: 『山家集』77番（底本は陽明文庫本）。<a href="https://doi.org/10.57529/0002000276">荒木優也「心に詠ずる花」</a>3ページの引用では「花のしたにて春死なん」。漢字と「死なむ」は、広く知られた表記に直した。</li>
-      <li>旧暦2月15日は釈迦の命日（同じ論文の3ページ）。</li>
+      <li>歌: 『山家集』77番（底本は陽明文庫本）。<a href="https://doi.org/10.57529/0002000276">荒木優也「心に詠ずる花」</a>2ページの引用では「花のしたにて春死なん」。漢字と「死なむ」は、広く知られた表記に直した。</li>
+      <li>旧暦2月15日は釈迦の命日で、歌はその日に死ぬことを願ったもの（同じ論文の2ページ）。</li>
       <li>慈円と定家の記録: <a href="https://ir.library.osaka-u.ac.jp/repo/ouka/all/67357/shirin16_001.pdf">山崎淳「慶応義塾大学附属図書館蔵『西行繪詞』」</a>31ページが引く『澹庵歌話』の中の引用。片仮名を平仮名に直した。</li>
       <li>亡くなった場所: <a href="https://www.pref.osaka.lg.jp/o180150/bunkazaihogo/bunkazai/hirokawadera_kaiou.html">弘川寺（大阪府河南町）</a>で計算。時刻は弘川寺の地方時。</li>
       <li>満月の瞬間: 月と太陽の方向が地球から見て正反対になる時刻。昔の地球の自転の速さに幅があるので、数分の差が残る。</li>

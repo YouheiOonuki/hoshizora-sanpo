@@ -33,7 +33,7 @@ test('URL の日付: 範囲の外と読めない字は読まない', () => {
 });
 test('画面: noindex、題、底本の字、定家の記録', () => {
   assert.match(html, /<meta name="robots" content="noindex">/); assert.match(html, /<h1>西行が亡くなった日の月<\/h1>/);
-  assert.match(html, /今年十六日望月也/); assert.match(html, /陽明文庫本/);
+  assert.match(html, /今年十六日望月也/); assert.match(html, /陽明文庫本/); assert.match(html, /釈迦の命日と同じ15日に死ぬことを願った/); assert.match(html, /望月の比はたがはぬ空なれど消けん雲のゆくへかなしな/); assert.doesNotMatch(html, /3ページ/);
 });
 test('外へ送らない。保存は見た日の 1 つのキーだけ', () => {
   const all = fs.readdirSync(DIR).map((f) => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n');

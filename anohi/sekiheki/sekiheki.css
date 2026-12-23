@@ -17,8 +17,8 @@ p{margin:0;}
 .ttl h1{margin:0;font-size:22px;line-height:1.4;}
 .lead{padding:0 var(--x) 8px;font-size:15px;line-height:1.55;}
 .lead b{font-size:16px;}
-.lead a{display:inline-block;}
-.scene{position:relative;height:clamp(340px,calc(100vh - 434px),600px);overflow:hidden;}
+.lead a{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0;}
+.scene{position:relative;height:clamp(340px,calc(100vh - 446px),600px);overflow:hidden;}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
 .panel{padding:8px var(--x) 0;}
 .read{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 28px;}
@@ -52,6 +52,7 @@ p{margin:0;}
 .obi>div{min-width:0;}
 .yomi{padding:8px var(--x) 0;max-width:1180px;}
 .yomi h2{font-size:20px;margin:0 0 6px;}
+.yomi p{margin-bottom:6px;}
 .yomi table,.notes table{border-collapse:collapse;width:100%;}
 .yomi td b{font-size:17px;}
 .yomi th,.yomi td{text-align:left;padding:10px 20px 10px 0;border-top:1px solid var(--sen);vertical-align:top;font-weight:400;}

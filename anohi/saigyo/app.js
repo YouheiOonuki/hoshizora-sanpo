@@ -43,22 +43,29 @@
     }
     x.restore();
   }
-  function petals(x, cx, cy, n, sx, sy, r, big) {                       // 花のかたまり。下から濃い色 → 明るい色
-    for (let i = 0; i < n; i++) {
-      const u = i / n, a = r() * 7, d = Math.sqrt(r()); x.fillStyle = u < .3 ? '#8d5a78' : u < .62 ? '#c98ca6' : u < .88 ? '#ecbccb' : '#fff0f1'; x.globalAlpha = .82;
-      const px = cx + Math.cos(a) * d * sx, py = cy + Math.sin(a) * d * sy - u * sy * .5, q = big * (.6 + r() * .7); x.beginPath(); x.ellipse(px, py, q, q * .72, r() * 3, 0, 7); x.fill();
-    }
-    x.globalAlpha = 1;
+  /* 花のかたまり。ふちが丸くふくらむ雲の形を、影 → 地の色 → 明るい所の順に重ねる */
+  function puff(x, cx, cy, q, r) { x.beginPath(); x.arc(cx, cy, q * .8, 0, 7); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + r() * .5, m = q * (.26 + r() * .16); x.moveTo(cx + Math.cos(a) * q * .72 + m, cy + Math.sin(a) * q * .66); x.arc(cx + Math.cos(a) * q * .72, cy + Math.sin(a) * q * .66, m, 0, 7); } x.fill(); }
+  const NEAR = ['#84516f', '#bf7f9c', '#e6adc1', '#fbe0e6'], FAR = ['#6b4668', '#8d5f80', '#aa7894', '#c391a6'];
+  function bloom(x, spots, tone, r) {                                   // spots = [x, y, 大きさ]
+    tone.forEach((col, k) => { x.fillStyle = col; for (const [a, b, q] of spots) { if (k === 3 && r() < .3) continue; puff(x, a - q * .1 * k, b - q * .16 * k, q * [1, .86, .6, .28][k], r); } });
+  }
+  function flower(x, cx, cy, q, turn) { x.fillStyle = '#fff3f4'; for (let i = 0; i < 5; i++) { const a = turn + i * 1.2566; x.beginPath(); x.ellipse(cx + Math.cos(a) * q * .55, cy + Math.sin(a) * q * .55, q * .52, q * .36, a, 0, 7); x.fill(); } x.fillStyle = '#c65f83'; x.beginPath(); x.arc(cx, cy, q * .2, 0, 7); x.fill(); }
+  /** 桜の木 1 本。base = 根もと、k = 高さ */
+  function tree(x, cx, base, k, tone, r) {
+    const lean = (r() - .5) * k * .22, wd = k * (.55 + r() * .3), top = base - k * .6; x.strokeStyle = tone === NEAR ? '#2a1829' : '#3f2747'; x.lineCap = 'round';
+    x.lineWidth = k * .085; x.beginPath(); x.moveTo(cx, base); x.quadraticCurveTo(cx - lean * .5, base - k * .2, cx + lean, top + k * .12); x.stroke();
+    x.lineWidth = k * .045; for (const [e, f] of [[-.62, .02], [-.3, -.12], [.34, -.1], [.64, .04]]) { x.beginPath(); x.moveTo(cx + lean * .3, base - k * .26); x.quadraticCurveTo(cx + e * wd * .4, base - k * .4, cx + lean + e * wd, top + f * k); x.stroke(); }
+    const spots = []; for (const [e, f, q] of [[-.78, .06, .2], [.8, .08, .19], [-.42, -.08, .25], [.44, -.06, .25], [0, -.16, .28], [-.1, .06, .2], [.24, .1, .17]]) spots.push([cx + lean + e * wd + (r() - .5) * k * .1, top + f * k + (r() - .5) * k * .06, k * q * (.85 + r() * .3)]); bloom(x, spots, tone, r);
   }
 
-  /* 桜の丘は方角に付いて流れる。1 枚だけ描いて使い回す */
+  /* 丘と桜の木は方角に付いて流れる。1 枚だけ描いて使い回す。木の間はあけて、間から丘を見せる */
   let hill = null;
   function hills(G) {
-    const W = Math.round(360 * G.s), H = G.h - G.hy, c = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); c.width = W * d; c.height = H * d; const x = c.getContext('2d'), r = rnd(1190); x.scale(d, d);
-    const wave = (t, a, b) => a * (.5 + .5 * Math.sin(t * 6.2832 * b + a)) + a * .35 * Math.sin(t * 6.2832 * b * 3 + 1);
-    x.fillStyle = '#4b2f52'; x.beginPath(); x.moveTo(0, H); for (let i = 0; i <= W; i += 4) x.lineTo(i, 1 + H * .042 + wave(i / W, H * .12, 5)); x.lineTo(W, H); x.fill();
-    const big = G.small ? 2.6 : 3.8, n = Math.round(W / (G.small ? 24 : 36));
-    for (let row = 0; row < 3; row++) for (let i = 0; i < n; i++) { const px = (i + r() * .8 + row * .4) / n * W, py = H * (.3 + row * .26) + r() * H * .1, sx = (G.small ? 19 : 30) * (1 + row * .22), sy = H * .17 * (1 + row * .2); for (const o of [0, -W, W]) if (px + o > -60 && px + o < W + 60) petals(x, px + o, py, 46 + row * 16, sx, sy, rnd(i * 97 + row * 13 + 5), big * (1 + row * .18)); }
+    const W = Math.round(360 * G.s), H = G.h - G.hy, c = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); c.width = W * d; c.height = H * d; const x = c.getContext('2d'); x.scale(d, d);
+    const ridge = (a, b, col, seed) => { const R = [], q = rnd(seed); q(); for (let i = 0; i < 23; i++) R.push(q()); x.fillStyle = col; x.beginPath(); x.moveTo(0, H); for (let i = 0; i <= W; i += 3) { const v = i / W * 23, n = Math.floor(v), f = v - n, e = f * f * (3 - 2 * f); x.lineTo(i, H * (a + b * (R[n % 23] * (1 - e) + R[(n + 1) % 23] * e))); } x.lineTo(W, H); x.fill(); };
+    const row = (seed, gap, y, k, tone) => { const q = rnd(seed); q(); for (let a = gap * .4; a < W - gap * .3;) { const n = 1 + Math.floor(q() * 3); for (let i = 0; i < n && a < W - gap * .3; i++) { const z = H * k * (.8 + q() * .35), b = H * (y + q() * .05), sd = Math.floor(q() * 1e6); for (const o of [0, -W, W]) if (a + o > -120 && a + o < W + 120) tree(x, a + o, b, z, tone, rnd(sd)); a += z * (.75 + q() * .45); } a += gap * (.35 + q() * 1.1); } };
+    ridge(.02, .2, '#4b2f52', 5); ridge(.26, .16, '#3f2748', 77); row(3190, H * .5, .62, .34, FAR); ridge(.5, .12, '#33203c', 216); row(1190, H * .75, .95, .66, NEAR);
+    const q = rnd(16); x.fillStyle = '#e6adc1'; for (let i = 0; i < W / 5; i++) { x.globalAlpha = .25 + q() * .5; x.beginPath(); x.ellipse(q() * W, H * (.9 + q() * .1), 1.6, .9, q() * 3, 0, 7); x.fill(); } x.globalAlpha = 1;   // 散った花びら
     return { c, W, H };
   }
   function branch(x, G) {                                               // 左の上の角の枝
@@ -66,7 +73,7 @@
     x.save(); x.scale(u, u); x.strokeStyle = '#2b1a2c'; x.lineCap = 'round';
     P.slice(1).forEach((p, i) => { x.lineWidth = 7 - i * 2; x.beginPath(); x.moveTo(...P[i]); x.quadraticCurveTo((P[i][0] + p[0]) / 2, (P[i][1] + p[1]) / 2 + 8, ...p); x.stroke(); });
     x.lineWidth = 2.5; for (const [a, b, c, d] of [[70, 34, 104, 70], [40, 30, 52, 74], [138, 24, 164, 4]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); }
-    for (const [cx, cy, n, sx] of [[8, 22, 70, 30], [52, 72, 46, 18], [62, 30, 60, 24], [106, 70, 46, 19], [122, 20, 50, 22], [168, 8, 40, 17], [196, 48, 44, 18]]) petals(x, cx, cy, n, sx, sx * .72, r, 4);
+    for (const [cx, cy, q] of [[2, 18, 24], [30, 8, 20], [52, 74, 13], [64, 30, 17], [106, 70, 13], [122, 18, 17], [166, 6, 13], [196, 47, 13]]) { bloom(x, [[cx, cy, q], [cx + q * .8, cy + q * .25, q * .7], [cx - q * .7, cy + q * .3, q * .65]], NEAR, r); for (let i = 0; i < 4; i++) flower(x, cx + (r() - .5) * q * 2.2, cy + (r() - .4) * q * 1.3, 4.2 + r() * 1.8, r() * 6); }
     x.restore();
   }
 
@@ -80,18 +87,23 @@
     const lim = 4.1 - 1 * light;                                         // 明るい月の夜は、暗い星を減らす
     for (const s of STARS) { if (s.mag > lim) continue; const a = S.place(s.ra, s.dec, v, S.AT); if (a.alt <= .5) continue; const p = put(G, c, a); if (p.x < -4 || p.x > w + 4 || p.y < 2 || inPoem(p, 6)) continue; x.globalAlpha = Math.min(1, (lim - s.mag) / 1.4 + .25) * Math.min(1, a.alt / 12 + .2); x.fillStyle = '#fff4ea'; x.beginPath(); x.arc(p.x, p.y, Math.max(.7, (3.6 - .62 * s.mag) * (G.small ? .7 : .9)), 0, 7); x.fill(); }
     x.globalAlpha = 1;
-    // ほかの夜の月。同じ午後 9 時の位置に、小さく置く
+    // 大きい月の札。左が空いていれば左、だめなら右
+    const now = DAYS[Math.round(v)], tag = now.i === S.DEATH ? ['16日 満月', '午後9時半ごろ'] : [now.lunar.d + '日', S.untilFull(now.i, S.AT)], tz = G.small ? 13 : 16, tw = Math.max(...tag.map((q) => { x.font = `700 ${tz}px ${FONT}`; return x.measureText(q).width; })), over = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    const place = (e) => ({ e, x: e < 0 ? me.x - G.r - 9 - tw : me.x + G.r + 9, y: me.y - tz * 1.3, w: tw, h: tz * 2.6 }), clash = (b) => (b.x < 4 || b.x + b.w > L - 4 && b.y + b.h > py - 6 ? 9 : 0) + DAYS.filter((q) => { const p = put(G, c, q); return Math.abs(q.i - v) >= .5 && q.alt > 1 && over(b, { x: p.x - G.g, y: p.y - G.g, w: G.g * 2, h: G.g * 2 }); }).length, card = [place(-1), place(1)].sort((a, b) => clash(a) - clash(b))[0];
+    // ほかの夜の月。同じ午後 9 時の位置に、小さく置く。札に重なる月と字は出さない
     for (const q of DAYS) {
       const p = put(G, c, q), far = Math.abs(q.i - v); if (q.alt < 1 || far < .5 || p.x < -40 || p.x > w + 40) continue;
-      if (inPoem(p, G.g * 2) || inBranch(p)) continue;
+      if (inPoem(p, G.g * 2) || inBranch(p) || up && over(card, { x: p.x - G.g, y: p.y - G.g, w: G.g * 2, h: G.g * 2 })) continue;
       x.globalAlpha = Math.min(1, (far - .5) * 2); moon(x, p, G.g, q, false);
-      const sz = G.small ? 13 : 15, near = far < 3.5 || p.y + G.g + sz > hy, edge = p.x < 34 || p.x > w - 34, side = q.i < v ? 1 : -1; if (!edge) say(x, q.lunar.d + '日', near ? p.x + side * (G.g + 6) : p.x, near ? p.y + 5 : p.y + G.g + sz + 3, sz, near ? (side > 0 ? 'left' : 'right') : 'center', '#f3dfe4', 'rgba(52,34,66,.7)', 400); x.globalAlpha = 1;
+      const sz = G.small ? 13 : 15, lw = sz * (q.lunar.d > 9 ? 2.3 : 1.7), stack = [q.i - 1, q.i + 1].some((i) => { if (!DAYS[i]) return false; const n = put(G, c, DAYS[i]); return n.y > p.y && n.y - p.y < G.g * 2 + sz * 2 + 6 && Math.abs(n.x - p.x) < G.g + lw * 1.6; });
+      const near = far < 3.5 || stack || p.y + G.g + sz > hy, want = q.i < v ? 1 : -1, side = want < 0 && p.x - G.g - 6 - lw < 4 ? 1 : want > 0 && p.x + G.g + 6 + lw > w - 4 ? -1 : want, tx = near ? p.x + side * (G.g + 6) : p.x, ty = near ? p.y + 5 : p.y + G.g + sz + 3, bx = { x: near ? (side > 0 ? tx : tx - lw) : tx - lw / 2, y: ty - sz, w: lw, h: sz + 2 };
+      if (bx.x > 3 && bx.x + lw < w - 3 && !inPoem({ x: bx.x + lw, y: ty }, 2) && !(up && over(card, bx))) say(x, q.lunar.d + '日', tx, ty, sz, near ? (side > 0 ? 'left' : 'right') : 'center', '#f3dfe4', 'rgba(52,34,66,.7)', 400); x.globalAlpha = 1;
     }
     KU.forEach((q, i) => { const last = i === 5, s = last ? z * .7 : z; x.save(); x.translate(px - step * i + (last ? ch * .1 : 0), last ? py + ch * 5.2 : py + (i % 2) * ch * .5); x.scale(s, s); x.fillStyle = '#fff3ef'; x.fill(new Path2D(q.d)); x.restore(); });
-    if (up) { if (me.y < hy + G.r) { x.save(); x.beginPath(); x.rect(0, 0, w, hy); x.clip(); moon(x, me, G.r, o, true); x.restore(); } }
+    if (up) { if (me.y < hy + G.r) { x.save(); x.beginPath(); x.rect(0, 0, w, hy); x.clip(); moon(x, me, G.r, o, true); tag.forEach((q, i) => say(x, q, card.e < 0 ? me.x - G.r - 9 : me.x + G.r + 9, me.y - 3 + i * tz * 1.3, tz, card.e < 0 ? 'right' : 'left', '#fff8ec', 'rgba(52,34,66,.85)')); x.restore(); } }
     // 丘と桜
     if (!hill || hill.s !== G.s || hill.h !== h) hill = Object.assign(hills(G), { s: G.s, h });
-    { let a = (G.cx - c * G.s) % hill.W; while (a > 0) a -= hill.W; for (; a < w; a += hill.W) x.drawImage(hill.c, a, hy, hill.W, hill.H); }
+    { let a = Math.round((G.cx - c * G.s) % hill.W); while (a > 0) a -= hill.W; for (; a < w; a += hill.W) x.drawImage(hill.c, a, hy, hill.W, hill.H); }
     branch(x, G);
     for (const [t, az] of [['北', 0], ['北東', 45], ['東', 90], ['南東', 135], ['南', 180], ['南西', 225], ['西', 270], ['北西', 315]]) { const p = put(G, c, { alt: 0, az }); if (p.x > 18 && p.x < w - 18) say(x, t, p.x, hy + (G.small ? 18 : 24), G.small ? 14 : 16, 'center', '#fff', '#4b2f52'); }
     if (!up) {                                                          // 地平線の下の月
@@ -175,7 +187,7 @@
     $('card').hidden = false; $('card').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
   });
   $('card-copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(words(DAYS[k]) + '\n' + link()); $('msg').textContent = 'リンクをコピーしました'; } catch (e) { $('msg').textContent = link(); }
+    try { await navigator.clipboard.writeText(words(DAYS[k]) + '\n' + link()); $('msg').textContent = 'リンクをコピーしました'; } catch (e) { $('msg').textContent = 'コピーできませんでした。リンク: ' + link(); }
   });
 
   /* ---- 下の段。NASA/JPL は Horizons（地面から見た値。2026-12-23 に取得） ---- */

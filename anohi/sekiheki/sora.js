@@ -38,8 +38,6 @@ function sekihekiAstro() { return { DEG, sun, moon, lstRad, altAz, precessor }; 
     return { i, h, lst, moon: Object.assign(v, { ra: m.ra, dec: m.dec, illum: M.illum }), sun: look(S.ra, S.dec, lst), tou: sep(m, T0), gyu: sep(m, G0), between: w(m.ra - T0.ra) < w(G0.ra - T0.ra), at: (o) => look(o.ra, o.dec, lst) };
   }
   const BETWEEN = Array.from({ length: N }, (_, i) => i).filter((i) => sky(i, AT).between);
-  /** その夜に、月の方位がはじめて az を超える時刻（月が出ている間。無い時は null） */
-  function reach(i, az) { for (let h = 18; h < 32; h += 1 / 60) { const m = sky(i, h).moon; if (m.alt > 0 && m.az >= az && m.az < az + 5) return h; } return null; }
   /** 月の出（中心が地平線） */
   function rise(i) { let p = sky(i, 12).moon.alt; for (let h = 12; h < 36; h += 1 / 60) { const q = sky(i, h).moon.alt; if (p < 0 && q >= 0) return h; p = q; } return null; }
 
@@ -52,6 +50,6 @@ function sekihekiAstro() { return { DEG, sun, moon, lstRad, altAz, precessor }; 
     const q = /^(0[0-5]|19|2[0-3])([0-5]\d)$/.exec(t || ''); if (q) { const h = (+q[1] < 12 ? +q[1] + 24 : +q[1]) + q[2] / 60; if (h <= H1) out.h = h; }
     return out;
   }
-  const api = { N, FU, H0, H1, AT, PLACE, BETWEEN, TOU, GYU, date, sky, star, reach, rise, hm, dir, moonText, parse };
+  const api = { N, FU, H0, H1, AT, PLACE, BETWEEN, TOU, GYU, date, sky, star, rise, hm, dir, moonText, parse };
   if (typeof module !== 'undefined') module.exports = api; else root.AnohiSekiheki = api;
 })(typeof window !== 'undefined' ? window : globalThis);
