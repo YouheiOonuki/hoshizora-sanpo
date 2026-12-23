@@ -24,6 +24,11 @@ test('開いた時の日は『宋史』の五月己丑 = ユリウス暦 1054-07
   assert.deepEqual([o.iso, o.lunar, (jd + 49) % 60], ['1054-07-04', { m: 5, d: 26 }, 25]);
   assert.equal(S.sky(S.SONG, 3).guest.seen, true); assert.equal(S.guestText(S.sky(S.SONG, 3)), '超新星は東、高さ6°');
 });
+test('2 つの記録の日: 太陽との離れと、日の出の時の高さ', () => {
+  const r = (i) => [Math.round(S.sky(i, 3).gap), Math.round(S.dawn(i).alt)];
+  assert.deepEqual([r(S.RECORD[0]), r(4), r(S.RECORD[1]), r(S.SONG)], [[8, -7], [4, -4], [2, -1], [36, 28]]);
+  for (let i = S.RECORD[0]; i <= S.RECORD[1]; i++) assert.ok(S.sky(i, 3).gap < 8 && S.dawn(i).alt < 0, days[i].iso);
+});
 test('夜が明けると見えなくなる。見え始めは日ごとに早くなる', () => {
   const a = S.span(idx('1054-06-26')), b = S.span(idx('1054-07-04')); assert.ok(a[0] > 2.9 && a[0] <= 3 && a[1] > 4.5 && a[1] < 4.9); assert.ok(b[0] < a[0]);
   assert.equal(S.span(0), null); assert.equal(S.sky(idx('1054-08-05'), 5.3).guest.seen, false);

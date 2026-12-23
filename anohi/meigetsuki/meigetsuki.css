@@ -19,12 +19,17 @@ a{color:inherit;text-underline-offset:3px;}
 .lead p{margin:0;}
 .lead b{font-size:16px;}
 @media (min-width:641px){.lead span{display:block;}}
-.scene{position:relative;height:clamp(330px,calc(100vh - 470px),620px);overflow:hidden;}
+.scene{position:relative;height:clamp(300px,calc(100vh - 512px),620px);overflow:hidden;}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
 .yaku{margin:0 0 4px;font-size:15px;line-height:1.7;color:var(--usu);}
 .yaku b{margin-right:10px;color:var(--sumi);}
 .yaku span{transition:color .3s;}
 .yaku .on{color:var(--sumi);font-weight:700;background:linear-gradient(transparent 68%,rgba(239,184,28,.7) 0);}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;}
+.two button{display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;gap:0 18px;min-height:46px;padding:4px 12px;border:1px solid var(--sumi);border-radius:4px;background:transparent;color:var(--sumi);font:400 15px/1.5 var(--f);text-align:left;cursor:pointer;}
+.two b{font-size:16px;}
+.two span:nth-child(2){flex:1 0 65%;}
+.two button[aria-pressed=true]{background:#e5d5ac;box-shadow:inset 0 0 0 1px var(--sumi);}
 .takasa{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px;font-size:15px;}
 .takasa[hidden]{display:none;}
 .takasa p{margin:0;}
@@ -76,12 +81,15 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
 footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
 @media (max-width:640px){
   .ttl h1{font-size:19px;}
-  .ttl h1 span{font-size:13px;}
+  .ttl h1 span{font-size:16px;}
+  .two button{flex-direction:column;padding:7px 8px;font-size:14px;}
+  .two b{font-size:15px;}
+  .two span:nth-child(2){flex:none;}
   .scene{height:clamp(300px,36vh,400px);}
   .moon{font-size:18px;}
   .count{display:block;line-height:1.5;}
   .count b{margin-left:8px;}
-  .acts button,.acts a{padding:6px 8px;flex:1 1 40%;}
+  .acts button,.acts a{padding:6px 8px;flex:1 1 28%;}
   .acts .main{flex-basis:100%;margin-left:0;}
   .notes table,.notes tbody,.notes tr,.notes td{display:block;}
   .notes thead{display:none;}

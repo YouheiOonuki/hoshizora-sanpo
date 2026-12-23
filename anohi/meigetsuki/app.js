@@ -162,7 +162,7 @@
     }
     el('rect', { x: 0, y: y0, width: w, height: 1.5, fill: INK }, c);
     const b = dx(S.RECORD[1]) + cw / 2; el('path', { d: `M1 ${y0 + 5}V${y0 + 11}H${b}V${y0 + 5}`, fill: 'none', stroke: INK, 'stroke-width': 1.5 }, c); el('text', { class: 'mk', x: 0, y: y0 + 27 }, c, '明月記の「四月中旬」');
-    const sx = dx(S.SONG); el('path', { d: `M${sx} ${y0 + 3}l5 8h-10z`, fill: INK }, c); el('text', { class: 'mk', x: sx, y: y0 + 27, 'text-anchor': 'middle' }, c, '中国『宋史』の日');
+    const sx = dx(S.SONG); el('path', { d: `M${sx} ${y0 + 3}l5 8h-10z`, fill: INK }, c); el('text', { class: 'mk', x: sx, y: y0 + 27, 'text-anchor': 'middle' }, c, '宋の記録の日');
     const cur = el('g', { id: 'dcur' }, c); el('rect', { x: -2, y: 24, width: 4, height: y0 - 22, fill: INK }, cur); el('circle', { cx: 0, cy: 26, r: 8, fill: INK }, cur);
     const t = $('hours'), W = t.clientWidth; if (!W) { cursor(); return; } tw = W; t.textContent = ''; t.setAttribute('viewBox', `0 0 ${W} 62`);
     for (let i = 0; i < 48; i++) { const e = Math.max(0, Math.min(1, (S.sky(k, S.H0 + (i + .5) / 12).sun.alt + 18) / 17)); el('rect', { x: i * W / 48, y: 12, width: W / 48 + .6, height: 22, fill: mix([28, 42, 88], [240, 196, 140], e) }, t); }
@@ -172,10 +172,16 @@
   }
   function cursor() { if ($('dcur')) $('dcur').setAttribute('transform', `translate(${dx(vk).toFixed(1)} 0)`); if ($('tcur')) $('tcur').setAttribute('transform', `translate(${tx(vh).toFixed(1)} 0)`); }
 
-  const clock = (s) => '午前' + S.hm(s.h) + (s.ox ? '（丑の時）' : ''), what = (i) => (i === S.SONG ? '　中国の記録『宋史』の日' : i >= S.RECORD[0] && i <= S.RECORD[1] ? '　明月記の「四月中旬」' : '');
+  const clock = (s) => '午前' + S.hm(s.h) + (s.ox ? '（丑の時）' : ''), deg = (a) => (Math.round(a) < 0 ? '地平線の下' : '') + Math.abs(Math.round(a)) + '°';
+  /* ---- 2 つの記録の日付。明月記は 10 日の幅、宋の記録は 1 日 ---- */
+  const inRec = (i) => i >= S.RECORD[0] && i <= S.RECORD[1];
+  { const R = DAYS.filter((o) => inRec(o.i)), G3 = R.map((o) => S.sky(o.i, S.OX).gap), D = R.map((o) => -S.dawn(o.i).alt), span = (a) => Math.round(Math.min(...a)) + '〜' + Math.round(Math.max(...a)) + '°', o = DAYS[S.SONG];
+    for (const [id, ...t] of [['rec', '明月記の「四月中旬」', `旧暦${R[0].lunar.m}月${R[0].lunar.d}〜${R[R.length - 1].lunar.d}日`, '太陽との離れ ' + span(G3), '日の出の時 地平線の下' + span(D)],
+      ['song', '宋の記録『宋史』', long(o), '太陽との離れ ' + deg(S.sky(S.SONG, S.OX).gap), '日の出の時 高さ' + deg(S.dawn(S.SONG).alt)]]) t.forEach((v, j) => { const e = document.createElement(j ? 'span' : 'b'); e.textContent = v; $(id).append(e); }); }
   function text() {
     const o = DAYS[k], s = S.sky(k, h), t = S.guestText(s);
-    $('date').textContent = long(o); $('west').textContent = west(o); $('clock').textContent = clock(s) + what(k); $('guest').textContent = t;
+    $('date').textContent = long(o); $('west').textContent = west(o); $('clock').textContent = `${clock(s)}　太陽との離れ${deg(s.gap)}`;
+    $('rec').setAttribute('aria-pressed', String(inRec(k))); $('song').setAttribute('aria-pressed', String(k === S.SONG)); $('guest').textContent = t;
     cv.setAttribute('aria-label', `${long(o)}（${west(o)}）、${clock(s)}の京都の東の空。${t}。`);
     dr.value = k; dr.setAttribute('aria-valuetext', `${long(o)}、${t}`); tr.value = Math.round(h * 60); tr.setAttribute('aria-valuetext', `午前${S.hm(h)}、${t}`);
     $('prev').disabled = k <= 0; $('next').disabled = k >= N - 1;
@@ -205,10 +211,10 @@
     const c = document.createElement('canvas'), W = 1200, H = 630, SH = 530, x = c.getContext('2d'), o = DAYS[k], s = S.sky(k, h); c.width = W; c.height = H;
     draw(x, size(W, SH, s.guest), s, k); x.fillStyle = KAMI; x.fillRect(0, SH, W, H - SH);
     say(x, long(o), 40, SH + 48, 38, 'left', INK); say(x, `${west(o)}　${clock(s)}　${S.guestText(s)}`, 40, SH + 82, 22, 'left', INK);
-    say(x, '1054年の超新星が見えた日（明月記の記録）', W - 40, SH + 46, 24, 'right', INK); say(x, 'ほしぞらさんぽ', W - 40, SH + 80, 20, 'right', INK, null, 400); return c;
+    say(x, '1054年の超新星はいつ見えたか（明月記と宋の記録）', W - 40, SH + 46, 24, 'right', INK); say(x, 'ほしぞらさんぽ', W - 40, SH + 80, 20, 'right', INK, null, 400); return c;
   }
   const link = () => location.origin + location.pathname + query();
-  const words = () => `${long(DAYS[k])}（${west(DAYS[k])}）、${clock(S.sky(k, h))}の京都。${S.guestText(S.sky(k, h))}。1054年の超新星が見えた日（明月記の記録）`;
+  const words = () => `${long(DAYS[k])}（${west(DAYS[k])}）、${clock(S.sky(k, h))}の京都。${S.guestText(S.sky(k, h))}。1054年の超新星はいつ見えたか（明月記と宋の記録）`;
   $('share').addEventListener('click', async () => {
     const c = picture(), name = `meigetsuki-${DAYS[k].iso}.jpg`;
     if (navigator.canShare && matchMedia('(pointer: coarse)').matches) {

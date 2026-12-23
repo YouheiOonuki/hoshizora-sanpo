@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>1054年の超新星が見えた日（明月記の記録）｜ほしぞらさんぽ</title>
-<meta name="description" content="藤原定家の日記『明月記』に残る1054年の超新星（客星）を、京都の午前3時の東の空で。旧暦4月から6月まで日付を動かして、地平線から出る最初の日を探せます。">
+<title>1054年の超新星はいつ見えたか（明月記と宋の記録）｜ほしぞらさんぽ</title>
+<meta name="description" content="明月記の日付は旧暦4月中旬、宋の記録は旧暦5月26日。1054年の超新星（客星）を京都の午前3時の空で見て、2つの日付の、太陽との離れと高さを比べられます。">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://yorozu-craft.com/hoshizora-sanpo/anohi/meigetsuki/">
-<meta property="og:title" content="1054年の超新星が見えた日（明月記の記録）">
-<meta property="og:description" content="記録の日付は旧暦4月中旬。その空に超新星はあったか。日付を動かして見る。">
+<meta property="og:title" content="1054年の超新星はいつ見えたか（明月記と宋の記録）">
+<meta property="og:description" content="明月記は旧暦4月中旬、宋の記録は5月26日。どちらの空に超新星は見えたか。日付を動かして見る。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/meigetsuki/">
 <meta property="og:locale" content="ja_JP">
@@ -22,10 +22,10 @@
 <body>
 <header class="bar"><a href="../../">ほしぞらさんぽ</a></header>
 <main>
-  <div class="ttl"><h1>1054年の超新星が見えた日<span>（明月記の記録）</span></h1></div>
+  <div class="ttl"><h1>1054年の超新星はいつ見えたか<span>（明月記と宋の記録）</span></h1></div>
   <div class="lead">
     <p>1054年、星の爆発（超新星）が夜空に現れた。その記録が、藤原定家の日記『明月記』に残っている。<span>1230年に見なれない星が出て、定家が陰陽寮（天文の役所）に昔の例を尋ねた時の返事。</span></p>
-    <p><b>記録の日付は旧暦4月。でも計算すると、その時刻に星は地平線の下。</b></p>
+    <p><b>明月記の日付は旧暦4月。でも計算すると、その時刻に星は地平線の下。宋（中国）の記録は旧暦5月26日。</b></p>
   </div>
   <div class="scene" id="scene"><canvas id="paint" role="img"></canvas></div>
 
@@ -36,17 +36,19 @@
       <p class="set" id="clock"></p>
       <p class="moon" id="guest"></p>
     </div>
-    <p class="count"><span>午前3時に地平線から出る最初の日（山が無い場合）</span><b id="goal"></b></p>
-    <div class="takasa" id="takasa" hidden><p>午前3時の高さ（旧暦5月）</p><ol id="takasa-l"></ol></div>
     <div class="strip" id="strip">
       <svg id="cells" aria-hidden="true"></svg>
       <input type="range" id="day" min="0" max="77" step="1" value="45" aria-label="日付">
     </div>
+    <div class="two" role="group" aria-label="2つの記録の日付">
+      <button type="button" id="rec"></button>
+      <button type="button" id="song"></button>
+    </div>
+    <p class="count"><span>午前3時に地平線から出る最初の日（山が無い場合）</span><b id="goal"></b></p>
+    <div class="takasa" id="takasa" hidden><p>午前3時の高さ（旧暦5月）</p><ol id="takasa-l"></ol></div>
     <div class="acts">
       <button type="button" id="prev">前の日</button>
       <button type="button" id="next">次の日</button>
-      <button type="button" id="rec">明月記の日</button>
-      <button type="button" id="song">中国の記録の日</button>
       <button type="button" id="answer" aria-pressed="false">答えを見る</button>
       <button type="button" id="share" class="main">この空をシェア</button>
     </div>
@@ -79,8 +81,8 @@
       <tbody>
         <tr><td>明月記の字のとおり</td><td>4月中旬以後</td><td>5月20〜29日以後</td><td>4月中旬は、午前1〜3時に地平線の下</td></tr>
         <tr><td>「四月」は「五月」の誤り</td><td>5月中旬以後</td><td>6月19〜28日以後</td><td>5月17〜18日ごろ、午前3時に地平線から出る</td></tr>
-        <tr><td>4月は夕方に見えた</td><td>4月中旬〜下旬</td><td>5月後半</td><td>5月20日は太陽の東8°。午前1〜3時は地平線の下</td></tr>
-        <tr><td>中国の『宋史』の記録</td><td>5月26日（己丑）</td><td>7月4日</td><td>午前3時に、東の高さ6°</td></tr>
+        <tr><td>4月は夕方に見えた</td><td>4月中旬〜下旬</td><td>5月後半</td><td>5月20日は太陽の東7°。午前1〜3時は地平線の下</td></tr>
+        <tr><td>宋の記録（『宋史』）</td><td>5月26日（己丑）</td><td>7月4日</td><td>午前3時に、東の高さ6°</td></tr>
       </tbody>
     </table>
     <h2>出典と計算</h2>
@@ -88,7 +90,8 @@
       <li>記録の字: 『明月記』寛喜2年（1230年）11月8日の「客星出現例」。彗星が出て、定家が陰陽師の安倍泰俊に過去の例を尋ねた。陰陽寮の報告書が日記に継ぎ足されている（<a href="https://quasar.cc.osaka-kyoiku.ac.jp/~katsura/meigetsuki.html">松本桂「『明月記』よくある誤解」</a>）。</li>
       <li>五月の誤りとする説: <a href="https://www.kwasan.kyoto-u.ac.jp/hosizora/astron/astron5/astron5_P11-15.pdf">白井正「藤原定家は、なぜ超新星の記録を残したか」</a>12ページ。論文では Breen・McCarthy（1995年。次の論文の引用による）。</li>
       <li>4月の夕方とする説: <a href="https://arxiv.org/abs/astro-ph/9904285">Collins ほか（1999年）</a>。</li>
-      <li>『宋史』: <a href="https://zh.wikisource.org/wiki/宋史/卷056">巻56 天文志</a>「至和元年五月己丑，出天關東南，可數寸，歲餘稍沒」。</li>
+      <li>『宋史』: <a href="https://zh.wikisource.org/wiki/宋史/卷056">巻56 天文志</a>「至和元年五月己丑，出天關東南，可數寸，歲餘稍沒」。至和元年は1054年。5月の己丑の日は26日で、7月4日。</li>
+      <li>太陽との離れは午前3時、日の出の時の高さは京都で計算。</li>
       <li>1054年の月日はユリウス暦。旧暦との対応は国立天文台「日本の暦日データベース」。時刻は京都の地方時。</li>
       <li>超新星の明るさは、記録の「大如歳星」に合わせて木星と同じにした。見える・見えないは、空の明るさと地平線ぎわの減光からの目安。東の山の高さと天気は計算に入れていない。</li>
       <li>月・太陽・超新星は実際より大きく描いた。</li>
