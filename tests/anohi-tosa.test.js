@@ -26,6 +26,12 @@ test('月が稜線にかかる方位が、点の表と同じ（1° の内）。8
   for (const [d, p, i] of ALL) { const c = S.cross(d, i); assert.ok(c, p.id); assert.ok(Math.abs(c.moon.az - p.az) <= 1, `${p.id} ${c.moon.az} ${p.az}`); assert.equal(c.sea, S.ridge(p, c.moon.az) <= p.dip, p.id); n[d][+c.sea]++; if (d === 20) assert.equal(c.sea, p.lo > 134.178, p.id); }
   assert.deepEqual(n, { 8: [24, 0], 20: [15, 14] });
 });
+test('絵の月の中心が、絵の稜線（海は水平線）の上に在る（月の直径の 2% の内）', () => {
+  for (const [d, p, i] of ALL) {
+    const m = S.cross(d, i).moon, n = Math.floor((m.az - p.k[0]) * 4), f = (m.az - p.k[0]) * 4 - n, y = Math.max(p.dip, ...p.bands.filter((b) => b[n] != null && b[n + 1] != null).map((b) => b[n] + (b[n + 1] - b[n]) * f));
+    assert.ok(Math.abs(m.alt - y) < .02 * m.size, `${d} ${p.id} ${(m.alt - y) / m.size}`);
+  }
+});
 test('選べる点: 8 日は浜と大湊の説、20 日は岬と室津・津呂・白浜。開いた時は 20 日の室津港。岬の先端に点が無い', () => {
   const id = (d) => S.PTS[d].map((p) => p.id); assert.deepEqual(id(8).filter((s) => !/^h\d+$/.test(s)).sort(), ['ike', 'maehama', 'tochi']); assert.deepEqual(id(20).filter((s) => !/^[we]\d+$/.test(s)).sort(), ['murotsu', 'shirahama', 'tsuro']);
   assert.ok(S.PTS[20].every((p) => p.la > 33.249)); const o = S.parse(new URLSearchParams('')); assert.deepEqual([o.d, S.PTS[o.d][o.i].id], [20, 'murotsu']);

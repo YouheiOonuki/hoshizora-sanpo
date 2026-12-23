@@ -41,15 +41,18 @@ function tosaAstro() { return { DEG, sun, moon, lstRad, altAz }; }
     for (const p of PTS[d]) p.name = name(d, p);
   }
   const find = (d, id) => PTS[d].findIndex((p) => p.id === id);
-  /** 方位 az の稜線の高さ。海なら水平線 */
-  const ridge = (p, az) => { const v = p.top[Math.round((Math.max(p.k[0], Math.min(p.k[1], az)) - p.k[0]) * 4)]; return v == null ? p.dip : Math.max(v, p.dip); };
+  /** 方位 az の稜線の高さ。0.25° ごとの値の間を、絵の線と同じにまっすぐ結ぶ。海なら水平線 */
+  function ridge(p, az) {
+    const x = (Math.max(p.k[0], Math.min(p.k[1], az)) - p.k[0]) * 4, n = Math.min(Math.floor(x), p.top.length - 2), f = x - n, at = (v) => (v == null ? p.dip : Math.max(v, p.dip));
+    return Math.max(...p.bands.map((b) => at(b[n]) * (1 - f) + at(b[n + 1]) * f));
+  }
 
-  /** 月の中心が稜線にかかる時。水平線の側から 1 分ずつたどる。zero = 稜線が無い時に月が水平線にかかる時 */
+  /** 月の中心が稜線にかかる時。水平線の側から 1 分ずつたどり、かかった 1 分の中を半分ずつ詰める */
   const memo = new Map();
   function cross(d, i) {
     const key = d + ':' + i; if (memo.has(key)) return memo.get(key);
-    const D = DAYS[d], p = PTS[d][i], s = D.rise ? 1 : -1; let zero = null, r = null;
-    for (let t = D.rise ? D.from : D.to; t >= D.from && t <= D.to && !r; t += s) { const o = sky(d, t, p), m = o.moon; if (m.alt < p.dip) continue; if (zero == null) zero = t; if (m.alt >= ridge(p, Math.round(m.az * 2) / 2)) r = Object.assign(o, { zero, sea: p.deg == null }); }
+    const D = DAYS[d], p = PTS[d][i], s = D.rise ? 1 : -1, over = (o) => o.moon.alt >= ridge(p, o.moon.az); let r = null;
+    for (let t = D.rise ? D.from : D.to; t >= D.from && t <= D.to && !r; t += s) if (over(sky(d, t, p))) { let a = t - s, b = t; while (Math.abs(b - a) > .01) { const c = (a + b) / 2; if (over(sky(d, c, p))) b = c; else a = c; } r = Object.assign(sky(d, b, p), { sea: p.deg == null }); }
     memo.set(key, r); return r;
   }
   const DIR = ['北', '北北東', '北東', '東北東', '東', '東南東', '南東', '南南東', '南', '南南西', '南西', '西南西', '西', '西北西', '北西', '北北西'], dir = (az) => DIR[Math.round(az / 22.5) % 16];
