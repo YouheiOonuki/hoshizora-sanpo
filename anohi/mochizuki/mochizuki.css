@@ -1,0 +1,79 @@
+/* 藤原道長の望月の歌の夜の月。見た目の方針:
+   1. 平安の写経の、紺の紙と金の絵の具。月と歌を金で描く
+   2. 主役は大きな月 1 つ。開いた時から画面でいちばん大きい
+   3. 答えは月の縁に在る。縁の拡大図で、欠けた幅と、目で見分けられる幅を同じ倍率で並べる
+   4. 金は光っている所だけ。欠けた所は紺のまま、満月の輪郭を細い線で残す
+   5. 前後 5 夜の月を同じ大きさで並べ、それ自体を日付の選択に使う */
+:root{color-scheme:dark;--kon:#141d3d;--kon2:#1e2a54;--kin:#e6c069;--gin:#c3cbe0;--ji:#f3ecd9;--shu:#ff7a5c;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif;--x:clamp(16px,4.4vw,56px);}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--kon);color:var(--ji);font:400 16px/1.65 var(--f);}
+a{color:inherit;text-underline-offset:3px;}
+p{margin:0;}
+:focus-visible{outline:3px solid var(--ji);outline-offset:3px;}
+.bar{padding:0 var(--x);}
+.bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;}
+.head{padding:0 var(--x);}
+.head h1{margin:0 0 4px;font-size:21px;line-height:1.4;}
+.head p{font-size:15px;line-height:1.6;}
+.scene{position:relative;height:372px;overflow:hidden;}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.panel{padding:6px var(--x) 0;}
+.date b{font-size:26px;line-height:1.25;font-variant-numeric:tabular-nums;margin-right:10px;}
+.date span{font-size:15px;font-weight:700;white-space:nowrap;}
+.lit{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;}
+.lit span{font-size:14px;}
+.lit b{font-size:28px;line-height:1.25;color:var(--kin);font-variant-numeric:tabular-nums;}
+.eye{font-size:19px;font-weight:700;}
+.gap{font-size:15px;color:var(--gin);}
+.nights{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px;}
+.nights button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:6px 0;border:0;border-radius:6px;background:transparent;color:var(--gin);font:400 14px/1.4 var(--f);font-variant-numeric:tabular-nums;cursor:pointer;}
+.nights button[aria-current]{background:var(--kon2);color:var(--ji);font-weight:700;}
+.nights button:disabled{visibility:hidden;}
+.nights canvas{width:56px;height:56px;margin-bottom:4px;}
+.count{margin-top:10px;font-size:15px;}
+.count b{font-size:18px;font-variant-numeric:tabular-nums;}
+.key{display:inline-block;width:12px;height:12px;margin-right:6px;background:var(--kin);}
+.strip{position:relative;height:84px;margin-top:2px;touch-action:pan-y;}
+.strip svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.strip text{font:400 13px var(--f);fill:var(--gin);}
+.strip text.mk{fill:var(--ji);font-weight:700;}
+.strip input{appearance:none;-webkit-appearance:none;position:absolute;left:-8px;top:14px;width:calc(100% + 16px);height:48px;margin:0;opacity:0;cursor:ew-resize;}
+.strip input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:48px;}
+.strip input::-moz-range-thumb{width:16px;height:48px;border:0;}
+.strip:has(input:focus-visible){outline:3px solid var(--ji);outline-offset:4px;}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.acts button,.acts a{display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:46px;padding:6px 14px;border:2px solid var(--gin);border-radius:4px;background:transparent;color:var(--ji);font:700 16px/1.3 var(--f);text-decoration:none;cursor:pointer;}
+.acts .main{background:var(--kin);border-color:var(--kin);color:#1a1a24;flex-basis:100%;}
+.card{margin-top:12px;}
+.card img{display:block;width:100%;max-width:640px;height:auto;border:1px solid var(--gin);}
+.msg{font-size:15px;}
+.when{margin-top:14px;padding-top:12px;border-top:1px solid #46527c;font-size:15px;}
+.when b{display:block;font-size:17px;}
+.notes{padding:20px var(--x) 32px;max-width:1080px;}
+.notes h2{font-size:20px;margin:24px 0 8px;}
+.notes table{border-collapse:collapse;width:100%;max-width:720px;font-variant-numeric:tabular-nums;}
+.notes th,.notes td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid #46527c;vertical-align:top;font-weight:400;}
+.notes th,.notes td{white-space:nowrap;}
+.notes thead th{font-size:15px;color:var(--gin);}
+.notes ul{margin:0;padding-left:1.2em;font-size:15px;}
+.notes li{margin:0 0 6px;}
+.next a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;}
+footer{padding:12px var(--x) 28px;border-top:1px solid #46527c;}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
+footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
+@media (min-width:900px){
+  .top{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);grid-template-rows:auto 1fr;padding-right:var(--x);}
+  .scene{grid-column:1;grid-row:1/3;height:clamp(560px,calc(100vh - 60px),860px);}
+  .head,.panel{grid-column:2;padding-left:0;padding-right:0;}
+  .head h1{font-size:24px;}
+  .panel{padding-top:14px;}
+  .nights canvas{width:72px;height:72px;}
+  .date b,.lit b{font-size:32px;}
+  .date span{font-size:18px;}
+  .lit span{font-size:16px;}
+  .acts .main{flex-basis:auto;}
+  .acts button{white-space:nowrap;padding:6px 12px;}
+}
+@media (max-width:374px){.notes th,.notes td{white-space:normal;padding-right:6px;font-size:14px;}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;}}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja" data-skin="base">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>藤原道長の望月の歌の夜の月「この世をば我が世とぞ思ふ」｜ほしぞらさんぽ</title>
+<meta name="description" content="藤原道長が「この世をば我が世とぞ思ふ望月の欠けたることもなしと思へば」とよんだ1018年11月26日の夜、京都の月は満月だったか。欠けた幅を拡大し、前後60日の夜の月と並べて見られます。">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://yorozu-craft.com/hoshizora-sanpo/anohi/mochizuki/">
+<meta property="og:title" content="藤原道長の望月の歌の夜の月">
+<meta property="og:description" content="「欠けたることもなし」の夜、京都の月は満月だったか。月の縁を拡大して、前後の夜の月と並べて見る。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/mochizuki/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://yorozu-craft.com/hoshizora-sanpo/og-image.png">
+<meta property="og:site_name" content="yorozu-craft">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141d3d">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./mochizuki.css">
+</head>
+<body>
+<header class="bar"><a href="../../">ほしぞらさんぽ</a></header>
+<main>
+  <div class="top">
+    <div class="head">
+      <h1>藤原道長の望月の歌の夜の月</h1>
+      <p>1018年、貴族の藤原道長が娘の祝いの宴でよんだ歌。「この世は自分のもの。満月のように欠けたところがない」。その夜は本当に満月だったのか。</p>
+    </div>
+    <div class="scene" id="scene"><canvas id="paint" role="img"></canvas></div>
+    <section class="panel" aria-label="日付">
+      <div aria-live="polite">
+        <p class="date"><b id="date"></b><span id="lunar"></span></p>
+        <p class="lit"><span>午後7時、京都の月の光っている面</span><b id="lit"></b></p>
+        <p class="eye" id="eye"></p>
+        <p class="gap" id="gap"></p>
+      </div>
+      <div class="nights" id="nights" role="group" aria-label="前後の夜の月"></div>
+      <p class="count"><span class="key"></span>99%以上が光る夜 <b id="count"></b></p>
+      <div class="strip" id="strip">
+        <svg id="cells" aria-hidden="true"></svg>
+        <input type="range" id="day" min="-60" max="60" step="1" value="0" aria-label="日付">
+      </div>
+      <div class="acts">
+        <button type="button" id="uta">歌の夜</button>
+        <button type="button" id="best">いちばん満月に近い夜</button>
+        <button type="button" id="share" class="main">この月をシェア</button>
+      </div>
+      <div class="card" id="card" hidden>
+        <img id="card-img" width="1200" height="630" alt="">
+        <div class="acts"><a id="card-save" download>画像を保存</a><button type="button" id="card-copy">リンクをコピー</button></div>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+      <p class="when" id="when"></p>
+    </section>
+  </div>
+
+  <section class="notes">
+    <h2>午後7時の値を国立天文台・NASAと比べる</h2>
+    <table>
+      <thead><tr><th scope="col">日付</th><th scope="col">このページ</th><th scope="col">国立天文台</th><th scope="col">NASA/JPL</th></tr></thead>
+      <tbody id="kurabe"></tbody>
+    </table>
+    <h2>出典と計算</h2>
+    <ul>
+      <li>歌の日付: 藤原実資の日記『小右記』の寛仁2年10月16日の記事。西暦の日付、満月の時刻、光っている面の割合は、<a href="https://eco.mtk.nao.ac.jp/koyomi/wiki/C0EBCCC0CEF1.html">国立天文台 暦Wiki「宣明暦」</a>の「藤原道長の望月」。</li>
+      <li>宴の場面: 娘の威子が後一条天皇の中宮になった祝い（<a href="https://artexhibition.jp/topics/news/20241114-AEJ2496934/">山本淳子教授へのインタビュー</a>）。歌の意味には、ほかの読み方もある。</li>
+      <li>時刻: 歌をよんだ時刻ははっきりしないので、国立天文台と同じ午後7時で計算した。同じ夜の0時でも99.2%。</li>
+      <li>目で見分けられる幅: 視力1.0で見分けられる視角1分（<a href="https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2014/06/13/1340247_06.pdf">文部科学省の資料</a>）を、その夜の月の見かけの大きさと比べた。</li>
+      <li>NASA/JPLの値: <a href="https://ssd.jpl.nasa.gov/horizons/">Horizons</a>。</li>
+      <li>西暦の日付はユリウス暦。今の暦に直すと、歌の夜は12月2日。旧暦との対応は国立天文台「日本の暦日データベース」。</li>
+      <li>月の傾きと欠けの向きは、京都から見上げた向き。月の模様はおおよその形。天気と山の高さは計算に入れていない。</li>
+    </ul>
+    <h2>ほかの句と記録の空</h2>
+    <ul class="next">
+      <li><a href="../nanohana/">蕪村の句「菜の花や月は東に日は西に」の日の空（1774年）</a></li>
+      <li><a href="../meigetsuki/">『明月記』の超新星が見えた日（1054年）</a></li>
+    </ul>
+  </section>
+</main>
+<footer><nav><a href="https://yorozu-craft.com/">yorozu-craft トップ</a><a href="../../">プラネタリウム</a><a href="../../tsuki/">月の出入り</a><a href="../../../about.html">運営者情報</a><a href="../../../privacy-policy.html">プライバシーポリシー</a></nav></footer>
+<script src="../../used.js"></script>
+<script src="../../astro.js"></script>
+<script src="./ku.js"></script>
+<script src="./sora.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

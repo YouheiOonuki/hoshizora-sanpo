@@ -1,0 +1,77 @@
+/* 「菜の花や月は東に日は西に」の空。見た目の方針:
+   1. 蕪村は俳画の人。和紙の地に淡い色を重ねた絵にする。黒い星図にしない
+   2. 色は、春の夕方の 3 色（西の茜、東の藤、菜の花の黄）と墨。黄は、見つけた「合う日」だけの合図に使う
+   3. 空は半円。月は 1 か月で空と地面の下を 1 周する。地面の下も紙の上に見せる
+   4. 月の通り道は細い点線。句は月と日の間に縦に置く。合わない日は「月は東に」だけが薄い
+   5. 数字と説明は紙の余白に小さく。絵の中の字は方角と月の状態だけ */
+:root{color-scheme:light;--kami:#f4ead3;--sumi:#2b2723;--usu:#6a6054;--sen:#cdbf9f;--ki:#efb81c;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif;--x:clamp(16px,4.4vw,72px);}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--kami);color:var(--sumi);font:400 16px/1.65 var(--f);}
+a{color:inherit;text-underline-offset:3px;}
+:focus-visible{outline:3px solid var(--sumi);outline-offset:3px;}
+.bar{padding:0 var(--x);}
+.bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;}
+.ttl{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;padding:0 var(--x) 8px;}
+.ttl h1{margin:0;font-size:20px;line-height:1.4;}
+.ttl p{margin:0;font-size:15px;color:var(--usu);}
+.scene{position:relative;height:clamp(380px,calc(100vh - 386px),600px);overflow:hidden;}
+.scene canvas,.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block;}
+#bloom{opacity:0;transition:opacity .5s;}
+.hit #bloom{opacity:1;}
+.scene text{font:700 15px var(--f);fill:var(--sumi);}
+.scene .dir{font-size:18px;}
+#ku-moon{opacity:.2;transition:opacity .5s;}
+.hit #ku-moon{opacity:1;}
+.panel{padding:10px var(--x) 0;}
+.read{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 28px;}
+.read p{margin:0;}
+.date b{font-size:clamp(28px,3.2vw,38px);line-height:1.25;font-variant-numeric:tabular-nums;margin-right:12px;}
+.date span{font-size:18px;font-weight:700;}
+.read .set{color:var(--usu);font-size:15px;order:3;}
+.moon{font-size:20px;font-weight:700;}
+.count{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin:4px 0 0;}
+.count b{font-size:22px;font-variant-numeric:tabular-nums;}
+.strip .new{transform-box:fill-box;transform-origin:50% 100%;animation:nobi .7s cubic-bezier(.2,.8,.3,1);}
+@keyframes nobi{from{transform:scaleY(.4);fill:#fff3b8;}40%{transform:scaleY(1.25);fill:#fff3b8;}to{transform:none;}}
+.strip{position:relative;height:96px;margin-top:4px;touch-action:pan-y;}
+.strip svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.strip text{font:400 13px var(--f);fill:var(--usu);}
+.strip text.mk{fill:var(--sumi);font-weight:700;}
+.strip input{appearance:none;-webkit-appearance:none;position:absolute;left:-8px;top:18px;width:calc(100% + 16px);height:46px;margin:0;opacity:0;cursor:ew-resize;}
+.strip input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:46px;}
+.strip input::-moz-range-thumb{width:16px;height:46px;border:0;}
+.strip:has(input:focus-visible){outline:3px solid var(--sumi);outline-offset:4px;}
+.made{margin:0;font-size:16px;}
+.made b{font-size:18px;margin-right:6px;}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.acts button,.acts a,.keep button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:46px;padding:6px 18px;border:2px solid var(--sumi);border-radius:4px;background:transparent;color:var(--sumi);font:700 16px/1.3 var(--f);cursor:pointer;}
+.acts .main{background:var(--sumi);color:var(--kami);margin-left:auto;}
+.card{margin-top:12px;}
+.card img{display:block;width:100%;max-width:640px;height:auto;border:1px solid var(--sen);}
+.keep{font-size:15px;}
+.keep button{margin-top:6px;font-size:15px;border-width:1px;}
+.msg{min-height:26px;margin:4px 0 0;font-size:15px;}
+.notes{padding:20px var(--x) 32px;max-width:1080px;}
+.notes h2{font-size:20px;margin:20px 0 8px;}
+.notes table{border-collapse:collapse;width:100%;font-size:16px;}
+.notes th,.notes td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--sen);vertical-align:top;font-weight:400;}
+.notes thead th{font-size:15px;color:var(--usu);}
+.notes ul{margin:0;padding-left:1.2em;font-size:15px;}
+.notes li{margin:0 0 6px;}
+footer{padding:12px var(--x) 28px;border-top:1px solid var(--sen);}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
+footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
+@media (max-width:640px){
+  .scene{height:clamp(350px,46vh,440px);}
+  .moon{font-size:18px;}
+  .acts button,.acts a{padding:6px 8px;flex:1 1 40%;}
+  .acts .main{flex-basis:100%;margin-left:0;}
+  .scene text{font-size:14px;}
+  .notes table,.notes tbody,.notes tr,.notes td{display:block;}
+  .notes thead{display:none;}
+  .notes td{border:0;padding:0;}
+  .notes tr{border-bottom:1px solid var(--sen);padding:8px 0;}
+  .notes td:first-child{font-weight:700;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;}}
