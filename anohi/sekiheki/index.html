@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja" data-skin="base">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赤壁賦に書かれた月の位置「徘徊於斗牛之間」｜ほしぞらさんぽ</title>
+<meta name="description" content="蘇軾『赤壁賦』の「月出於東山之上、徘徊於斗牛之間」。1082年の旧暦7月16日の夜、黄州から見た月と、斗・牛の星の位置を計算。日付と時刻を動かして比べられます。「斗牛」の読み方の論文2本も。">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://yorozu-craft.com/hoshizora-sanpo/anohi/sekiheki/">
+<meta property="og:title" content="赤壁賦に書かれた月の位置">
+<meta property="og:description" content="「月出於東山之上、徘徊於斗牛之間」。1082年の旧暦7月16日の夜の月と、斗・牛の星の位置を、日付と時刻を動かして見る。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/sekiheki/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/og/sekiheki.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="yorozu-craft">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c2a31">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/hoshizora-sanpo/manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "赤壁賦に書かれた月の位置",
+ "description": "「月出於東山之上、徘徊於斗牛之間」。1082年の旧暦7月16日の夜の月と、斗・牛の星の位置を、日付と時刻を動かして見る。",
+ "url": "https://yorozu-craft.com/hoshizora-sanpo/anohi/sekiheki/",
+ "image": "https://yorozu-craft.com/hoshizora-sanpo/anohi/og/sekiheki.jpg",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "All",
+ "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+ "inLanguage": "ja",
+ "isPartOf": { "@type": "WebSite", "name": "ほしぞらさんぽ", "url": "https://yorozu-craft.com/hoshizora-sanpo/" }
+}
+</script>
+<!-- Google AdSense: サイト所有確認の meta だけ -->
+<meta name="google-adsense-account" content="ca-pub-5375267956079717">
+<link rel="stylesheet" href="./sekiheki.css">
+<link rel="stylesheet" href="../next.css">
+</head>
+<body>
+<header><nav class="bar" aria-label="上の階層"><a href="../../">ほしぞらさんぽ</a><a href="../">古典に書かれた空の再現</a></nav></header>
+<main>
+  <div class="ttl"><h1>赤壁賦に書かれた月の位置</h1></div>
+  <div class="lead">
+    <p>蘇軾の『赤壁賦』は、1082年の<span class="nw">旧暦7月16日</span>の夜、長江での舟遊びを書いた作品。月は「斗牛之間」（斗と牛の間）をめぐったとある。</p>
+    <p><b>計算すると、その夜の月は<span class="nw">斗の星から73°</span>、<span class="nw">牛の星から48°</span>。</b> <a href="#yomi">「斗牛」の読み方には2つの説がある。</a></p>
+  </div>
+  <div class="scene" id="scene"><canvas id="paint" role="img"></canvas></div>
+
+  <section class="panel" aria-label="日付と時刻">
+    <div class="read" id="live" aria-live="polite">
+      <p class="date"><b id="date"></b><span id="west"></span></p>
+      <p class="moon" id="moon"></p>
+      <p class="lit" id="where"></p>
+    </div>
+    <div class="obi">
+      <div class="strip">
+        <svg id="cells" aria-hidden="true"></svg>
+        <input type="range" id="day" min="0" max="28" step="1" value="15" aria-label="旧暦7月の日付">
+      </div>
+      <div class="strip">
+        <svg id="hours" aria-hidden="true"></svg>
+        <input type="range" id="time" min="1140" max="1740" step="10" value="1260" aria-label="時刻">
+      </div>
+    </div>
+    <div class="two" role="group" aria-label="12日の月と16日の月">
+      <button type="button" id="juni"></button>
+      <button type="button" id="juroku"></button>
+    </div>
+    <div class="acts">
+      <button type="button" id="prev">前の日</button>
+      <button type="button" id="next">次の日</button>
+      <button type="button" id="share" class="main">この空をシェア</button>
+    </div>
+    <div class="card" id="card" hidden>
+      <img id="card-img" width="1200" height="630" alt="">
+      <div class="acts"><a id="card-save" download>画像を保存</a><button type="button" id="card-copy">リンクをコピー</button></div>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
+  <section class="yomi" id="yomi">
+    <h2>「斗牛」の読み方の説</h2>
+    <table>
+      <thead><tr><th scope="col">論文</th><th scope="col">「斗牛」の意味</th><th scope="col">7月16日の月</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://www.cuhk.edu.hk/ics/journal/articles/v75p001.pdf">簡錦松（2022年）</a></td><td><b>南東の方角</b><br>星に割り当てられた土地（分野）の方角を指す。月は出たあと南東を通る</td><td id="nanto"></td></tr>
+        <tr><td><a href="https://ejournals.lib.hkbu.edu.hk/index.php/sinohumanitas/article/view/2091">蔡根祥（2017年）</a></td><td><b>空の星全体</b><br>斗と牛の名で、多くの星をまとめて表す言い換え</td><td>月と斗・牛との距離を述べた文ではない</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="notes">
+    <h2>本文</h2>
+    <blockquote lang="zh-Hant">壬戌之秋，七月既望，蘇子與客泛舟游于赤壁之下。</blockquote>
+    <p>壬戌の年の秋、7月16日、私は客と舟を浮かべ、赤壁の下で遊んだ。</p>
+    <blockquote lang="zh-Hant">少焉，月出於東山之上，徘徊於斗牛之間。</blockquote>
+    <p>しばらくして、月が東の山の上に出て、斗と牛の間をめぐった。</p>
+    <dl>
+      <div><dt>壬戌</dt><dd>1082年（元豊5年）</dd></div>
+      <div><dt>既望</dt><dd>満月の翌日。旧暦16日</dd></div>
+      <div><dt>斗</dt><dd>二十八宿の1つ。ひしゃくの形の6つの星で、今のいて座</dd></div>
+      <div><dt>牛</dt><dd>二十八宿の1つ。今のやぎ座の6つの星</dd></div>
+    </dl>
+    <h2>午後9時の月をNASAの値と比べる</h2>
+    <table>
+      <thead><tr><th scope="col">旧暦</th><th scope="col">このページ</th><th scope="col">NASA/JPL</th></tr></thead>
+      <tbody id="kurabe"></tbody>
+    </table>
+    <h2>出典と計算</h2>
+    <ul>
+      <li>本文: 『古文観止』巻11の「前赤壁賦」（<a href="https://zh.wikisource.org/wiki/前赤壁賦">維基文庫</a>）。蘇軾の自筆の巻が台北の国立故宮博物院にある。</li>
+      <li>日付と論文1: 簡錦松「蘇軾『泛舟遊於赤壁之下』現地研究」『中國文化研究所學報』75、8〜9ページ。月の出は午後7時、方位95度24分とある。</li>
+      <li>論文2: 蔡根祥「從蘇軾《東坡書傳》析論其詩文中的天文問題」『人文中國學報』24、85〜109ページ。要旨による。</li>
+      <li>斗の星: <a href="https://dh.aks.ac.kr/sillokwiki/index.php/남두성(南斗星)">韓国学中央研究院『朝鮮王朝実録事典』「南斗星」</a>。角度はいて座φ星から測った。</li>
+      <li>牛の星: <a href="https://github.com/Stellarium/stellarium/tree/master/skycultures/chinese">Stellariumの中国の星図</a>。角度はやぎ座β星（<a href="https://eco.mtk.nao.ac.jp/koyomi/wiki/BDBDC6F3BCA1.html">国立天文台 暦Wiki「十二次」</a>の牛宿の初度）から測った。</li>
+      <li>「斗と牛の間」の帯: いて座φ星とやぎ座β星の間の赤経（空の経度）の範囲。日付は午後9時の月で判定した。</li>
+      <li>NASA/JPLの値: <a href="https://ssd.jpl.nasa.gov/horizons/">Horizons</a>。</li>
+      <li>西暦の日付はユリウス暦。場所は黄州の赤壁（湖北省黄岡市）、時刻は黄州の地方時。</li>
+      <li>月と、斗・牛、4.5等までの星は計算した位置。月と斗・牛の星は実際より大きく描いた。惑星は描いていない。岸と舟は絵で、天気と山の高さは計算に入れていない。</li>
+    </ul>
+    <p class="keep">見た日はこの端末のブラウザにだけ保存されます。<br><button type="button" data-reset-storage="hoshizora-sanpo_anohi-sekiheki">保存したデータをすべて削除（初期状態に戻す）</button></p>
+    <h2>ほかの句と記録の空</h2>
+    <div class="next">
+      <a href="../nanohana/"><img src="../e/nanohana.webp" width="1000" height="500" alt="" loading="lazy"><span>蕪村『菜の花や』の句の日の空</span></a>
+      <a href="../mochizuki/"><img src="../e/mochizuki.webp" width="1000" height="500" alt="" loading="lazy"><span>藤原道長『望月の歌』の夜の月</span></a>
+      <a href="../meigetsuki/"><img src="../e/meigetsuki.webp" width="1000" height="500" alt="" loading="lazy"><span>1054年の超新星はいつ見えたか</span></a>
+    </div>
+  </section>
+</main>
+<footer><nav><a href="https://yorozu-craft.com/">yorozu-craft トップ</a><a href="../../">プラネタリウム</a><a href="../../tsuki/">月の出入り</a><a href="../../../about.html">運営者情報</a><a href="../../../privacy-policy.html">プライバシーポリシー</a></nav></footer>
+<script src="../../used.js"></script>
+<script src="../../reset-storage.js"></script>
+<script src="../../astro.js"></script>
+<script src="../../catalog.js"></script>
+<script src="./ku.js"></script>
+<script src="./sora.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
