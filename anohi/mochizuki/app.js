@@ -1,5 +1,5 @@
 'use strict';
-/* 画面。計算は sora.js、歌の字は ku.js。保存はしない。日付は URL の ?d=（ユリウス暦） */
+/* 画面。計算は sora.js、歌の字は ku.js。保存は、歌の夜と前の夜の両方を見た事だけ（localStorage）。日付は URL の ?d=（ユリウス暦） */
 (function () {
   const S = window.AnohiMochizuki, DAYS = S.days(), N = S.SPAN, NS = 'http://www.w3.org/2000/svg', RAD = Math.PI / 180;
   const $ = (id) => document.getElementById(id);
@@ -13,6 +13,13 @@
 
   let k = S.parse(new URLSearchParams(location.search).get('d')); if (k == null) k = 0;
   let raf = 0;
+
+  /* ---- 見た夜。歌の夜と前の夜の両方を見た時に残る（開いただけでは残らない） ---- */
+  const KEY = 'hoshizora-sanpo_anohi-mochizuki', TWO = [-1, 0], seen = new Set([k]);
+  function rest() {
+    seen.add(k); if (!TWO.every((j) => seen.has(j))) return;
+    try { localStorage.setItem(KEY, JSON.stringify(TWO.map((j) => at(j).iso))); } catch (e) { /* 保存できない時は残さない */ }
+  }
 
   /* ---- 金の絵の具で塗った月の面（北が上）。模様は、月の海のおおよその位置と大きさ ---- */
   function rnd(seed) { let a = seed; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; }
@@ -79,7 +86,7 @@
       x.textBaseline = 'middle'; const put = (t, y, b) => { x.font = `${b ? 700 : 400} ${fs}px ${FONT}`; x.fillStyle = JI; x.fillText(t, 38, y); };
       const ty = 276; x.font = `700 ${fs}px ${FONT}`; x.fillStyle = JI; x.fillText(`月の縁を${ZOOM}倍に拡大`, 16, ty);
       x.fillStyle = SHU; x.fillRect(16, ty + 17, 14, 14); put('欠けた幅', ty + 24.5);
-      x.strokeStyle = KIN; x.lineWidth = 2; x.beginPath(); x.moveTo(16, ty + 49); x.lineTo(30, ty + 49); x.moveTo(16, ty + 44); x.lineTo(16, ty + 54); x.moveTo(30, ty + 44); x.lineTo(30, ty + 54); x.stroke(); put('目で見分けられる幅（視力1.0）', ty + 49.5);
+      x.strokeStyle = KIN; x.lineWidth = 2; x.beginPath(); x.moveTo(16, ty + 49); x.lineTo(30, ty + 49); x.moveTo(16, ty + 44); x.lineTo(16, ty + 54); x.moveTo(30, ty + 44); x.lineTo(30, ty + 54); x.stroke(); put('視力1.0の視角1分', ty + 49.5);
       x.globalAlpha = 1;
     }
     x.restore();
@@ -122,14 +129,14 @@
     }
     el('rect', { x: 0, y: y0, width: w, height: 1.5, fill: GIN }, cells);
     const c = cellX(0); el('path', { d: `M${c} ${y0 + 3}l5 8h-10z`, fill: JI }, cells); el('text', { class: 'mk', x: c + 9, y: y0 + 16 }, cells, '歌の夜');
-    const cur = el('g', { id: 'cur' }, cells); el('rect', { x: -1.5, y: 22, width: 3, height: y0 - 22, fill: JI }, cur); el('circle', { cx: 0, cy: 23, r: 8, fill: JI }, cur);
+    const cur = el('g', { id: 'cur' }, cells); el('rect', { x: -1.5, y: 22, width: 3, height: y0 - 22, fill: JI }, cur); el('circle', { cx: 0, cy: 25, r: 11, fill: JI }, cur); el('path', { d: 'M-3.5 20.5l-4 4.5l4 4.5M3.5 20.5l4 4.5l-4 4.5', fill: 'none', stroke: KON, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, cur);
   }
 
   const share = (o) => `${(o.gap * 100).toFixed(o.gap <= .0005 ? 2 : 1)}%`;
   function gapText(o) {
     const r = o.gap / o.eye, a = `欠けた幅は月の直径の${share(o)}。`;
-    if (r < .05) return a + '目で見分けられる幅よりずっと狭い。';
-    return a + (r < .75 ? `目で見分けられる幅の約${Math.round(1 / r)}分の1。` : r < 1.5 ? '目で見分けられる幅とほぼ同じ。' : r < 5 ? `目で見分けられる幅の約${Math.round(r)}倍。` : '');
+    if (r < .05) return a + '目で見分けるのは難しい。';
+    return a + (r < .75 ? `視力1.0の視角1分の約${Math.round(1 / r)}分の1${r < .6 ? 'で、目で見分けるのは難しい' : ''}。` : r < 1.5 ? '視力1.0の視角1分とほぼ同じ。' : r < 5 ? `視力1.0の視角1分の約${Math.round(r)}倍。` : '');
   }
   const day = (o) => `${o.y}年${o.m}月${o.d}日`, old = (o) => `旧暦${o.lunar.m}月${o.lunar.d}日`;
   function text() {
@@ -149,9 +156,13 @@
       const t0 = performance.now(), T = Math.min(1100, 320 + Math.abs(k - from) * 26);
       (function f(now) { const u = Math.min(1, Math.max(0, (now - t0) / T)); draw(u >= 1 ? k : from + (k - from) * u * u * (3 - 2 * u)); if (u < 1) raf = requestAnimationFrame(f); })(t0);
     }
+    if (!slide) rest();
     if (window.yzUsed) window.yzUsed();
   }
+  /* 帯を動かしている間は、つまみの読み上げだけにする（下の文と二重に読まない） */
+  for (const r of [range]) { r.addEventListener('focus', () => $('live').setAttribute('aria-live', 'off')); r.addEventListener('blur', () => $('live').setAttribute('aria-live', 'polite')); }
   range.addEventListener('input', () => go(+range.value, true));
+  range.addEventListener('change', rest);                               // 指を離した夜だけ
   $('uta').addEventListener('click', () => go(0));
   $('best').addEventListener('click', () => go(BEST));
 
@@ -161,7 +172,7 @@
     const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const x = c.getContext('2d');
     x.fillStyle = KON; x.fillRect(0, 0, 1200, 630); x.save(); x.translate(24, 12); picture(x, 640, 606, o); x.restore();
     const put = (t, y, s, col, b) => { x.font = `${b ? 700 : 400} ${s}px ${FONT}`; x.fillStyle = col; x.fillText(t, 700, y, 470); };
-    put('藤原道長の望月の歌の夜の月', 80, 32, JI, 1); put(day(o), 176, 50, JI, 1); put(old(o) + (o.k ? '' : '・歌の夜') + '　午後7時、京都', 222, 25, JI);
+    put('藤原道長『望月の歌』の夜の月', 80, 30, JI, 1); put(day(o), 176, 50, JI, 1); put(old(o) + (o.k ? '' : '・歌の夜') + '　午後7時、京都', 222, 25, JI);
     put(S.pct(o), 348, 104, KIN, 1); put('が光っている', 396, 28, JI);
     put(o.alt < -.6 ? '午後7時、月は地平線の下' : S.eyeText(o), 474, 29, JI, 1); put(`欠けた幅は月の直径の${share(o)}`, 516, 25, JI); put('ほしぞらさんぽ', 594, 22, GIN);
     return c;

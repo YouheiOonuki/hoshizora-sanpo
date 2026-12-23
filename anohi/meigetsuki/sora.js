@@ -86,6 +86,7 @@ function kyakuAstro() { return { DEG, sun, moon, lstRad, altAz, precessor, norm 
   }
   /** 3 時に地平線から出る最初の日（山が無い場合）。前後の数日の差は 1° に満たないので、画面では「ごろ」と書く */
   const RISE = (() => { for (let i = 0; i < N; i++) if (sky(i, OX).guest.alt > 0) return i; })();
+  const MID = 4;                                                       // 明月記の「四月中旬」の印を押した時に開く日 = 旧暦 4 月 15 日
   const SONG = 45;                                                     // 『宋史』の至和元年五月己丑 = ユリウス暦 7 月 4 日 = 旧暦 5 月 26 日
   /** 客星が見え始める時刻と、明るくなって見えなくなる時刻（地方平均時の時。無い日は null） */
   function span(i) { let a = null, b = null; for (let m = 0; m <= 360; m++) { const v = sky(i, m / 60).guest.seen; if (v && a == null) a = m / 60; if (v) b = m / 60; } return a == null ? null : [a, b]; }
@@ -101,6 +102,6 @@ function kyakuAstro() { return { DEG, sun, moon, lstRad, altAz, precessor, norm 
     const q = /^0([1-5])([0-5]\d)$/.exec(t || ''); if (q) { const h = +q[1] + q[2] / 60; if (h <= H1) out.h = h; }
     return out;
   }
-  const api = { N, H0, H1, OX, FIRST, RISE, SONG, dawn, PLACE, date, sky, atOx, span, hm, guestText, parse, star, planet, seen, faint, msOf, RECORD: [0, 9] };
+  const api = { N, H0, H1, OX, FIRST, RISE, MID, SONG, dawn, PLACE, date, sky, atOx, span, hm, guestText, parse, star, planet, seen, faint, msOf, RECORD: [0, 9] };
   if (typeof module !== 'undefined') module.exports = api; else root.AnohiKyaku = api;
 })(typeof window !== 'undefined' ? window : globalThis);

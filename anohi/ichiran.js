@@ -1,8 +1,19 @@
 'use strict';
-/* 一覧の印。3 枚のページが端末に残した記録を読むだけで、書かない・送らない */
-(function () {
-  const read = (k) => { try { const v = JSON.parse(localStorage.getItem('hoshizora-sanpo_anohi-' + k)); return Array.isArray(v) ? v.length : 0; } catch (e) { return 0; } };
-  const put = (k, t) => { const e = document.querySelector(`[data-mark="${k}"]`); e.textContent = t; e.hidden = false; };
-  const a = Math.min(12, read('nanohana')), b = Math.min(78, read('meigetsuki'));
-  if (a) put('nanohana', `見つけた日 ${a}／12日`); if (b) put('meigetsuki', `調べた日 ${b}日`);
-})();
+/* 一覧の印と、見た日。3 枚のページが端末に残した記録を読むだけで、書かない・送らない。
+   印が付くのは、蕪村は合う日に止めた時、道長は歌の夜と前の夜の両方を見た時、明月記は 2 つの記録の印を両方押した時 */
+(function (root) {
+  const LAST = { mochizuki: ['11月25日 99.6%', '11月26日 99.5%'], meigetsuki: ['旧暦4月15日 地平線の下21°', '旧暦5月26日 高さ6°'] };   // 値は各ページの計算と同じ（tests/anohi-ichiran.test.js で突き合わせる）
+  /** 端末に残っている値（読めない時は null）→ 見た日の一覧。条件に足りない時は空 */
+  function seen(name, v) {
+    if (name === 'nanohana') return (Array.isArray(v) ? v : []).map((s) => /^1774-(\d{2})-(\d{2})$/.exec(s)).filter(Boolean).slice(0, 12).map((m) => `${+m[1]}月${+m[2]}日`);
+    if (name === 'mochizuki') return Array.isArray(v) && ['1018-11-25', '1018-11-26'].every((s) => v.includes(s)) ? LAST.mochizuki : [];
+    return v && Array.isArray(v.m) && ['rec', 'song'].every((s) => v.m.includes(s)) ? LAST.meigetsuki : [];
+  }
+  if (typeof module !== 'undefined') { module.exports = { seen }; return; }
+  for (const e of root.document.querySelectorAll('[data-mark]')) {
+    let v = null; try { v = JSON.parse(localStorage.getItem('hoshizora-sanpo_anohi-' + e.dataset.mark)); } catch (x) { /* 読めない時は印なし */ }
+    const t = seen(e.dataset.mark, v); if (!t.length) continue;
+    const b = document.createElement('i'); b.textContent = '見た日'; e.append(b, ' '); e.hidden = false;
+    t.forEach((s, i) => { const x = document.createElement('span'); x.className = 'nw'; x.textContent = s + (i < t.length - 1 ? '・' : ''); e.append(x); });
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

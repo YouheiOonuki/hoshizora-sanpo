@@ -22,7 +22,11 @@
     try { localStorage.setItem(KEY, JSON.stringify([...found].sort())); } catch (e) { /* 保存できない時は、開いている間だけ */ }
     strip(); draw(shown); count(); fresh = null;
   }
-  function count() { $('count').textContent = `${found.size}／${HITS.length}日`; }
+  /** 見つけた日を「4月24・25日、5月23日」の形に */
+  function count() {
+    const M = new Map(); for (const s of [...found].sort()) { const m = +s.slice(5, 7); M.set(m, [...(M.get(m) || []), +s.slice(8)]); }
+    $('count').textContent = [...M].map(([m, d]) => `${m}月${d.join('・')}日`).join('、') || '？';
+  }
 
   /* ---- 絵の寸法。南を向いて、左が東、右が西。空の半球を正面から見た形（真横に平らにつぶす） ---- */
   function size(w, h) {
@@ -155,7 +159,7 @@
     el('path', { d: `M${a} ${y0 + 4}V${y0 + 10}H${b}V${y0 + 4}`, fill: 'none', stroke: '#2b2723', 'stroke-width': 1.5 }, cells);
     el('text', { class: 'mk', x: b, y: y0 + 27, 'text-anchor': 'end' }, cells, '見た日の推定');
     const c = cellX(0); el('path', { d: `M${c} ${y0 + 3}l5 8h-10z`, fill: '#2b2723' }, cells); el('text', { class: 'mk', x: c - 5, y: y0 + 27 }, cells, '詠んだ日');
-    const cur = el('g', { id: 'cur' }, cells); el('rect', { x: -2, y: 26, width: 4, height: y0 - 24, fill: '#2b2723' }, cur); el('circle', { cx: 0, cy: 28, r: 8, fill: '#2b2723' }, cur);
+    const cur = el('g', { id: 'cur' }, cells); el('rect', { x: -2, y: 26, width: 4, height: y0 - 24, fill: '#2b2723' }, cur); el('circle', { cx: 0, cy: 28, r: 11, fill: '#2b2723' }, cur); el('path', { d: 'M-3.5 23.5l-4 4.5l4 4.5M3.5 23.5l4 4.5l-4 4.5', fill: 'none', stroke: '#f4ead3', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, cur);
   }
 
   function text() {
@@ -180,13 +184,15 @@
     if (window.yzUsed) window.yzUsed();
   }
 
+  /* 帯を動かしている間は、つまみの読み上げだけにする（下の文と二重に読まない） */
+  for (const r of [range]) { r.addEventListener('focus', () => $('live').setAttribute('aria-live', 'off')); r.addEventListener('blur', () => $('live').setAttribute('aria-live', 'polite')); }
   range.addEventListener('input', () => go(+range.value, false));
   range.addEventListener('change', rest);                               // 指を離した日だけを数える
   $('prev').addEventListener('click', () => go(k - 1, true));
   $('next').addEventListener('click', () => go(k + 1, true));
   $('made').addEventListener('click', () => go(0, true));
   $('answer').addEventListener('click', () => {
-    answer = !answer; $('answer').textContent = answer ? '答えを隠す' : '答えを見る'; $('answer').setAttribute('aria-pressed', String(answer));
+    answer = !answer; $('answer').textContent = answer ? '合う日を隠す' : '合う日を表示';
     strip(); draw(shown);
   });
 
@@ -200,7 +206,7 @@
       const s = place(o.sun.alt, o.sun.az), m = place(o.moon.alt, o.moon.az), r = G.r, under = m.y > G.hy;
       x.save(); x.beginPath(); x.rect(0, 0, W, G.hy); x.clip(); x.fillStyle = '#d9482b'; x.beginPath(); x.arc(s.x, G.hy - r * .2, r, 0, 7); x.fill(); x.restore();
       x.fillStyle = '#2b2723';
-      kuAt().forEach((k4, i) => { x.save(); x.globalAlpha = i === 1 && !o.match ? .2 : 1; x.translate(k4.x, k4.y); x.scale(k4.z, k4.z); x.fill(new Path2D(k4.d)); x.restore(); });
+      kuAt().forEach((k4, i) => { x.save(); x.globalAlpha = i === 1 && !o.match ? .45 : 1; x.translate(k4.x, k4.y); x.scale(k4.z, k4.z); x.fill(new Path2D(k4.d)); x.restore(); });
       x.save(); x.translate(m.x, m.y);
       if (!under) { x.fillStyle = 'rgba(139,131,173,.55)'; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); }
       x.save(); x.rotate(Math.atan2(s.y - m.y, s.x - m.x)); x.globalAlpha = under ? .55 : 1; x.fillStyle = '#fffbe9'; x.fill(new Path2D(phase(r, o.moon.illum))); x.restore();
@@ -210,7 +216,7 @@
       [['東', 90], ['南', 180], ['西', 270]].forEach(([t, z]) => put(t, Math.max(24, Math.min(W - 24, place(0, z).x)), G.hy + 32, 22, 'center'));
       x.fillStyle = '#f4ead3'; x.fillRect(0, SH, W, H - SH); x.fillStyle = '#2b2723';
       put(`1774年${o.m}月${o.d}日`, 40, SH + 50, 40, 'left'); put(`旧暦${o.lunar.m}月${o.lunar.d}日の日の入り　${S.moonText(o)}`, 40, SH + 88, 24, 'left');
-      put('蕪村の句の日の空', W - 40, SH + 48, 26, 'right'); put('ほしぞらさんぽ', W - 40, SH + 86, 22, 'right', 400);
+      put('蕪村『菜の花や』の句の日の空', W - 40, SH + 48, 26, 'right'); put('ほしぞらさんぽ', W - 40, SH + 86, 22, 'right', 400);
     } finally { G = keep; }
     return c;
   }
@@ -239,7 +245,7 @@
     for (const v of [a, '旧暦' + b, c, t]) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); } $('setsu').appendChild(tr);
   }
 
-  { const o = at(0), h2 = Math.round((S.rise(o).ms - o.ms) / 1800000), half = Math.floor(h2 / 2) + '時間' + (h2 % 2 ? '半' : ''), b = document.createElement('b'); b.textContent = '詠んだ日の空には、月が無い。'; $('made-line').append(b, `月が出るのは日の入りの約${half}後、${S.riseText(o)}。`); }
+  { const o = at(0), h2 = Math.round((S.rise(o).ms - o.ms) / 1800000), half = Math.floor(h2 / 2) + '時間' + (h2 % 2 ? '半' : ''), b = document.createElement('b'); b.textContent = '詠んだ日の日の入りに、月は地平線の下。'; $('made-line').append(b, `月が出るのは日の入りの約${half}後、${S.riseText(o)}。`); }
   count();
   let last = 0; new ResizeObserver(() => { const w = scene.clientWidth * 10000 + scene.clientHeight; if (w !== last) { last = w; build(); } }).observe(scene);
 })();

@@ -1,5 +1,5 @@
 'use strict';
-/* 藤原道長の望月の歌の夜の月（anohi/mochizuki/）。実行: node --test tests/*.test.js */
+/* 藤原道長『望月の歌』の夜の月（anohi/mochizuki/）。実行: node --test tests/*.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -40,7 +40,8 @@ test('URL の日付: 範囲の外と無い日は読まない', () => {
   assert.equal(S.parse('1018-11-25'), -1); assert.equal(S.parse('1019-01-25'), 60);
   for (const s of ['1018-11-31', '1018-09-26', '1019-01-26', '1018-13-01', '2018-11-26', '', null, '<b>']) assert.equal(S.parse(s), null, String(s));
 });
-test('外へ送らず、保存もしない。「満月ではなかった」と言い切らない', () => {
+test('外へ送らない。保存は見た 2 夜の 1 つのキーだけ。「満月ではなかった」と言い切らない', () => {
   const dir = path.join(__dirname, '..', 'anohi', 'mochizuki'), all = fs.readdirSync(dir).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
-  assert.doesNotMatch(all, /localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon|innerHTML/); assert.doesNotMatch(all, /満月ではなかった|見ていない/);
+  assert.doesNotMatch(all, /sessionStorage|fetch\(|XMLHttpRequest|sendBeacon|innerHTML/); assert.doesNotMatch(all, /満月ではなかった|見ていない/);
+  assert.deepEqual([...new Set(all.match(/hoshizora-sanpo_[\w-]+/g))], ['hoshizora-sanpo_anohi-mochizuki']); assert.equal((all.match(/localStorage\.setItem\(/g) || []).length, 1);
 });

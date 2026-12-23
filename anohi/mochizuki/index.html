@@ -3,34 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>藤原道長の望月の歌の夜の月「この世をば我が世とぞ思ふ」｜ほしぞらさんぽ</title>
+<title>藤原道長『望月の歌』の夜の月「この世をば我が世とぞ思ふ」｜ほしぞらさんぽ</title>
 <meta name="description" content="藤原道長が「この世をば我が世とぞ思ふ望月の欠けたることもなしと思へば」とよんだ1018年11月26日の夜、京都の月は満月だったか。欠けた幅を拡大し、前後60日の夜の月と並べて見られます。">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://yorozu-craft.com/hoshizora-sanpo/anohi/mochizuki/">
-<meta property="og:title" content="藤原道長の望月の歌の夜の月">
+<meta property="og:title" content="藤原道長『望月の歌』の夜の月">
 <meta property="og:description" content="「欠けたることもなし」の夜、京都の月は満月だったか。月の縁を拡大して、前後の夜の月と並べて見る。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/mochizuki/">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:image" content="https://yorozu-craft.com/hoshizora-sanpo/og-image.png">
+<meta property="og:image" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/og/mochizuki.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:site_name" content="yorozu-craft">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#141d3d">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/hoshizora-sanpo/manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "藤原道長『望月の歌』の夜の月",
+ "description": "「欠けたることもなし」の夜、京都の月は満月だったか。月の縁を拡大して、前後の夜の月と並べて見る。",
+ "url": "https://yorozu-craft.com/hoshizora-sanpo/anohi/mochizuki/",
+ "image": "https://yorozu-craft.com/hoshizora-sanpo/anohi/og/mochizuki.jpg",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "All",
+ "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+ "inLanguage": "ja",
+ "isPartOf": { "@type": "WebSite", "name": "ほしぞらさんぽ", "url": "https://yorozu-craft.com/hoshizora-sanpo/" }
+}
+</script>
+<!-- Google AdSense: サイト所有確認の meta だけ -->
+<meta name="google-adsense-account" content="ca-pub-5375267956079717">
 <link rel="stylesheet" href="./mochizuki.css">
 <link rel="stylesheet" href="../next.css">
 </head>
 <body>
-<header class="bar"><a href="../../">ほしぞらさんぽ</a><a href="../">古典に書かれた空の再現</a></header>
+<header><nav class="bar" aria-label="上の階層"><a href="../../">ほしぞらさんぽ</a><a href="../">古典に書かれた空の再現</a></nav></header>
 <main>
   <div class="top">
     <div class="head">
-      <h1>藤原道長の望月の歌の夜の月</h1>
-      <p>1018年、貴族の藤原道長が娘の祝いの宴でよんだ歌。「この世は自分のもの。満月のように欠けたところがない」。その夜は本当に満月だったのか。</p>
+      <h1>藤原道長『望月の歌』の夜の月</h1>
+      <p>1018年、貴族の藤原道長が娘の祝いの宴でよんだ歌。「満月のように欠けたところがない」とうたった夜、月は本当に満月だったのか。</p>
     </div>
     <div class="scene" id="scene"><canvas id="paint" role="img"></canvas></div>
     <section class="panel" aria-label="日付">
-      <div aria-live="polite">
+      <div id="live" aria-live="polite">
         <p class="date"><b id="date"></b><span id="lunar"></span></p>
         <p class="lit"><span>午後7時、京都の月の光っている面</span><b id="lit"></b></p>
         <p class="eye" id="eye"></p>
@@ -40,7 +61,7 @@
       <p class="count"><span class="key"></span>99%以上が光る夜 <b id="count"></b></p>
       <div class="strip" id="strip">
         <svg id="cells" aria-hidden="true"></svg>
-        <input type="range" id="day" min="-60" max="60" step="1" value="0" aria-label="日付">
+        <input type="range" id="day" min="-60" max="60" step="1" value="0" aria-label="1018〜1019年の日付">
       </div>
       <div class="acts">
         <button type="button" id="uta">歌の夜</button>
@@ -65,22 +86,25 @@
     <h2>出典と計算</h2>
     <ul>
       <li>歌の日付: 藤原実資の日記『小右記』の寛仁2年10月16日の記事。西暦の日付、満月の時刻、光っている面の割合は、<a href="https://eco.mtk.nao.ac.jp/koyomi/wiki/C0EBCCC0CEF1.html">国立天文台 暦Wiki「宣明暦」</a>の「藤原道長の望月」。</li>
-      <li>宴の場面: 娘の威子が後一条天皇の中宮になった祝い（<a href="https://artexhibition.jp/topics/news/20241114-AEJ2496934/">山本淳子教授へのインタビュー</a>）。歌の意味には、ほかの読み方もある。</li>
+      <li>宴の場面: 娘の威子が後一条天皇の中宮になった祝い。</li>
+      <li>歌の意味: 「この世は自分のもの」と誇った歌とする読みと、宴の夜の満足をよんだ歌とする読み（<a href="https://artexhibition.jp/topics/news/20241114-AEJ2496934/">山本淳子教授へのインタビュー</a>）がある。</li>
       <li>時刻: 歌をよんだ時刻ははっきりしないので、国立天文台と同じ午後7時で計算した。同じ夜の0時でも99.2%。</li>
-      <li>目で見分けられる幅: 視力1.0で見分けられる視角1分（<a href="https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2014/06/13/1340247_06.pdf">文部科学省の資料</a>）を、その夜の月の見かけの大きさと比べた。</li>
+      <li>視力1.0の視角1分: 視力検査の値（<a href="https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2014/06/13/1340247_06.pdf">文部科学省の資料</a>）を当てた目安。月の欠けの見え方を測った値ではない。</li>
       <li>NASA/JPLの値: <a href="https://ssd.jpl.nasa.gov/horizons/">Horizons</a>。</li>
       <li>西暦の日付はユリウス暦。今の暦に直すと、歌の夜は12月2日。旧暦との対応は国立天文台「日本の暦日データベース」。</li>
       <li>月の傾きと欠けの向きは、京都から見上げた向き。月の模様はおおよその形。天気と山の高さは計算に入れていない。</li>
     </ul>
+    <p class="keep">見た日はこの端末のブラウザにだけ保存されます。<br><button type="button" data-reset-storage="hoshizora-sanpo_anohi-mochizuki">保存したデータをすべて削除（初期状態に戻す）</button></p>
     <h2>ほかの句と記録の空</h2>
     <div class="next">
-      <a href="../nanohana/"><img src="../e/nanohana.webp" width="1000" height="500" alt="" loading="lazy"><span>蕪村の句の日の空</span></a>
+      <a href="../nanohana/"><img src="../e/nanohana.webp" width="1000" height="500" alt="" loading="lazy"><span>蕪村『菜の花や』の句の日の空</span></a>
       <a href="../meigetsuki/"><img src="../e/meigetsuki.webp" width="1000" height="500" alt="" loading="lazy"><span>1054年の超新星はいつ見えたか</span></a>
     </div>
   </section>
 </main>
 <footer><nav><a href="https://yorozu-craft.com/">yorozu-craft トップ</a><a href="../../">プラネタリウム</a><a href="../../tsuki/">月の出入り</a><a href="../../../about.html">運営者情報</a><a href="../../../privacy-policy.html">プライバシーポリシー</a></nav></footer>
 <script src="../../used.js"></script>
+<script src="../../reset-storage.js"></script>
 <script src="../../astro.js"></script>
 <script src="./ku.js"></script>
 <script src="./sora.js"></script>

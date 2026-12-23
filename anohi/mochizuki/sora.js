@@ -1,11 +1,11 @@
 'use strict';
 /* =================================================================
-   藤原道長の望月の歌の夜の月（ブラウザでも Node でも読める）
+   藤原道長『望月の歌』の夜の月（ブラウザでも Node でも読める）
    ・歌の夜 1018-11-26（ユリウス暦。寛仁 2 年 10 月 16 日）の前後 60 日について、京都の午後 7 時（日本標準時）の月を出す
    ・光っている面の割合・欠けの向き・高さは、京都の地面から見た値（地球の中心から見た値とは最大 0.3 ポイント違う）
    ・地球の自転の遅れ（ΔT）は NASA の式の 1018 年の値 1480 秒
    ・旧暦は国立天文台「日本の暦日データベース」で引いた月初めの日付から数える（2026-12-23 に確認）
-   ・目で見分けられる幅は、視力 1.0 の定義の視角 1 分
+   ・比べる幅は、視力 1.0 の定義の視角 1 分（視力検査の値を当てた目安）
    ================================================================= */
 function mochiAstro() { return { DEG, sun, moon, lstRad, obliquity }; }
 (function (root) {
@@ -37,7 +37,7 @@ function mochiAstro() { return { DEG, sun, moon, lstRad, obliquity }; }
   function one(k) {
     const day = UTA + k * DAY, d = new Date(day), v = look(day + JULIAN + AT * HOUR - JST), gap = 1 - v.illum;
     return { k, iso: d.toISOString().slice(0, 10), y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), lunar: lunar(day), ...v,
-      gap, eye: 1 / v.size, near: v.illum >= NEAR };                    // gap・eye: 月の直径を 1 とした、欠けた幅と、目で見分けられる幅
+      gap, eye: 1 / v.size, near: v.illum >= NEAR };                    // gap・eye: 月の直径を 1 とした、欠けた幅と、視角 1 分の幅
   }
   const days = () => { const out = []; for (let k = -SPAN; k <= SPAN; k++) out.push(one(k)); return out; };
 
@@ -54,7 +54,7 @@ function mochiAstro() { return { DEG, sun, moon, lstRad, obliquity }; }
   const hm = (ms) => { const t = new Date(Math.round((ms + JST) / 60000) * 60000); return t.getUTCHours() + '時' + t.getUTCMinutes() + '分'; };
   const pct = (o) => (o.illum * 100).toFixed(o.illum >= .9995 ? 2 : 1) + '%';   // 四捨五入で 100.0% になる夜は 2 桁
 
-  /** 目で見た時の丸さ。線は、欠けた幅が目で見分けられる幅の 6 割と 1.5 倍 */
+  /** 目で見た時の丸さ。線は、欠けた幅が視角 1 分の 6 割と 1.5 倍 */
   function eyeText(o) {
     const r = o.gap / o.eye;
     return r < .05 ? 'ほぼ完全な満月' : r < .6 ? '目では満月と見分けにくい' : r < 1.5 ? '目で欠けが分かるかどうかの境目' : '目で見て欠けが分かる';

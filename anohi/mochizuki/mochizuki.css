@@ -1,7 +1,7 @@
-/* 藤原道長の望月の歌の夜の月。見た目の方針:
+/* 藤原道長『望月の歌』の夜の月。見た目の方針:
    1. 平安の写経の、紺の紙と金の絵の具。月と歌を金で描く
    2. 主役は大きな月 1 つ。開いた時から画面でいちばん大きい
-   3. 答えは月の縁に在る。縁の拡大図で、欠けた幅と、目で見分けられる幅を同じ倍率で並べる
+   3. 答えは月の縁に在る。縁の拡大図で、欠けた幅と、視力1.0の視角1分の幅を同じ倍率で並べる
    4. 金は光っている所だけ。欠けた所は紺のまま、満月の輪郭を細い線で残す
    5. 前後 5 夜の月を同じ大きさで並べ、それ自体を日付の選択に使う */
 :root{color-scheme:dark;--kon:#141d3d;--kon2:#1e2a54;--kin:#e6c069;--gin:#c3cbe0;--ji:#f3ecd9;--shu:#ff7a5c;
@@ -19,6 +19,7 @@ p{margin:0;}
 .scene{position:relative;height:372px;overflow:hidden;}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
 .panel{padding:6px var(--x) 0;}
+.date b,.count b{white-space:nowrap;}
 .date b{font-size:26px;line-height:1.25;font-variant-numeric:tabular-nums;margin-right:10px;}
 .date span{font-size:15px;font-weight:700;white-space:nowrap;}
 .lit{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;}
@@ -48,8 +49,10 @@ p{margin:0;}
 .card{margin-top:12px;}
 .card img{display:block;width:100%;max-width:640px;height:auto;border:1px solid var(--gin);}
 .msg{font-size:15px;}
+.keep{margin-top:16px;font-size:15px;}
+.keep button{word-break:keep-all;overflow-wrap:anywhere;min-height:46px;margin-top:6px;padding:6px 18px;border:1px solid var(--gin);border-radius:4px;background:transparent;color:var(--ji);font:700 15px/1.3 var(--f);cursor:pointer;}
 .when{margin-top:14px;padding-top:12px;border-top:1px solid #46527c;font-size:15px;}
-.when b{display:block;font-size:17px;}
+.when b{word-break:keep-all;overflow-wrap:anywhere;display:block;font-size:17px;}
 .notes{padding:20px var(--x) 32px;max-width:1080px;}
 .notes h2{font-size:20px;margin:24px 0 8px;}
 .notes table{border-collapse:collapse;width:100%;max-width:720px;font-variant-numeric:tabular-nums;}

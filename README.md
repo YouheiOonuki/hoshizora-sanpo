@@ -47,12 +47,12 @@
 | `tests/astro.test.js` | 天文計算を PyEphem の値と照合するテスト |
 | `tests/hayamiban.test.js` | 早見盤の目盛りを合わせたときの星の位置を、プラネタリウムと同じ計算（歳差・恒星時・高度方位）の空と比べるテスト（2026〜2050 年・5 地点で 1° 以内、窓の内外が地平線の上下と一致） |
 | `tests/old-eclipses.test.js` | 599〜2035 年の日食 10 件の最大の時刻を NASA の表と照合（昔の月と太陽の位置。599 年で 20 分、1600 年より後で 7 分以内） |
-| `anohi/index.html`・`ichiran.css`・`ichiran.js`・`next.css`・`e/` | 古典に書かれた空の再現（3 枚の一覧）。見つけた日・調べた日の数を端末の記録から出す。`e/` の絵は `node tools/anohi-thumbs.mjs <playwright の在るフォルダ>` で 3 枚のページから作る。`next.css` は 3 枚に共通の、ほかの 2 枚への入口。noindex で、ほかのどのページからもリンクしていない |
+| `anohi/index.html`・`ichiran.css`・`ichiran.js`・`next.css`・`e/` | 古典に書かれた空の再現（3 枚の一覧）。端末の記録から、印と見た日を出す。印が付くのは、蕪村は合う日に止めた時、道長は歌の夜と前の夜の両方を見た時、明月記は 2 つの記録の印を両方押した時（開いただけでは付かない）。`e/` の絵は `node tools/anohi-thumbs.mjs <playwright の在るフォルダ>` で 3 枚のページから作る（共有の絵 `og/` も）。`next.css` は 3 枚に共通の、ほかの 2 枚への入口。noindex で、ほかのどのページからもリンクしていない |
 | `anohi/nanohana/`（`sora.js`・`ku.js`・`app.js`・`nanohana.css`・`index.html`） | 「菜の花や月は東に日は西に」の空。1774-05-03 の前後 60 日の日の入りの月と太陽。`?d=1774-04-25` で日付を渡す。月が東・日が西の日で止まると記録に残る（`hoshizora-sanpo_anohi-nanohana`）。シェアの画像は canvas で作る。`ku.js` は `tools/build-ku.py`（Noto Serif JP、OFL 1.1）の生成物。noindex で、`anohi/` の中からだけリンクしている |
 | `anohi/meigetsuki/`（`sora.js`・`ku.js`・`app.js`・`meigetsuki.css`・`index.html`） | 明月記の客星（1054 年の超新星）の空。京都の東の空を、旧暦 4 月 11 日〜6 月 29 日の午前 3 時で動かす（時刻も 1〜5 時で変えられる）。`?d=1054-06-26&t=0300`（ユリウス暦・地方時）。惑星は JPL の表 2a・2b（紀元前 3000〜西暦 3000 年）。noindex で、`anohi/` の中からだけリンクしている |
-| `tests/anohi-ichiran.test.js` | 一覧の順と題、行き来のリンク、noindex と、外からリンクしていない事 |
+| `tests/anohi-ichiran.test.js` | 一覧の順と題、行き来のリンク、印の条件と見た日、共有の絵と構造化データ、noindex と、外からリンクしていない事 |
 | `tests/anohi-nanohana.test.js` | 合う日の一覧・旧暦・URL の日付 |
-| `anohi/mochizuki/`（`sora.js`・`ku.js`・`app.js`・`mochizuki.css`・`index.html`） | 藤原道長の望月の歌の夜の月。1018-11-26（ユリウス暦）の前後 60 日の、京都の午後 7 時の月。欠けた幅と、目で見分けられる幅（視角 1 分）を、縁の拡大図で並べる。`?d=1018-11-25` で日付を渡す。保存はしない。`ku.js` は `tools/build-ku.py` の生成物。noindex で、`anohi/` の中からだけリンクしている |
+| `anohi/mochizuki/`（`sora.js`・`ku.js`・`app.js`・`mochizuki.css`・`index.html`） | 藤原道長『望月の歌』の夜の月。1018-11-26（ユリウス暦）の前後 60 日の、京都の午後 7 時の月。欠けた幅と、視力 1.0 の視角 1 分の幅を、縁の拡大図で並べる。`?d=1018-11-25` で日付を渡す。歌の夜と前の夜の両方を見ると記録に残る（`hoshizora-sanpo_anohi-mochizuki`）。`ku.js` は `tools/build-ku.py` の生成物。noindex で、`anohi/` の中からだけリンクしている |
 | `tests/anohi-mochizuki.test.js` | 光っている面の割合・高さ・見かけの大きさを国立天文台と NASA/JPL の値と照合、満月と月の入りの時刻、99% 以上の夜の一覧、旧暦、URL の日付 |
 | `tests/anohi-meigetsuki.test.js` | 客星の高さと見え始める日・旧暦・惑星（JPL Horizons の値と比べる）・URL の日付 |
 | `tests/moonrise.test.js` | 月の出・南中・月の入り・方位・月齢を国立天文台「各地のこよみ」の表と照合（時刻 1 分以内） |

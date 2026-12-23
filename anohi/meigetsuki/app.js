@@ -1,5 +1,5 @@
 'use strict';
-/* 画面。計算は sora.js、記録の字は ku.js。保存は、調べた日の結果だけ（localStorage）。日付と時刻は URL の ?d= と ?t= */
+/* 画面。計算は sora.js、記録の字は ku.js。保存は、調べた日と、押した記録の印だけ（localStorage）。日付と時刻は URL の ?d= と ?t= */
 (function () {
   const S = window.AnohiKyaku, N = S.N, RAD = Math.PI / 180, $ = (id) => document.getElementById(id);
   const scene = $('scene'), cv = $('paint'), dr = $('day'), tr = $('time'), still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -11,15 +11,14 @@
   let k = from.i == null ? S.SONG : from.i, h = from.h == null ? S.OX : from.h, vk = k, vh = h, raf = 0;   // 初めは『宋史』の日、丑の時の終わり
 
   /* ---- 調べた日。丑の時に見えた = 1、丑の時の終わりまで見て見えない = 0 ---- */
-  const KEY = 'hoshizora-sanpo_anohi-meigetsuki', done = new Map(); let answer = false;
-  try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) v.forEach((i) => { if (Number.isInteger(i) && i >= 0 && i < N) done.set(i, OXSEEN[i]); }); } catch (e) { /* 保存を読めない時は 0 日から */ }
+  const KEY = 'hoshizora-sanpo_anohi-meigetsuki', done = new Map(), marks = new Set(); let answer = false;
+  try { const v = JSON.parse(localStorage.getItem(KEY)) || {}; if (Array.isArray(v.d)) v.d.forEach((i) => { if (Number.isInteger(i) && i >= 0 && i < N) done.set(i, OXSEEN[i]); }); if (Array.isArray(v.m)) v.m.forEach((m) => { if (m === 'rec' || m === 'song') marks.add(m); }); } catch (e) { /* 保存を読めない時は 0 日から */ }
   const solved = () => done.has(S.FIRST) && done.has(S.FIRST - 1);
   function rest() {
     const s = S.sky(k, h); if (done.has(k) || !(s.ox && s.guest.seen) && h !== S.OX) return;
-    done.set(k, OXSEEN[k]);
-    try { localStorage.setItem(KEY, JSON.stringify([...done.keys()].sort((a, b) => a - b))); } catch (e) { /* 保存できない時は、開いている間だけ */ }
-    strips(); goal();
+    done.set(k, OXSEEN[k]); save(); strips(); goal();
   }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ d: [...done.keys()].sort((a, b) => a - b), m: [...marks] })); } catch (e) { /* 保存できない時は、開いている間だけ */ } }
   const long = (o) => `旧暦${o.lunar.m}月${o.lunar.d}日`, west = (o) => `1054年${o.m}月${o.d}日`;
   function goal() { const o = DAYS[S.FIRST], ok = solved() || answer; $('goal').textContent = ok ? `旧暦${o.lunar.m}月${DAYS[S.RISE].lunar.d}〜${o.lunar.d}日ごろ` : '？'; $('takasa').hidden = !ok; }
   for (const i of [34, 36, 37, 39, 41, 43, 45]) { const li = document.createElement('li'), b = document.createElement('b'), a = S.sky(i, S.OX).guest.alt; b.textContent = (a < 0 ? '−' : '') + Math.abs(a).toFixed(1) + '°'; li.append(DAYS[i].lunar.d + '日', b); $('takasa-l').append(li); }
@@ -163,12 +162,12 @@
     el('rect', { x: 0, y: y0, width: w, height: 1.5, fill: INK }, c);
     const b = dx(S.RECORD[1]) + cw / 2; el('path', { d: `M1 ${y0 + 5}V${y0 + 11}H${b}V${y0 + 5}`, fill: 'none', stroke: INK, 'stroke-width': 1.5 }, c); el('text', { class: 'mk', x: 0, y: y0 + 27 }, c, '明月記の「四月中旬」');
     const sx = dx(S.SONG); el('path', { d: `M${sx} ${y0 + 3}l5 8h-10z`, fill: INK }, c); el('text', { class: 'mk', x: sx, y: y0 + 27, 'text-anchor': 'middle' }, c, '宋の記録の日');
-    const cur = el('g', { id: 'dcur' }, c); el('rect', { x: -2, y: 24, width: 4, height: y0 - 22, fill: INK }, cur); el('circle', { cx: 0, cy: 26, r: 8, fill: INK }, cur);
+    const cur = el('g', { id: 'dcur' }, c); el('rect', { x: -2, y: 24, width: 4, height: y0 - 22, fill: INK }, cur); el('circle', { cx: 0, cy: 27, r: 11, fill: INK }, cur); el('path', { d: 'M-3.5 22.5l-4 4.5l4 4.5M3.5 22.5l4 4.5l-4 4.5', fill: 'none', stroke: KAMI, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, cur);
     const t = $('hours'), W = t.clientWidth; if (!W) { cursor(); return; } tw = W; t.textContent = ''; t.setAttribute('viewBox', `0 0 ${W} 62`);
     for (let i = 0; i < 48; i++) { const e = Math.max(0, Math.min(1, (S.sky(k, S.H0 + (i + .5) / 12).sun.alt + 18) / 17)); el('rect', { x: i * W / 48, y: 12, width: W / 48 + .6, height: 22, fill: mix([28, 42, 88], [240, 196, 140], e) }, t); }
     el('path', { d: `M1 38V44H${tx(S.OX)}V38`, fill: 'none', stroke: INK, 'stroke-width': 1.5 }, t); el('text', { class: 'mk', x: 0, y: 59 }, t, '丑の時（午前1〜3時）');
     for (const v of [3, 4, 5]) el('text', { x: tx(v), y: 59, 'text-anchor': v === 5 ? 'end' : 'middle' }, t, v + '時');
-    const tc = el('g', { id: 'tcur' }, t); el('rect', { x: -2, y: 10, width: 4, height: 26, fill: INK }, tc); el('circle', { cx: 0, cy: 9, r: 8, fill: INK }, tc); cursor();
+    const tc = el('g', { id: 'tcur' }, t); el('rect', { x: -2, y: 10, width: 4, height: 26, fill: INK }, tc); el('circle', { cx: 0, cy: 11, r: 11, fill: INK }, tc); el('path', { d: 'M-3.5 6.5l-4 4.5l4 4.5M3.5 6.5l4 4.5l-4 4.5', fill: 'none', stroke: KAMI, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, tc); cursor();
   }
   function cursor() { if ($('dcur')) $('dcur').setAttribute('transform', `translate(${dx(vk).toFixed(1)} 0)`); if ($('tcur')) $('tcur').setAttribute('transform', `translate(${tx(vh).toFixed(1)} 0)`); }
 
@@ -177,7 +176,7 @@
   const inRec = (i) => i >= S.RECORD[0] && i <= S.RECORD[1];
   { const R = DAYS.filter((o) => inRec(o.i)), G3 = R.map((o) => S.sky(o.i, S.OX).gap), D = R.map((o) => -S.dawn(o.i).alt), span = (a) => Math.round(Math.min(...a)) + '〜' + Math.round(Math.max(...a)) + '°', o = DAYS[S.SONG];
     for (const [id, ...t] of [['rec', '明月記の「四月中旬」', `旧暦${R[0].lunar.m}月${R[0].lunar.d}〜${R[R.length - 1].lunar.d}日`, '太陽との離れ ' + span(G3), '日の出の時 地平線の下' + span(D)],
-      ['song', '宋の記録『宋史』', long(o), '太陽との離れ ' + deg(S.sky(S.SONG, S.OX).gap), '日の出の時 高さ' + deg(S.dawn(S.SONG).alt)]]) t.forEach((v, j) => { const e = document.createElement(j ? 'span' : 'b'); e.textContent = v; $(id).append(e); }); }
+      ['song', '宋の記録『宋史』', long(o), '太陽との離れ ' + deg(S.sky(S.SONG, S.OX).gap), '日の出の時 高さ' + deg(S.dawn(S.SONG).alt)]]) t.forEach((v, j) => { const e = document.createElement(j ? 'span' : 'b'); e.textContent = v; $(id).append(e); if (j) $(id).insertBefore(document.createTextNode(' '), e); }); }
   function text() {
     const o = DAYS[k], s = S.sky(k, h), t = S.guestText(s);
     $('date').textContent = long(o); $('west').textContent = west(o); $('clock').textContent = `${clock(s)}　太陽との離れ${deg(s.gap)}`;
@@ -197,13 +196,15 @@
     }
     if (window.yzUsed) window.yzUsed();
   }
+  /* 帯を動かしている間は、つまみの読み上げだけにする（下の文と二重に読まない） */
+  for (const r of [dr, tr]) { r.addEventListener('focus', () => $('live').setAttribute('aria-live', 'off')); r.addEventListener('blur', () => $('live').setAttribute('aria-live', 'polite')); }
   dr.addEventListener('input', () => go(+dr.value, h, false)); dr.addEventListener('change', rest);   // 指を離した日だけを数える
   tr.addEventListener('input', () => go(k, +tr.value / 60, false)); tr.addEventListener('change', rest);
   $('prev').addEventListener('click', () => go(k - 1, h, true)); $('next').addEventListener('click', () => go(k + 1, h, true));
-  $('rec').addEventListener('click', () => go(4, S.OX, true)); $('song').addEventListener('click', () => go(S.SONG, S.OX, true));
+  for (const [id, i] of [['rec', S.MID], ['song', S.SONG]]) $(id).addEventListener('click', () => { marks.add(id); save(); go(i, S.OX, true); });
   $('jikoku').open = h !== S.OX; $('jikoku').addEventListener('toggle', strips);
   $('answer').addEventListener('click', () => {
-    answer = !answer; $('answer').textContent = answer ? '答えを隠す' : '答えを見る'; $('answer').setAttribute('aria-pressed', String(answer)); strips(); goal();
+    answer = !answer; $('answer').textContent = answer ? '最初の日を隠す' : '最初の日を表示'; strips(); goal();
   });
 
   /* ---- シェアの画像（1200×630）。画面と同じ絵を、この端末の canvas で描く ---- */
@@ -228,5 +229,5 @@
     try { await navigator.clipboard.writeText(words() + '\n' + link()); $('msg').textContent = 'リンクをコピーしました'; } catch (e) { $('msg').textContent = link(); }
   });
 
-  let last = 0; new ResizeObserver(() => { const w = scene.clientWidth * 10000 + scene.clientHeight; if (w !== last) { last = w; build(); } }).observe(scene);
+  let last = 0; new ResizeObserver(() => { const w = scene.clientWidth * 10000 + scene.clientHeight; if (w !== last && scene.clientWidth > 200) { last = w; build(); } }).observe(scene);
 })();

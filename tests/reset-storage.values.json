@@ -26,11 +26,15 @@
     "anohi/nanohana/index.html": [
       "hoshizora-sanpo_anohi-nanohana"
     ],
+    "anohi/mochizuki/index.html": [
+      "hoshizora-sanpo_anohi-mochizuki"
+    ],
     "anohi/meigetsuki/index.html": [
       "hoshizora-sanpo_anohi-meigetsuki"
     ],
     "anohi/index.html": [
       "hoshizora-sanpo_anohi-nanohana",
+      "hoshizora-sanpo_anohi-mochizuki",
       "hoshizora-sanpo_anohi-meigetsuki"
     ]
   },

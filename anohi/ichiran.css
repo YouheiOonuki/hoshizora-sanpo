@@ -14,14 +14,16 @@ h1 span{display:inline-block;font-size:16px;}
 .list a{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 28px;align-items:center;text-decoration:none;}
 .list img{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:4px;}
 .list b{display:block;font-size:22px;line-height:1.4;}
+.nw{white-space:nowrap;}
 .list .y,.list .q{display:block;}
 .list .y{font-size:15px;color:var(--usu);}
 .list .q{margin-top:6px;}
 .list .mark[hidden]{display:none;}
-.list .mark{display:inline-block;margin-top:8px;padding:1px 10px;background:#efb81c;font-size:15px;font-weight:700;border-radius:3px;}
+.list .mark{display:block;margin-top:8px;font-size:15px;font-weight:700;}
+.list .mark i{display:inline-block;margin-right:4px;padding:1px 10px;background:#efb81c;font-style:normal;border-radius:3px;}
 .list a:hover b,.list a:focus-visible b{text-decoration:underline;text-underline-offset:4px;}
 .keep{padding:28px var(--x) 24px;font-size:15px;}
-.keep button{min-height:46px;margin-top:6px;padding:6px 18px;border:1px solid var(--sumi);border-radius:4px;background:transparent;color:var(--sumi);font:700 15px/1.3 var(--f);cursor:pointer;}
+.keep button{word-break:keep-all;overflow-wrap:anywhere;min-height:46px;margin-top:6px;padding:6px 18px;border:1px solid var(--sumi);border-radius:4px;background:transparent;color:var(--sumi);font:700 15px/1.3 var(--f);cursor:pointer;}
 footer{padding:12px var(--x) 28px;border-top:1px solid var(--sen);}
 footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
 footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
