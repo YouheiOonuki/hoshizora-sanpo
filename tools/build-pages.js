@@ -445,7 +445,15 @@ ${mark(SELF)}<html lang="ja">
 fs.mkdirSync(path.join(OUT, 'zukan'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'calendar'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'en/calendar'), { recursive: true });
-const out = (file, html) => fs.writeFileSync(path.join(OUT, file), html);
+// 「yorozu-craft トップ」の隣の、ジャンルへ戻る道の印（間の字は本館の tools/sync-common.mjs --foot が入れるので、今の頁の字を引き継ぐ）。道具のページだけ
+const GENRE_PAGES = ['zukan/index.html', 'calendar/index.html', 'shinwa/index.html', 'shinwa/seiza/index.html'];
+const GENRE = /<!-- yorozu-foot:begin genre nav -->.*?<!-- yorozu-foot:end -->/;
+const withGenre = (file, html) => {
+  if (!GENRE_PAGES.includes(file)) return html;
+  const f = path.join(ROOT, file), now = fs.existsSync(f) && fs.readFileSync(f, 'utf8').match(GENRE);
+  return html.replace('yorozu-craft トップ</a>', m => m + (now ? now[0] : '<!-- yorozu-foot:begin genre nav --><!-- yorozu-foot:end -->'));
+};
+const out = (file, html) => fs.writeFileSync(path.join(OUT, file), withGenre(file, html));
 const en = buildEn({ esc, BASE, UPDATED, adFor, BEACON, mark });
 en.files.forEach(f => out(f.file, f.html));
 out('zukan/index.html', zukanIndex());
