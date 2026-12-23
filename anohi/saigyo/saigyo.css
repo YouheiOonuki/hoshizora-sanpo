@@ -1,0 +1,86 @@
+/* 西行が亡くなった日の月。見た目の方針:
+   1. 桜の下から見上げた南東の空。夜は紫、地平線ぎわは桜色。紙も桜色
+   2. 旧暦 2 月の毎晩の月を、午後 9 時に見える位置へ置く。日付を動かすと空が横に流れ、月は満ちて欠ける
+   3. 金は使わず、月は白。濃い紅は、亡くなった日と満月の瞬間だけに使う
+   4. 桜と丘は地平線の下と左の上の角に置く（高さの読みを変えない）
+   5. 空の下に、15 日の夜から 17 日の朝までの月の高さを 1 本の線で描き、亡くなった時刻と満月の瞬間を並べる */
+:root{color-scheme:light;--kami:#f8eded;--sumi:#33212f;--usu:#735c6b;--sen:#dcc3c9;--beni:#a62b55;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif;--x:clamp(16px,4.4vw,72px);}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--kami);color:var(--sumi);font:400 16px/1.65 var(--f);}
+a{color:inherit;text-underline-offset:3px;}
+p{margin:0;}
+:focus-visible{outline:3px solid var(--sumi);outline-offset:3px;}
+.bar{padding:0 var(--x);}
+.bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;}
+.ttl{padding:0 var(--x) 4px;}
+.ttl h1{margin:0;font-size:22px;line-height:1.4;}
+.lead{padding:0 var(--x) 8px;font-size:15px;line-height:1.55;}
+.lead b{font-size:16px;}
+.scene{position:relative;height:clamp(340px,calc(100vh - 424px),600px);overflow:hidden;}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.panel{padding:8px var(--x) 0;}
+.read{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 28px;}
+.nw,.date b,.date span,.moon{white-space:nowrap;}
+.date b{font-size:clamp(28px,3.2vw,38px);line-height:1.25;font-variant-numeric:tabular-nums;margin-right:12px;}
+.date span{font-size:15px;}
+.lit b{margin-left:8px;font-size:22px;font-variant-numeric:tabular-nums;}
+.lit,.gap{font-size:15px;}
+.moon{font-size:20px;font-weight:700;}
+.strip{position:relative;height:94px;margin-top:2px;touch-action:pan-y;}
+.strip svg,.takasa svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.strip text,.takasa text{font:400 13px var(--f);fill:var(--usu);}
+.strip text.mk,.takasa text.mk{fill:var(--sumi);font-weight:700;}
+.takasa text.be,.strip text.be{fill:var(--beni);font-weight:700;}
+.strip input{appearance:none;-webkit-appearance:none;position:absolute;left:-8px;top:14px;width:calc(100% + 16px);height:46px;margin:0;opacity:0;cursor:ew-resize;}
+.strip input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:46px;}
+.strip input::-moz-range-thumb{width:16px;height:46px;border:0;}
+.strip:has(input:focus-visible){outline:3px solid var(--sumi);outline-offset:4px;}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;}
+.two button{word-break:keep-all;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;gap:0 18px;min-height:46px;padding:6px 12px;border:1px solid var(--sumi);border-radius:4px;background:transparent;color:var(--sumi);font:400 15px/1.5 var(--f);text-align:left;cursor:pointer;}
+.two b{font-size:16px;}
+.two button[aria-pressed=true]{background:#efd3da;box-shadow:inset 0 0 0 1px var(--sumi);}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.acts button,.acts a,.keep button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:46px;padding:6px 18px;border:2px solid var(--sumi);border-radius:4px;background:transparent;color:var(--sumi);font:700 16px/1.3 var(--f);cursor:pointer;}
+.acts button:disabled{opacity:.4;cursor:default;}
+.acts .main{background:var(--sumi);color:var(--kami);margin-left:auto;}
+.card{margin-top:12px;}
+.card img{display:block;width:100%;max-width:640px;height:auto;border:1px solid var(--sen);}
+.msg{min-height:26px;margin-top:4px;font-size:15px;}
+.kurabe{padding:4px var(--x) 0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px 48px;align-items:start;}
+.kurabe h2{font-size:20px;margin:0 0 6px;}
+.takasa{position:relative;height:230px;}
+.teika{margin:0;}
+.teika div{padding:10px 0;border-top:1px solid var(--sen);}
+.teika dt{font-size:15px;color:var(--usu);}
+.teika dd{margin:0;}
+.teika b{display:block;font-size:22px;line-height:1.45;}
+.notes{padding:20px var(--x) 32px;max-width:1080px;}
+.notes h2{font-size:20px;margin:24px 0 8px;}
+.notes blockquote{margin:0 0 2px;font-size:18px;font-weight:700;}
+.notes blockquote+p{margin:0 0 12px;font-size:15px;}
+.notes table{border-collapse:collapse;width:100%;max-width:720px;font-variant-numeric:tabular-nums;}
+.notes th,.notes td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--sen);vertical-align:top;font-weight:400;}
+.notes thead th{font-size:15px;color:var(--usu);}
+.notes ul{margin:0;padding-left:1.2em;font-size:15px;}
+.notes li{margin:0 0 6px;}
+.keep{margin-top:16px;font-size:15px;}
+.keep button{word-break:keep-all;overflow-wrap:anywhere;margin-top:6px;font-size:15px;border-width:1px;}
+footer{padding:12px var(--x) 28px;border-top:1px solid var(--sen);}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
+footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
+@media (max-width:640px){
+  .ttl h1{font-size:20px;}
+  .scene{height:clamp(320px,42vh,400px);}
+  .date b{font-size:26px;}
+  .date span{font-size:14px;}
+  .moon{font-size:18px;}
+  .two button{flex-direction:column;padding:7px 8px;font-size:14px;}
+  .two b{font-size:15px;}
+  .acts button,.acts a{padding:6px 8px;flex:1 1 40%;}
+  .acts .main{margin-left:0;}
+  .kurabe{grid-template-columns:1fr;gap:20px;}
+  .takasa{height:210px;}
+}
+@media (max-width:340px){.date b{font-size:24px;}.date span{white-space:normal;}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;}}

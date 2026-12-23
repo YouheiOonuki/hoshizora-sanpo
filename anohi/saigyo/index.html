@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja" data-skin="base">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>西行が亡くなった日の月「願はくは花の下にて春死なむ」｜ほしぞらさんぽ</title>
+<meta name="description" content="「願はくは花の下にて春死なむそのきさらぎの望月のころ」とよんだ西行は、旧暦2月16日に亡くなった。その夜の月は満月だったか。弘川寺の空を計算し、前後の夜の月と比べられます。">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://yorozu-craft.com/hoshizora-sanpo/anohi/saigyo/">
+<meta property="og:title" content="西行が亡くなった日の月">
+<meta property="og:description" content="「きさらぎの望月のころ」に死にたいとよんだ西行。亡くなった旧暦2月16日の夜の月を計算し、前後の夜と比べる。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/saigyo/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/og/saigyo.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="yorozu-craft">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f8eded">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/hoshizora-sanpo/manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "西行が亡くなった日の月",
+ "description": "「きさらぎの望月のころ」に死にたいとよんだ西行。亡くなった旧暦2月16日の夜の月を計算し、前後の夜と比べる。",
+ "url": "https://yorozu-craft.com/hoshizora-sanpo/anohi/saigyo/",
+ "image": "https://yorozu-craft.com/hoshizora-sanpo/anohi/og/saigyo.jpg",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "All",
+ "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+ "inLanguage": "ja",
+ "isPartOf": { "@type": "WebSite", "name": "ほしぞらさんぽ", "url": "https://yorozu-craft.com/hoshizora-sanpo/" }
+}
+</script>
+<!-- Google AdSense: サイト所有確認の meta だけ -->
+<meta name="google-adsense-account" content="ca-pub-5375267956079717">
+<link rel="stylesheet" href="./saigyo.css">
+<link rel="stylesheet" href="../next.css">
+</head>
+<body>
+<header><nav class="bar" aria-label="上の階層"><a href="../../">ほしぞらさんぽ</a><a href="../">古典に書かれた空の再現</a></nav></header>
+<main>
+  <div class="ttl"><h1>西行が亡くなった日の月</h1></div>
+  <div class="lead">
+    <p>「春の満月のころ、桜の下で死にたい」とよんだ西行は、1190年の<span class="nw">旧暦2月16日</span>に亡くなった。</p>
+    <p><b>計算すると、満月の瞬間は<span class="nw">その日の</span><span class="nw">午後9時半ごろ</span>。</b></p>
+  </div>
+  <div class="scene" id="scene"><canvas id="paint" role="img"></canvas></div>
+
+  <section class="panel" aria-label="日付">
+    <div class="read" id="live" aria-live="polite">
+      <p class="date"><b id="date"></b><span id="west"></span></p>
+      <p class="moon" id="moon"></p>
+      <p class="lit"><span id="lit-t"></span><b id="lit"></b></p>
+    </div>
+    <div class="strip" id="strip">
+      <svg id="cells" aria-hidden="true"></svg>
+      <input type="range" id="day" min="0" max="29" step="1" value="15" aria-label="旧暦2月の日付">
+    </div>
+    <div class="two" role="group" aria-label="15日の月と16日の月">
+      <button type="button" id="jugo"></button>
+      <button type="button" id="juroku"></button>
+    </div>
+    <div class="acts">
+      <button type="button" id="prev">前の日</button>
+      <button type="button" id="next">次の日</button>
+      <button type="button" id="share" class="main">この月をシェア</button>
+    </div>
+    <div class="card" id="card" hidden>
+      <img id="card-img" width="1200" height="630" alt="">
+      <div class="acts"><a id="card-save" download>画像を保存</a><button type="button" id="card-copy">リンクをコピー</button></div>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
+  <section class="kurabe">
+    <div>
+      <h2>亡くなった時刻と満月の時刻</h2>
+      <div class="takasa"><svg id="takasa" role="img"></svg></div>
+    </div>
+    <div>
+      <h2>藤原定家の記録との比較</h2>
+      <dl class="teika">
+        <div><dt>定家が書いた満月の日</dt><dd><b>16日</b>「今年十六日望月也」（今年は16日が満月である）</dd></div>
+        <div><dt>計算した満月の瞬間</dt><dd><b>16日 午後9時半ごろ</b>15日の午後9時は約1日前で、目では満月と見分けにくい</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>記録</h2>
+    <blockquote>文治六年二月十六日未時、円位上人入滅</blockquote>
+    <p>慈円の家集『拾玉集』。円位は西行の法名。未の時は午後1〜3時。</p>
+    <blockquote>建久元年二月十六日、西行上人身まかりにけるを</blockquote>
+    <blockquote>上人先年詠云、ねがはくは花の下にて春しなん云々。今年十六日望月也</blockquote>
+    <p>藤原定家の家集『拾遺愚草』。文治6年は4月に改元して建久元年になった。</p>
+    <h2>午後9時の月をNASAの値と比べる</h2>
+    <table>
+      <thead><tr><th scope="col">旧暦</th><th scope="col">このページ</th><th scope="col">NASA/JPL</th></tr></thead>
+      <tbody id="kurabe"></tbody>
+    </table>
+    <h2>出典と計算</h2>
+    <ul>
+      <li>歌: 『山家集』77番（底本は陽明文庫本）。<a href="https://doi.org/10.57529/0002000276">荒木優也「心に詠ずる花」</a>3ページの引用では「花のしたにて春死なん」。漢字と「死なむ」は、広く知られた表記に直した。</li>
+      <li>旧暦2月15日は釈迦の命日（同じ論文の3ページ）。</li>
+      <li>慈円と定家の記録: <a href="https://ir.library.osaka-u.ac.jp/repo/ouka/all/67357/shirin16_001.pdf">山崎淳「慶応義塾大学附属図書館蔵『西行繪詞』」</a>31ページが引く『澹庵歌話』の中の引用。片仮名を平仮名に直した。</li>
+      <li>亡くなった場所: <a href="https://www.pref.osaka.lg.jp/o180150/bunkazaihogo/bunkazai/hirokawadera_kaiou.html">弘川寺（大阪府河南町）</a>で計算。時刻は弘川寺の地方時。</li>
+      <li>満月の瞬間: 月と太陽の方向が地球から見て正反対になる時刻。昔の地球の自転の速さに幅があるので、数分の差が残る。</li>
+      <li>満月と見分けにくい: 15日の欠けた幅は月の直径の約1.3%で、視力1.0の視角1分（月の直径の約3%）より小さい。</li>
+      <li>NASA/JPLの値: <a href="https://ssd.jpl.nasa.gov/horizons/">Horizons</a>。満月の瞬間は午後9時37分になる。</li>
+      <li>西暦の日付はユリウス暦。旧暦との対応は国立天文台「日本の暦日データベース」。</li>
+      <li>月の位置と欠けの向き、4等までの星は計算した位置。月は実際より大きく描いた。惑星は描いていない。桜と丘は絵で、天気と山の高さは計算に入れていない。</li>
+    </ul>
+    <p class="keep">見た日はこの端末のブラウザにだけ保存されます。<br><button type="button" data-reset-storage="hoshizora-sanpo_anohi-saigyo">保存したデータをすべて削除（初期状態に戻す）</button></p>
+    <h2>ほかの句と記録の空</h2>
+    <div class="next">
+      <a href="../nanohana/"><img src="../e/nanohana.webp" width="1000" height="500" alt="" loading="lazy"><span>蕪村『菜の花や』の句の日の空</span></a>
+      <a href="../mochizuki/"><img src="../e/mochizuki.webp" width="1000" height="500" alt="" loading="lazy"><span>藤原道長『望月の歌』の夜の月</span></a>
+      <a href="../meigetsuki/"><img src="../e/meigetsuki.webp" width="1000" height="500" alt="" loading="lazy"><span>1054年の超新星はいつ見えたか</span></a>
+    </div>
+  </section>
+</main>
+<footer><nav><a href="https://yorozu-craft.com/">yorozu-craft トップ</a><a href="../../">プラネタリウム</a><a href="../../tsuki/">月の出入り</a><a href="../../../about.html">運営者情報</a><a href="../../../privacy-policy.html">プライバシーポリシー</a></nav></footer>
+<script src="../../used.js"></script>
+<script src="../../reset-storage.js"></script>
+<script src="../../astro.js"></script>
+<script src="../../catalog.js"></script>
+<script src="./ku.js"></script>
+<script src="./sora.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

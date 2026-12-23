@@ -55,6 +55,8 @@
 | `tests/anohi-nanohana.test.js` | 合う日の一覧・旧暦・URL の日付 |
 | `anohi/mochizuki/`（`sora.js`・`ku.js`・`app.js`・`mochizuki.css`・`index.html`） | 藤原道長『望月の歌』の夜の月。1018-11-26（ユリウス暦）の前後 60 日の、京都の午後 7 時の月。欠けた幅と、視力 1.0 の視角 1 分の幅を、縁の拡大図で並べる。`?d=1018-11-25` で日付を渡す。歌の夜と前の夜の両方を見ると記録に残る（`hoshizora-sanpo_anohi-mochizuki`）。`ku.js` は `tools/build-ku.py` の生成物 |
 | `tests/anohi-mochizuki.test.js` | 光っている面の割合・高さ・見かけの大きさを国立天文台と NASA/JPL の値と照合、満月と月の入りの時刻、99% 以上の夜の一覧、旧暦、URL の日付 |
+| `anohi/saigyo/`（`sora.js`・`ku.js`・`app.js`・`saigyo.css`・`index.html`） | 西行が亡くなった日の月。1190 年の旧暦 2 月 1〜30 日の、弘川寺の午後 9 時の月。満月の瞬間は亡くなった 2 月 16 日の午後 9 時半ごろ。`?d=1190-03-22`（ユリウス暦）で日付を渡す。15 日と 16 日の両方を見ると記録に残る（`hoshizora-sanpo_anohi-saigyo`）。`noindex`。`ku.js` は `tools/build-ku.py` の生成物 |
+| `tests/anohi-saigyo.test.js` | 光っている面・高さ・方位を JPL Horizons の値と照合、満月の瞬間、亡くなった時刻と月の出、旧暦と今の暦、URL の日付 |
 | `tests/anohi-meigetsuki.test.js` | 客星の高さと見え始める日・旧暦・惑星（JPL Horizons の値と比べる）・URL の日付 |
 | `tests/moonrise.test.js` | 月の出・南中・月の入り・方位・月齢を国立天文台「各地のこよみ」の表と照合（時刻 1 分以内） |
 | `tests/build-pages.test.js` | `node tools/build-pages.js --out <一時フォルダ>` の出力がリポジトリのページと同じか（生成済みのページを手で直して生成元に戻し忘れると落ちる。直すのは生成元） |

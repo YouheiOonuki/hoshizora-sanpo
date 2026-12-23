@@ -3,6 +3,7 @@
 蕪村の句: 菜の花や 月は東に 日は西に 蕪村
 明月記: 天喜二年 四月中旬 以後 丑時 客星出觜参度 見東方 孛天関星 大如歳星 明月記
 道長の歌: この世をば 我が世とぞ思ふ 望月の 欠けたることも なしと思へば 藤原道長
+西行の歌: 願はくは 花の下にて 春死なむ そのきさらぎの 望月のころ 西行
 書体は Noto Serif JP（SIL Open Font License 1.1）。fontTools が要る。"""
 import io, json, sys
 from fontTools.ttLib import TTFont
