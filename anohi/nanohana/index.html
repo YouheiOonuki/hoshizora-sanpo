@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja" data-skin="base">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>蕪村『菜の花や』の句の日の空「月は東に日は西に」｜ほしぞらさんぽ</title>
+<meta name="description" content="蕪村の句「菜の花や月は東に日は西に」が詠まれたとされる1774年5月3日と、その前後60日の日の入りの空。日付を動かして、月が東、日が西に来る日を探せます。">
+<link rel="canonical" href="https://yorozu-craft.com/hoshizora-sanpo/anohi/nanohana/">
+<meta property="og:title" content="蕪村『菜の花や』の句の日の空「月は東に日は西に」">
+<meta property="og:description" content="月が東、日が西に来るのは何日か。句が詠まれた春の空を、日付を動かして見る。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/nanohana/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/og/nanohana.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="yorozu-craft">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4ead3">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/hoshizora-sanpo/manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "蕪村『菜の花や』の句の日の空",
+ "description": "月が東、日が西に来るのは何日か。句が詠まれた春の空を、日付を動かして見る。",
+ "url": "https://yorozu-craft.com/hoshizora-sanpo/anohi/nanohana/",
+ "image": "https://yorozu-craft.com/hoshizora-sanpo/anohi/og/nanohana.jpg",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "All",
+ "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+ "inLanguage": "ja",
+ "isPartOf": { "@type": "WebSite", "name": "ほしぞらさんぽ", "url": "https://yorozu-craft.com/hoshizora-sanpo/" }
+}
+</script>
+<!-- Google AdSense: サイト所有確認の meta だけ -->
+<meta name="google-adsense-account" content="ca-pub-5375267956079717">
+<link rel="stylesheet" href="./nanohana.css">
+<link rel="stylesheet" href="../next.css">
+</head>
+<body>
+<header><nav class="bar" aria-label="上の階層"><a href="../../">ほしぞらさんぽ</a><a href="../">古典に書かれた空の再現</a></nav></header>
+<main>
+  <div class="ttl"><h1>蕪村『菜の花や』の句の日の空</h1><p>1774年、日の入りの時刻</p>
+    <p class="ask">蕪村の句のように、日の入りに月が東に見えるのは何日か。日付を動かして探す。</p></div>
+  <div class="scene" id="scene">
+    <canvas id="paint" aria-hidden="true"></canvas>
+    <canvas id="bloom" aria-hidden="true"></canvas>
+    <svg id="sky" role="img" aria-labelledby="sky-t"><title id="sky-t"></title></svg>
+  </div>
+
+  <section class="panel" aria-label="日付">
+    <div class="read" id="live" aria-live="polite">
+      <p class="date"><b id="date"></b><span id="lunar"></span></p>
+      <p class="set" id="set"></p>
+      <p class="moon" id="moon"></p>
+    </div>
+    <p class="count"><span>日の入りに月が東に見える日</span><b id="count"></b></p>
+    <div class="strip" id="strip">
+      <svg id="cells" aria-hidden="true"></svg>
+      <input type="range" id="day" min="-60" max="60" step="1" value="0" aria-label="1774年の日付">
+    </div>
+    <p class="made" id="made-line"></p>
+    <div class="acts">
+      <button type="button" id="prev">前の日</button>
+      <button type="button" id="next">次の日</button>
+      <button type="button" id="made">詠んだ日</button>
+      <button type="button" id="answer">合う日を表示</button>
+      <button type="button" id="share" class="main">この空をシェア</button>
+    </div>
+    <div class="card" id="card" hidden>
+      <img id="card-img" width="1200" height="630" alt="">
+      <div class="acts"><a id="card-save" download>画像を保存</a><button type="button" id="card-copy">リンクをコピー</button></div>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
+  <section class="notes">
+    <h2>日付の説</h2>
+    <table>
+      <thead><tr><th scope="col">説</th><th scope="col">旧暦</th><th scope="col">今の暦</th><th scope="col">日の入りの月</th></tr></thead>
+      <tbody id="setsu"></tbody>
+    </table>
+    <h2>出典と計算</h2>
+    <ul>
+      <li>詠んだとされる日: 高井几董「宿の日記」安永3年に「三月廿三日即興」とある（<a href="https://yeahscars.com/kuhi/nanohanaya/">句碑の紹介ページ</a>）。句は『続明烏』（1776年）の「春興二十六句」に入る（<a href="https://yaenk.sakura.ne.jp/archives/kotenkouza/3165">吉海直人の古典講座</a>）。</li>
+      <li>景色を見た日の推定: <a href="https://koyomi8.com/doc/mlwa/200904090.html">日刊☆こよみのページ 2009年4月9日号</a>。</li>
+      <li>この句の月を扱った記事: 「『月は東に 日は西に』から考える」『天文教育』2022年7月号、14ページから。このページの計算には使っていない。</li>
+      <li>場所: 摩耶山（神戸市）で計算。詠んだ場所ははっきりしていない。</li>
+      <li>日の入りに月が東に見える日: 日の入りの時刻に、月が真東から左右45°の中の、高さ0〜40°にある日。</li>
+      <li>旧暦と今の暦の対応: 国立天文台「日本の暦日データベース」。月の出・日の入りの時刻は今の日本標準時。山の高さと天気は計算に入れていない。月と太陽は実際より大きく描いた。</li>
+    </ul>
+    <p class="keep">見た日はこの端末のブラウザにだけ保存されます。<br><button type="button" data-reset-storage="hoshizora-sanpo_anohi-nanohana">保存したデータをすべて削除（初期状態に戻す）</button></p>
+    <h2>ほかの句と記録の空</h2>
+    <div class="next">
+      <a href="../mochizuki/"><img src="../e/mochizuki.webp" width="1000" height="500" alt="" loading="lazy"><span>藤原道長『望月の歌』の夜の月</span></a>
+      <a href="../meigetsuki/"><img src="../e/meigetsuki.webp" width="1000" height="500" alt="" loading="lazy"><span>1054年の超新星はいつ見えたか</span></a>
+      <a href="../saigyo/"><img src="../e/saigyo.webp" width="1000" height="500" alt="" loading="lazy"><span>西行が亡くなった日の月</span></a>
+      <a href="../sekiheki/"><img src="../e/sekiheki.webp" width="1000" height="500" alt="" loading="lazy"><span>赤壁賦に書かれた月の位置</span></a>
+      <a href="../tosa/"><img src="../e/tosa.webp" width="1000" height="500" alt="" loading="lazy"><span>土佐日記に書かれた月の出入りと地形</span></a>
+    </div>
+    <p class="src">土佐日記の絵: <a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成</p>
+  </section>
+</main>
+<footer><nav><a href="https://yorozu-craft.com/">yorozu-craft トップ</a><a href="../../">プラネタリウム</a><a href="../../tsuki/">月の出入り</a><a href="../../../about.html">運営者情報</a><a href="../../../privacy-policy.html">プライバシーポリシー</a></nav></footer>
+<script src="../../used.js"></script>
+<script src="../../reset-storage.js"></script>
+<script src="../../astro.js"></script>
+<script src="../../tsuki/moonrise.js"></script>
+<script src="../muki.js"></script>
+<script src="./ku.js"></script>
+<script src="./sora.js"></script>
+<script src="./app.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

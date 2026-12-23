@@ -1,0 +1,39 @@
+/* 古典に書かれた空の再現の一覧。1 件 1 行で、絵がいちばん大きい。絵の色がちがうので、地は和紙の色だけにする */
+:root{color-scheme:light;--kami:#f4ead3;--sumi:#2b2723;--usu:#6a6054;--sen:#cdbf9f;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif;--x:clamp(16px,4.4vw,72px);}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--kami);color:var(--sumi);font:400 16px/1.65 var(--f);}
+a{color:inherit;text-underline-offset:3px;}
+p{margin:0;}
+:focus-visible{outline:3px solid var(--sumi);outline-offset:3px;}
+.bar{padding:0 var(--x);}
+.bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;}
+h1{margin:0;padding:0 var(--x) 14px;font-size:22px;line-height:1.4;}
+h1 span{display:inline-block;font-size:16px;}
+.list{margin:0;padding:0 var(--x);list-style:none;display:grid;gap:20px;}
+.list a{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 28px;align-items:center;text-decoration:none;}
+.list img{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:4px;}
+.list b{display:block;font-size:22px;line-height:1.4;}
+.nw{white-space:nowrap;}
+.list .y,.list .q{display:block;}
+.list .y{font-size:15px;color:var(--usu);}
+.list .q{margin-top:6px;}
+.list .mark[hidden]{display:none;}
+.list .mark{display:block;margin-top:8px;font-size:15px;font-weight:700;}
+.list .mark i{display:inline-block;margin-right:4px;padding:1px 10px;background:#efb81c;font-style:normal;border-radius:3px;}
+.list a:hover b,.list a:focus-visible b{text-decoration:underline;text-underline-offset:4px;}
+.src{padding:14px var(--x) 0;font-size:13px;line-height:1.5;color:var(--usu);}
+.keep{padding:28px var(--x) 24px;font-size:15px;}
+.keep button{word-break:keep-all;overflow-wrap:anywhere;min-height:46px;margin-top:6px;padding:6px 18px;border:1px solid var(--sumi);border-radius:4px;background:transparent;color:var(--sumi);font:700 15px/1.3 var(--f);cursor:pointer;}
+footer{padding:12px var(--x) 28px;border-top:1px solid var(--sen);}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
+footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
+@media (max-width:640px){
+  h1{font-size:20px;padding-bottom:10px;}
+  .list{padding:0;gap:22px;}
+  .list a{grid-template-columns:1fr;}
+  .list img{border-radius:0;}
+  .list a>span{padding:8px var(--x) 0;}
+  .list b{font-size:18px;}
+  .list .q{margin-top:2px;font-size:15px;}
+}
