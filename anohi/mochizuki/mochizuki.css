@@ -14,7 +14,7 @@ p{margin:0;}
 .bar{padding:0 var(--x);}
 .bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;}
 .head{padding:0 var(--x);}
-.head h1{margin:0 0 4px;font-size:21px;line-height:1.4;}
+.head h1{margin:0 0 4px;font-size:20px;line-height:1.4;}
 .head p{font-size:15px;line-height:1.6;}
 .scene{position:relative;height:372px;overflow:hidden;}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
@@ -58,7 +58,6 @@ p{margin:0;}
 .notes thead th{font-size:15px;color:var(--gin);}
 .notes ul{margin:0;padding-left:1.2em;font-size:15px;}
 .notes li{margin:0 0 6px;}
-.next a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;}
 footer{padding:12px var(--x) 28px;border-top:1px solid #46527c;}
 footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
 footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
@@ -66,11 +65,11 @@ footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
   .top{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);grid-template-rows:auto 1fr;padding-right:var(--x);}
   .scene{grid-column:1;grid-row:1/3;height:clamp(560px,calc(100vh - 60px),860px);}
   .head,.panel{grid-column:2;padding-left:0;padding-right:0;}
-  .head h1{font-size:24px;}
+  .head h1{font-size:22px;}
   .panel{padding-top:14px;}
   .nights canvas{width:72px;height:72px;}
   .date b,.lit b{font-size:32px;}
-  .date span{font-size:18px;}
+  .date span{font-size:17px;}
   .lit span{font-size:16px;}
   .acts .main{flex-basis:auto;}
   .acts button{white-space:nowrap;padding:6px 12px;}

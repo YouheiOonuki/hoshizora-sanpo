@@ -122,7 +122,7 @@
     }
     el('rect', { x: 0, y: y0, width: w, height: 1.5, fill: GIN }, cells);
     const c = cellX(0); el('path', { d: `M${c} ${y0 + 3}l5 8h-10z`, fill: JI }, cells); el('text', { class: 'mk', x: c + 9, y: y0 + 16 }, cells, '歌の夜');
-    const cur = el('g', { id: 'cur' }, cells); el('rect', { x: -1.5, y: 22, width: 3, height: y0 - 22, fill: JI }, cur); el('circle', { cx: 0, cy: 23, r: 7, fill: JI }, cur);
+    const cur = el('g', { id: 'cur' }, cells); el('rect', { x: -1.5, y: 22, width: 3, height: y0 - 22, fill: JI }, cur); el('circle', { cx: 0, cy: 23, r: 8, fill: JI }, cur);
   }
 
   const share = (o) => `${(o.gap * 100).toFixed(o.gap <= .0005 ? 2 : 1)}%`;

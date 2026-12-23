@@ -13,7 +13,7 @@ a{color:inherit;text-underline-offset:3px;}
 .bar{padding:0 var(--x);}
 .bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;}
 .ttl{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;padding:0 var(--x) 8px;}
-.ttl h1{margin:0;font-size:20px;line-height:1.4;}
+.ttl h1{margin:0;font-size:22px;line-height:1.4;}
 .ttl h1 span{display:inline-block;}
 .lead{padding:0 var(--x) 8px;font-size:15px;line-height:1.55;}
 .lead p{margin:0;}
@@ -41,7 +41,7 @@ a{color:inherit;text-underline-offset:3px;}
 .read{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 28px;}
 .read p{margin:0;}
 .date b{font-size:clamp(28px,3.2vw,38px);line-height:1.25;font-variant-numeric:tabular-nums;margin-right:12px;}
-.date span{font-size:18px;font-weight:700;}
+.date span{font-size:17px;font-weight:700;}
 .read .set{color:var(--usu);font-size:15px;order:3;}
 .moon{font-size:20px;font-weight:700;}
 .count{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin:2px 0 0;}
@@ -80,7 +80,8 @@ footer{padding:12px var(--x) 28px;border-top:1px solid var(--sen);}
 footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
 footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
 @media (max-width:640px){
-  .ttl h1{font-size:19px;}
+  .ttl h1{font-size:20px;}
+  .date b{font-size:26px;}
   .ttl h1 span{font-size:16px;}
   .two button{flex-direction:column;padding:7px 8px;font-size:14px;}
   .two b{font-size:15px;}
