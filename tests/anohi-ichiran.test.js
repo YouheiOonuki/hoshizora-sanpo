@@ -21,10 +21,10 @@ test('相対のリンク・絵・スクリプトの先が在る', () => {
     assert.ok(fs.existsSync(u.endsWith('/') ? path.join(t, 'index.html') : t), f + ' → ' + u);
   }
 });
-test('4 ページとも noindex で、anohi/ の外のページ・サイトマップからはリンクしていない', () => {
-  for (const f of ['index.html', ...PAGES.map((p) => p + '/index.html')]) assert.match(read(f), /<meta name="robots" content="noindex">/, f);
-  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (['anohi', 'tests', 'tools', 'node_modules', '.git'].includes(e.name) ? [] : walk(path.join(d, e.name))) : /\.(html|xml|js)$/.test(e.name) ? [path.join(d, e.name)] : []));
-  for (const f of walk(ROOT)) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /anohi/, path.relative(ROOT, f));
+test('4 ページとも検索に出し、サイトマップに載り、ほしぞらさんぽの入口から一覧へ行ける', () => {
+  const map = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+  for (const p of ['', ...PAGES.map((x) => x + '/')]) { assert.doesNotMatch(read(p + 'index.html'), /noindex/, p); assert.ok(map.includes(`<loc>https://yorozu-craft.com/hoshizora-sanpo/anohi/${p}</loc>`), p); }
+  assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /<a href="\.\/anohi\/">古典に書かれた空の再現<\/a>/);
 });
 test('印の条件: 蕪村は合う日を 1 日、道長は 2 夜の両方、明月記は 2 つの印の両方。足りない時と壊れた値では付かない', () => {
   const { seen } = require('../anohi/ichiran.js');
