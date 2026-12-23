@@ -2,7 +2,7 @@
 // ページの最初の読み込みには音声を入れない（preload しない）。止めるか終われば捨てる。サーバーには何も送らない。
 (function () {
   'use strict';
-  var IDLE = '🔊 読んでもらう', PLAYING = '■ 止める';
+  var IDLE = '🔊 読んでもらう', PLAYING = '■ 停止';
   Array.prototype.forEach.call(document.querySelectorAll('button[data-audio]'), function (b) {
     var audio = null;
     function stop() {

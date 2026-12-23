@@ -4,7 +4,7 @@
 //   ＋ WebGL が使える（render/gate.js の webglOk と同じ: 文脈が作れて、点の大きさの上限が 2 以上）
 // ・出さない: 閉じた（または開いた）ことがある・フル版から来た（referrer）・データセーバー（Save-Data）
 // ・閉じたら localStorage の KEY に記録して二度と出さない。KEY は hoshizora-sanpo_ で始まり、
-//   日英の画面の「保存した内容をすべて消す」（K123、data-reset-storage）で消える
+//   日英の画面の「保存したデータをすべて削除」（K123、data-reset-storage）で消える
 // ・フル版へのリンクには、開いた URL の時刻・場所（#lat,lon,unixtime と ?t=&loc=&look= など）をそのまま渡す
 // ・ブラウザでも Node（テスト）でも読める。DOM に触るのは mount だけ
 // ===========================
