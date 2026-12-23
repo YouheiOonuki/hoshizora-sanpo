@@ -17,6 +17,7 @@ h1 span{display:inline-block;font-size:16px;}
 .list .y,.list .q{display:block;}
 .list .y{font-size:15px;color:var(--usu);}
 .list .q{margin-top:6px;}
+.list .mark[hidden]{display:none;}
 .list .mark{display:inline-block;margin-top:8px;padding:1px 10px;background:#efb81c;font-size:15px;font-weight:700;border-radius:3px;}
 .list a:hover b,.list a:focus-visible b{text-decoration:underline;text-underline-offset:4px;}
 .keep{padding:28px var(--x) 24px;font-size:15px;}
