@@ -15,6 +15,15 @@ test('丑の時に見える最初の日は 1054-06-26（旧暦 5/18）で、そ�
   assert.equal(days[S.FIRST].iso, '1054-06-26'); assert.deepEqual(days[S.FIRST].lunar, { m: 5, d: 18 });
   for (let i = 0; i < S.N; i++) assert.equal(S.atOx(i), i >= S.FIRST, days[i].iso);
 });
+test('3 時に地平線から出る最初の日は旧暦 5/17〜18（大気差を入れた高さ 0.1° と 0.6°）。山が無い場合', () => {
+  assert.deepEqual([days[S.RISE].lunar, days[S.FIRST].lunar], [{ m: 5, d: 17 }, { m: 5, d: 18 }]);
+  const a = (i) => +S.sky(i, 3).guest.alt.toFixed(1); assert.deepEqual([S.RISE - 1, S.RISE, S.FIRST, S.FIRST + 1].map(a), [-1.4, .1, .6, 1.2]);
+});
+test('開いた時の日は『宋史』の五月己丑 = ユリウス暦 1054-07-04 = 旧暦 5/26。3 時に東の高さ 6° で見える', () => {
+  const o = days[S.SONG], jd = Date.UTC(1054, o.m - 1, o.d + 6) / 86400000 + 2440588;      // 正午のユリウス日。干支は (JD + 49) を 60 で割った余り（甲子 = 0、己丑 = 25）
+  assert.deepEqual([o.iso, o.lunar, (jd + 49) % 60], ['1054-07-04', { m: 5, d: 26 }, 25]);
+  assert.equal(S.sky(S.SONG, 3).guest.seen, true); assert.equal(S.guestText(S.sky(S.SONG, 3)), '超新星は東、高さ6°');
+});
 test('夜が明けると見えなくなる。見え始めは日ごとに早くなる', () => {
   const a = S.span(idx('1054-06-26')), b = S.span(idx('1054-07-04')); assert.ok(a[0] > 2.9 && a[0] <= 3 && a[1] > 4.5 && a[1] < 4.9); assert.ok(b[0] < a[0]);
   assert.equal(S.span(0), null); assert.equal(S.sky(idx('1054-08-05'), 5.3).guest.seen, false);

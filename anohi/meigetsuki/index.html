@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>明月記の超新星が見えた日（1054年）｜ほしぞらさんぽ</title>
-<meta name="description" content="明月記に書かれた1054年の超新星（客星）を、京都の夜明け前の東の空で。旧暦4月から6月まで日付を動かして、丑の時に見える最初の日を探せます。">
+<title>1054年の超新星が見えた日（明月記の記録）｜ほしぞらさんぽ</title>
+<meta name="description" content="藤原定家の日記『明月記』に残る1054年の超新星（客星）を、京都の午前3時の東の空で。旧暦4月から6月まで日付を動かして、地平線から出る最初の日を探せます。">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://yorozu-craft.com/hoshizora-sanpo/anohi/meigetsuki/">
-<meta property="og:title" content="明月記の超新星が見えた日（1054年）">
-<meta property="og:description" content="記録は旧暦4月中旬以後の丑の時。その空に超新星はあったか。日付を動かして見る。">
+<meta property="og:title" content="1054年の超新星が見えた日（明月記の記録）">
+<meta property="og:description" content="記録の日付は旧暦4月中旬。その空に超新星はあったか。日付を動かして見る。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/meigetsuki/">
 <meta property="og:locale" content="ja_JP">
@@ -22,30 +22,40 @@
 <body>
 <header class="bar"><a href="../../">ほしぞらさんぽ</a></header>
 <main>
-  <div class="ttl"><h1>明月記の超新星が見えた日</h1><p>1054年、京都</p></div>
+  <div class="ttl"><h1>1054年の超新星が見えた日<span>（明月記の記録）</span></h1></div>
+  <div class="lead">
+    <p>1054年、星の爆発（超新星）が夜空に現れた。その記録が、藤原定家の日記『明月記』に残っている。<span>1230年に見なれない星が出て、定家が陰陽寮（天文の役所）に昔の例を尋ねた時の返事。</span></p>
+    <p><b>記録の日付は旧暦4月。でも計算すると、その時刻に星は地平線の下。</b></p>
+  </div>
   <div class="scene" id="scene"><canvas id="paint" role="img"></canvas></div>
 
   <section class="panel" aria-label="日付と時刻">
+    <p class="yaku" id="yaku"><b>記録の意味</b><span data-i="1">旧暦4月中旬</span>から後の<span data-i="3">午前1〜3時（丑の時）</span>、<span data-i="4">超新星（客星）がオリオン座の方角に出た</span>。<span data-i="5">東に見え</span>、<span data-i="6">おうし座の星のそばで光り</span>、<span data-i="7">木星ほどの大きさ</span>。</p>
     <div class="read" aria-live="polite">
       <p class="date"><b id="date"></b><span id="west"></span></p>
       <p class="set" id="clock"></p>
       <p class="moon" id="guest"></p>
     </div>
-    <p class="count"><span>丑の時に客星が見える最初の日</span><b id="goal"></b></p>
+    <p class="count"><span>午前3時に地平線から出る最初の日（山が無い場合）</span><b id="goal"></b></p>
+    <div class="takasa" id="takasa" hidden><p>午前3時の高さ（旧暦5月）</p><ol id="takasa-l"></ol></div>
     <div class="strip" id="strip">
       <svg id="cells" aria-hidden="true"></svg>
-      <input type="range" id="day" min="0" max="77" step="1" value="4" aria-label="日付">
-    </div>
-    <div class="strip t">
-      <svg id="hours" aria-hidden="true"></svg>
-      <input type="range" id="time" min="60" max="300" step="5" value="180" aria-label="時刻">
+      <input type="range" id="day" min="0" max="77" step="1" value="45" aria-label="日付">
     </div>
     <div class="acts">
       <button type="button" id="prev">前の日</button>
       <button type="button" id="next">次の日</button>
+      <button type="button" id="rec">明月記の日</button>
+      <button type="button" id="song">中国の記録の日</button>
       <button type="button" id="answer" aria-pressed="false">答えを見る</button>
       <button type="button" id="share" class="main">この空をシェア</button>
     </div>
+    <details class="time" id="jikoku"><summary>時刻を変える</summary>
+      <div class="strip t">
+        <svg id="hours" aria-hidden="true"></svg>
+        <input type="range" id="time" min="60" max="300" step="5" value="180" aria-label="時刻">
+      </div>
+    </details>
     <div class="card" id="card" hidden>
       <img id="card-img" width="1200" height="630" alt="">
       <div class="acts"><a id="card-save" download>画像を保存</a><button type="button" id="card-copy">リンクをコピー</button></div>
@@ -59,29 +69,29 @@
     <dl>
       <div><dt>客星</dt><dd>ふだんは無い星。この客星は超新星で、跡がかに星雲</dd></div>
       <div><dt>丑時</dt><dd>午前1〜3時</dd></div>
-      <div><dt>觜・参</dt><dd>オリオン座の頭と胴。「度」は、それと同じ赤経の範囲</dd></div>
+      <div><dt>觜・参</dt><dd>オリオン座の頭と胴。「度」は、それと同じ赤経（空の経度）の範囲</dd></div>
       <div><dt>天関星</dt><dd>おうし座のゼータ星</dd></div>
       <div><dt>歳星</dt><dd>木星</dd></div>
     </dl>
     <h2>日付の説</h2>
     <table>
-      <thead><tr><th scope="col">記録・説</th><th scope="col">旧暦</th><th scope="col">1054年</th><th scope="col">客星の位置</th></tr></thead>
+      <thead><tr><th scope="col">記録・説</th><th scope="col">旧暦</th><th scope="col">1054年</th><th scope="col">超新星の位置</th></tr></thead>
       <tbody>
-        <tr><td>明月記の字のとおり</td><td>4月中旬以後</td><td>5月20〜29日以後</td><td>4月中旬は、丑の時に地平線の下</td></tr>
-        <tr><td>「四月」は「五月」の誤り</td><td>5月中旬以後</td><td>6月19〜28日以後</td><td>5月中旬のうちに、丑の時の東の空へ出る</td></tr>
-        <tr><td>4月は夕方に見えた</td><td>4月中旬〜下旬</td><td>5月後半</td><td>5月20日は太陽の東8°。丑の時は地平線の下</td></tr>
-        <tr><td>中国の『宋史』の記録</td><td>5月26日（己丑）</td><td>7月4日</td><td>丑の時の終わりに、東の高さ6°</td></tr>
+        <tr><td>明月記の字のとおり</td><td>4月中旬以後</td><td>5月20〜29日以後</td><td>4月中旬は、午前1〜3時に地平線の下</td></tr>
+        <tr><td>「四月」は「五月」の誤り</td><td>5月中旬以後</td><td>6月19〜28日以後</td><td>5月17〜18日ごろ、午前3時に地平線から出る</td></tr>
+        <tr><td>4月は夕方に見えた</td><td>4月中旬〜下旬</td><td>5月後半</td><td>5月20日は太陽の東8°。午前1〜3時は地平線の下</td></tr>
+        <tr><td>中国の『宋史』の記録</td><td>5月26日（己丑）</td><td>7月4日</td><td>午前3時に、東の高さ6°</td></tr>
       </tbody>
     </table>
     <h2>出典と計算</h2>
     <ul>
-      <li>記録の字: 『明月記』寛喜2年（1230年）11月8日の「客星出現例」。陰陽寮の報告書が日記に継ぎ足されたもの（<a href="https://quasar.cc.osaka-kyoiku.ac.jp/~katsura/meigetsuki.html">松本桂「『明月記』よくある誤解」</a>）。</li>
+      <li>記録の字: 『明月記』寛喜2年（1230年）11月8日の「客星出現例」。彗星が出て、定家が陰陽師の安倍泰俊に過去の例を尋ねた。陰陽寮の報告書が日記に継ぎ足されている（<a href="https://quasar.cc.osaka-kyoiku.ac.jp/~katsura/meigetsuki.html">松本桂「『明月記』よくある誤解」</a>）。</li>
       <li>五月の誤りとする説: <a href="https://www.kwasan.kyoto-u.ac.jp/hosizora/astron/astron5/astron5_P11-15.pdf">白井正「藤原定家は、なぜ超新星の記録を残したか」</a>12ページ。論文では Breen・McCarthy（1995年。次の論文の引用による）。</li>
       <li>4月の夕方とする説: <a href="https://arxiv.org/abs/astro-ph/9904285">Collins ほか（1999年）</a>。</li>
       <li>『宋史』: <a href="https://zh.wikisource.org/wiki/宋史/卷056">巻56 天文志</a>「至和元年五月己丑，出天關東南，可數寸，歲餘稍沒」。</li>
       <li>1054年の月日はユリウス暦。旧暦との対応は国立天文台「日本の暦日データベース」。時刻は京都の地方時。</li>
-      <li>客星の明るさは、記録の「大如歳星」に合わせて木星と同じにした。見える・見えないは、空の明るさと地平線ぎわの減光からの目安。東の山の高さと天気は計算に入れていない。</li>
-      <li>月・太陽・客星は実際より大きく描いた。</li>
+      <li>超新星の明るさは、記録の「大如歳星」に合わせて木星と同じにした。見える・見えないは、空の明るさと地平線ぎわの減光からの目安。東の山の高さと天気は計算に入れていない。</li>
+      <li>月・太陽・超新星は実際より大きく描いた。</li>
     </ul>
     <p class="keep">調べた日はこの端末のブラウザにだけ保存されます。<br><button type="button" data-reset-storage="hoshizora-sanpo_anohi-meigetsuki">保存した内容をすべて消す（初期状態に戻す）</button></p>
   </section>

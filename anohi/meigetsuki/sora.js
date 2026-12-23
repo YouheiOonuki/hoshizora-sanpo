@@ -78,13 +78,16 @@ function kyakuAstro() { return { DEG, sun, moon, lstRad, altAz, precessor, norm 
   /** その日の、丑の時の終わり（3 時）に見えるか */
   const atOx = (i) => sky(i, OX).guest.seen;
   const FIRST = (() => { for (let i = 0; i < N; i++) if (atOx(i)) return i; })();
+  /** 3 時に地平線から出る最初の日（山が無い場合）。前後の数日の差は 1° に満たないので、画面では「ごろ」と書く */
+  const RISE = (() => { for (let i = 0; i < N; i++) if (sky(i, OX).guest.alt > 0) return i; })();
+  const SONG = 45;                                                     // 『宋史』の至和元年五月己丑 = ユリウス暦 7 月 4 日 = 旧暦 5 月 26 日
   /** 客星が見え始める時刻と、明るくなって見えなくなる時刻（地方平均時の時。無い日は null） */
   function span(i) { let a = null, b = null; for (let m = 0; m <= 360; m++) { const v = sky(i, m / 60).guest.seen; if (v && a == null) a = m / 60; if (v) b = m / 60; } return a == null ? null : [a, b]; }
   const hm = (h) => { const m = Math.round(h * 60); return Math.floor(m / 60) + '時' + String(m % 60).padStart(2, '0') + '分'; };
   function guestText(s) {
-    const g = s.guest; if (g.alt <= 0) return '客星は地平線の下' + Math.max(1, Math.round(-g.alt)) + '°';
-    if (!g.seen) return s.sun.alt > -12 ? '客星は明るい空で見えない' : '客星は地平線ぎわで見えない';
-    return '客星は東、高さ' + Math.max(1, Math.round(g.alt)) + '°';
+    const g = s.guest; if (g.alt <= 0) return '超新星は地平線の下' + Math.max(1, Math.round(-g.alt)) + '°';
+    if (!g.seen) return s.sun.alt > -12 ? '超新星は明るい空で見えない' : '超新星は地平線ぎわで見えない';
+    return '超新星は' + (g.az < 67.5 ? '北東' : g.az < 112.5 ? '東' : '南東') + '、高さ' + Math.max(1, Math.round(g.alt)) + '°';
   }
   function parse(d, t) {
     const m = /^1054-(\d{2})-(\d{2})$/.exec(d || ''), out = { i: null, h: null };
@@ -92,6 +95,6 @@ function kyakuAstro() { return { DEG, sun, moon, lstRad, altAz, precessor, norm 
     const q = /^0([1-5])([0-5]\d)$/.exec(t || ''); if (q) { const h = +q[1] + q[2] / 60; if (h <= H1) out.h = h; }
     return out;
   }
-  const api = { N, H0, H1, OX, FIRST, PLACE, date, sky, atOx, span, hm, guestText, parse, star, planet, seen, faint, msOf, RECORD: [0, 9] };
+  const api = { N, H0, H1, OX, FIRST, RISE, SONG, PLACE, date, sky, atOx, span, hm, guestText, parse, star, planet, seen, faint, msOf, RECORD: [0, 9] };
   if (typeof module !== 'undefined') module.exports = api; else root.AnohiKyaku = api;
 })(typeof window !== 'undefined' ? window : globalThis);
