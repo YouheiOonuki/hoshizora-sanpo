@@ -70,7 +70,7 @@ test('前浜の月を先に隠すのは、約 80km 先の山でなく 5km 先の
 test('説: 久保田は 20 日の欄だけ。引用の印とページ。日記の誤り・発見と読める字が無い', () => {
   const t = html.slice(html.indexOf('id="setsu"'), html.indexOf('class="notes"')), [d20, d8] = t.split('<div data-only="8">'); assert.match(d20, /久保田博/); assert.doesNotMatch(d8, /久保田/);
   for (const [s, r] of [[d20, /竹村義一<\/th><td>室津<\/td>[\s\S]*?43〜46ページ/], [d20, /萩谷朴<\/th><td>津呂<\/td>[\s\S]*?虚構（フィクション）[\s\S]*?28・43ページ（引用）/], [d20, /久保田博<\/th><td>岬の東の白浜<\/td>[\s\S]*?30・42ページ（引用）/], [d8, /萩谷朴[\s\S]*?見えなかったと思われる[\s\S]*?45ページ（引用）/], [d8, /竹村義一[\s\S]*?約80km先の、伊予との国境の山[\s\S]*?感じたとする[\s\S]*?45〜46ページ/]]) assert.match(s, r);
-  assert.match(html, /竹村1974の引用による/); assert.match(html, /今の地形で計算。935年の海岸線/); assert.doesNotMatch(html, /間違|誤り|発見|初めて|正しくない|嘘/); assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.match(html, /竹村1974の引用による/); assert.match(html, /今の地形で計算。935年の海岸線/); assert.doesNotMatch(html, /間違|誤り|発見|初めて|正しくない|嘘/);
 });
 test('出典の字が、月の絵と地図のすぐ下と、シェアの画像に在る', () => {
   const f = [...html.matchAll(/<figure[\s\S]*?<\/figure>/g)].map((m) => m[0]); assert.equal(f.length, 2); for (const s of f) assert.ok(s.includes(CREDIT)); assert.match(html, /href="https:\/\/maps\.gsi\.go\.jp\/development\/ichiran\.html">地理院タイル/);

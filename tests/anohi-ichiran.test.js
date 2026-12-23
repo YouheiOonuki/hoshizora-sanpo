@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const ROOT = path.join(__dirname, '..'), A = path.join(ROOT, 'anohi'), PUB = ['nanohana', 'mochizuki', 'meigetsuki'], WAIT = ['saigyo', 'sekiheki', 'tosa'], PAGES = [...PUB, ...WAIT];   // WAIT は noindex のページ
+const ROOT = path.join(__dirname, '..'), A = path.join(ROOT, 'anohi'), PAGES = ['nanohana', 'mochizuki', 'meigetsuki', 'saigyo', 'sekiheki', 'tosa'];
 const read = (...p) => fs.readFileSync(path.join(A, ...p), 'utf8');
 
 test('一覧は 蕪村 → 道長 → 明月記 → 西行 → 赤壁賦 → 土佐日記 の順。どの枚からも一覧とほかの 5 枚へ行ける', () => {
@@ -21,10 +21,10 @@ test('相対のリンク・絵・スクリプトの先が在る', () => {
     assert.ok(fs.existsSync(u.endsWith('/') ? path.join(t, 'index.html') : t), f + ' → ' + u);
   }
 });
-test('一覧と 3 ページは検索に出してサイトマップに載せ、西行・赤壁賦・土佐日記は noindex で載せない。ほしぞらさんぽの入口から一覧へ行ける', () => {
+test('一覧と 6 ページとも検索に出し、サイトマップに載り、計測の 1 行が月の出・月の入りのページと同じ。ほしぞらさんぽの入口から一覧へ行ける', () => {
   const map = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
-  for (const p of ['', ...PUB.map((x) => x + '/')]) { assert.doesNotMatch(read(p + 'index.html'), /noindex/, p); assert.ok(map.includes(`<loc>https://yorozu-craft.com/hoshizora-sanpo/anohi/${p}</loc>`), p); }
-  for (const p of WAIT) { assert.match(read(p, 'index.html'), /<meta name="robots" content="noindex">/, p); assert.ok(!map.includes(`/anohi/${p}/`), p); }
+  const beacon = (h) => h.match(/<!-- Cloudflare Web Analytics -->.*\n<\/body>/g), B = beacon(fs.readFileSync(path.join(ROOT, 'tsuki/index.html'), 'utf8')); assert.equal(B.length, 1);
+  for (const p of ['', ...PAGES.map((x) => x + '/')]) { const h = read(p + 'index.html'); assert.doesNotMatch(h, /noindex/, p); assert.ok(map.includes(`<loc>https://yorozu-craft.com/hoshizora-sanpo/anohi/${p}</loc>`), p); assert.deepEqual(beacon(h), B, p); }
   assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /<a href="\.\/anohi\/">古典に書かれた空の再現<\/a>/);
 });
 test('印の条件: 蕪村は合う日を 1 日、道長は 2 夜の両方、明月記は 2 つの印の両方、西行は 15・16 日の両方、赤壁賦は斗と牛の間の日を 1 日、土佐日記は山からと海からの両方。足りない時と壊れた値では付かない', () => {

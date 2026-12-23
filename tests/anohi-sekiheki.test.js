@@ -60,8 +60,8 @@ test('URL の日付と時刻: 範囲の外と読めない字は読まない', ()
   for (const s of ['1082-07-27', '1082-08-26', '1082-07-32', '1083-08-08', '', null, '<b>']) assert.equal(S.parse(s, null).i, null, String(s));
   for (const t of ['1859', '0501', '1260', '2400', '', null]) assert.equal(S.parse(null, t).h, null, String(t));
 });
-test('画面: noindex、題、2 つの論文、本文の合う・合わないを決める字が無い', () => {
-  assert.match(html, /<meta name="robots" content="noindex">/); assert.match(html, /<h1>赤壁賦に書かれた月の位置<\/h1>/); assert.match(html, /簡錦松（2022年）/); assert.match(html, /蔡根祥（2017年）/); assert.match(html, /凌廷堪・張爾岐/); assert.doesNotMatch(html, /間違|誤り|合わない|正しくない/);
+test('画面: 題、2 つの論文、本文の合う・合わないを決める字が無い', () => {
+  assert.match(html, /<h1>赤壁賦に書かれた月の位置<\/h1>/); assert.match(html, /簡錦松（2022年）/); assert.match(html, /蔡根祥（2017年）/); assert.match(html, /凌廷堪・張爾岐/); assert.doesNotMatch(html, /間違|誤り|合わない|正しくない/);
 });
 test('外へ送らない。保存は見た日の 1 つのキーだけ', () => {
   const all = fs.readdirSync(DIR).map((f) => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n');

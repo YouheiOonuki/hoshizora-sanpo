@@ -466,7 +466,7 @@ const urls = [['', '1.0', 'weekly'], ['zukan/', '0.8', 'monthly'], ...ordered.ma
   // 月の出・月の入り（tsuki/。手で書いたページ。計算は tsuki/moonrise.js がブラウザで行う）
   ['tsuki/', '0.8', 'monthly'], ['tsuki/guide.html', '0.5', 'yearly'],
   // 古典に書かれた空の再現（anohi/。手で書いたページ。計算は各フォルダの sora.js がブラウザで行う）
-  ['anohi/', '0.8', 'monthly'], ['anohi/nanohana/', '0.7', 'monthly'], ['anohi/mochizuki/', '0.7', 'monthly'], ['anohi/meigetsuki/', '0.7', 'monthly'],
+  ['anohi/', '0.8', 'monthly'], ['anohi/nanohana/', '0.7', 'monthly'], ['anohi/mochizuki/', '0.7', 'monthly'], ['anohi/meigetsuki/', '0.7', 'monthly'], ['anohi/saigyo/', '0.7', 'monthly'], ['anohi/sekiheki/', '0.7', 'monthly'], ['anohi/tosa/', '0.7', 'monthly'],
   // 英語版（本体の en/index.html は手で書いたもの。ほかは tools/calendar-pages-en.js で生成）
   ['en/', '0.9', 'weekly'], ['en/planisphere/', '0.8', 'monthly'], ['en/planisphere/guide.html', '0.5', 'yearly'], ...en.files.map(f => [f.file.replace(/index\.html$/, ''), f.file.endsWith('index.html') ? '0.7' : f.file.endsWith('guide.html') ? '0.4' : '0.6', f.file.endsWith('guide.html') ? 'yearly' : 'weekly'])];
 out('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
