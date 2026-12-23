@@ -1,4 +1,4 @@
-/* 古典に書かれた空の再現の一覧。1 件 1 行で、絵がいちばん大きい。3 枚の絵の色がちがうので、地は和紙の色だけにする */
+/* 古典に書かれた空の再現の一覧。1 件 1 行で、絵がいちばん大きい。絵の色がちがうので、地は和紙の色だけにする */
 :root{color-scheme:light;--kami:#f4ead3;--sumi:#2b2723;--usu:#6a6054;--sen:#cdbf9f;
   --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif;--x:clamp(16px,4.4vw,72px);}
 *{box-sizing:border-box;}

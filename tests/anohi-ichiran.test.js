@@ -1,13 +1,13 @@
 'use strict';
-/* 古典に書かれた空の再現の一覧と、3 枚の行き来（anohi/）。実行: node --test tests/*.test.js */
+/* 古典に書かれた空の再現の一覧と、5 枚の行き来（anohi/）。実行: node --test tests/*.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const ROOT = path.join(__dirname, '..'), A = path.join(ROOT, 'anohi'), PAGES = ['nanohana', 'mochizuki', 'meigetsuki'];
+const ROOT = path.join(__dirname, '..'), A = path.join(ROOT, 'anohi'), PUB = ['nanohana', 'mochizuki', 'meigetsuki'], WAIT = ['saigyo', 'sekiheki'], PAGES = [...PUB, ...WAIT];   // WAIT は noindex のページ
 const read = (...p) => fs.readFileSync(path.join(A, ...p), 'utf8');
 
-test('一覧は 蕪村 → 道長 → 明月記 の順。どの枚からも一覧とほかの 2 枚へ行ける', () => {
+test('一覧は 蕪村 → 道長 → 明月記 → 西行 → 赤壁賦 の順。どの枚からも一覧とほかの 4 枚へ行ける', () => {
   assert.deepEqual([...read('index.html').matchAll(/<li><a href="\.\/(\w+)\/">/g)].map((m) => m[1]), PAGES);
   for (const p of PAGES) { const s = read(p, 'index.html'); assert.match(s, /<a href="\.\.\/">古典に書かれた空の再現<\/a>/, p); assert.deepEqual([...s.matchAll(/<a href="\.\.\/(\w+)\/"><img/g)].map((m) => m[1]), PAGES.filter((x) => x !== p), p); }
 });
@@ -21,12 +21,13 @@ test('相対のリンク・絵・スクリプトの先が在る', () => {
     assert.ok(fs.existsSync(u.endsWith('/') ? path.join(t, 'index.html') : t), f + ' → ' + u);
   }
 });
-test('4 ページとも検索に出し、サイトマップに載り、ほしぞらさんぽの入口から一覧へ行ける', () => {
+test('一覧と 3 ページは検索に出してサイトマップに載せ、西行と赤壁賦は noindex で載せない。ほしぞらさんぽの入口から一覧へ行ける', () => {
   const map = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
-  for (const p of ['', ...PAGES.map((x) => x + '/')]) { assert.doesNotMatch(read(p + 'index.html'), /noindex/, p); assert.ok(map.includes(`<loc>https://yorozu-craft.com/hoshizora-sanpo/anohi/${p}</loc>`), p); }
+  for (const p of ['', ...PUB.map((x) => x + '/')]) { assert.doesNotMatch(read(p + 'index.html'), /noindex/, p); assert.ok(map.includes(`<loc>https://yorozu-craft.com/hoshizora-sanpo/anohi/${p}</loc>`), p); }
+  for (const p of WAIT) { assert.match(read(p, 'index.html'), /<meta name="robots" content="noindex">/, p); assert.ok(!map.includes(`/anohi/${p}/`), p); }
   assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /<a href="\.\/anohi\/">古典に書かれた空の再現<\/a>/);
 });
-test('印の条件: 蕪村は合う日を 1 日、道長は 2 夜の両方、明月記は 2 つの印の両方。足りない時と壊れた値では付かない', () => {
+test('印の条件: 蕪村は合う日を 1 日、道長は 2 夜の両方、明月記は 2 つの印の両方、西行は 15・16 日の両方、赤壁賦は斗と牛の間の日を 1 日。足りない時と壊れた値では付かない', () => {
   const { seen } = require('../anohi/ichiran.js');
   for (const p of PAGES) for (const v of [null, [], {}, 'x', 3, ['<b>']]) assert.deepEqual(seen(p, v), [], p + ' ' + JSON.stringify(v));
   assert.deepEqual(seen('nanohana', ['1774-04-25', '1774-05-23']), ['4月25日', '5月23日']);
@@ -34,8 +35,11 @@ test('印の条件: 蕪村は合う日を 1 日、道長は 2 夜の両方、明
   const M = require('../anohi/mochizuki/sora.js'), G = require('../anohi/meigetsuki/sora.js'), at = (i) => { const o = G.date(i), a = Math.round(G.sky(i, G.OX).guest.alt); return `旧暦${o.lunar.m}月${o.lunar.d}日 ${a < 0 ? '地平線の下' : '高さ'}${Math.abs(a)}°`; };
   assert.deepEqual(seen('mochizuki', ['1018-11-25', '1018-11-26']), M.days().filter((o) => o.k === -1 || o.k === 0).map((o) => `${o.m}月${o.d}日 ${M.pct(o)}`));
   assert.deepEqual(seen('meigetsuki', { d: [], m: ['song', 'rec'] }), [at(G.MID), at(G.SONG)]);
+  const Y = require('../anohi/saigyo/sora.js'), K = require('../anohi/sekiheki/sora.js');
+  assert.deepEqual(seen('saigyo', ['1190-03-22']), []); assert.deepEqual(seen('saigyo', [Y.BUDDHA, Y.DEATH].map((i) => Y.date(i).iso)), [Y.BUDDHA, Y.DEATH].map((i) => `旧暦2月${i + 1}日 ${Y.pct(Y.look(i, Y.AT))}`));
+  assert.deepEqual(seen('sekiheki', K.BETWEEN.map((i) => K.date(i).iso)), K.BETWEEN.map((i) => `旧暦7月${i + 1}日`)); assert.deepEqual(seen('sekiheki', ['1082-08-12', '1082-08-08']), ['旧暦7月12日']);
 });
-test('共有の絵が 4 枚在り（1200×630）、構造化データの場所が canonical と同じ', () => {
+test('共有の絵が 6 枚在り（1200×630）、構造化データの場所が canonical と同じ', () => {
   for (const [f, n] of [['index.html', 'ichiran'], ...PAGES.map((p) => [p + '/index.html', p])]) {
     const s = read(f), url = /rel="canonical" href="([^"]+)"/.exec(s)[1], ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/.exec(s)[1]), img = `https://yorozu-craft.com/hoshizora-sanpo/anohi/og/${n}.jpg`;
     assert.equal(ld.url, url, f); assert.equal(ld.image, img, f); assert.ok(s.includes(`<meta property="og:image" content="${img}">`), f); assert.ok(s.includes(`<meta property="og:url" content="${url}">`), f);
