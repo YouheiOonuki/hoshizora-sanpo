@@ -38,12 +38,16 @@
     "anohi/sekiheki/index.html": [
       "hoshizora-sanpo_anohi-sekiheki"
     ],
+    "anohi/tosa/index.html": [
+      "hoshizora-sanpo_anohi-tosa"
+    ],
     "anohi/index.html": [
       "hoshizora-sanpo_anohi-nanohana",
       "hoshizora-sanpo_anohi-mochizuki",
       "hoshizora-sanpo_anohi-meigetsuki",
       "hoshizora-sanpo_anohi-saigyo",
-      "hoshizora-sanpo_anohi-sekiheki"
+      "hoshizora-sanpo_anohi-sekiheki",
+      "hoshizora-sanpo_anohi-tosa"
     ]
   },
   "pageLegacy": {},

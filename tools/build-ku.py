@@ -5,6 +5,7 @@
 道長の歌: この世をば 我が世とぞ思ふ 望月の 欠けたることも なしと思へば 藤原道長
 西行の歌: 願はくは 花の下にて 春死なむ そのきさらぎの 望月のころ 西行
 赤壁賦: 月出於東山之上 徘徊於斗牛之間 蘇軾
+土佐日記: 今宵の月は 海にぞ入る 山のはもなくて 海の中よりぞ 出でくる
 書体は Noto Serif JP（SIL Open Font License 1.1）。fontTools が要る。"""
 import io, json, sys
 from fontTools.ttLib import TTFont

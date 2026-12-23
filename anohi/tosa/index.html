@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja" data-skin="base">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>土佐日記に書かれた月の出入りと地形「海の中よりぞ出でくる」｜ほしぞらさんぽ</title>
+<meta name="description" content="紀貫之『土佐日記』の「今宵の月は海にぞ入る」と「山のはもなくて海の中よりぞ出でくる」。935年の旧暦1月8日と20日の月が、海と山のどちらに見えるかを、泊まった場所ごとに今の地形で計算。萩谷朴・竹村義一・久保田博の説も。">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://yorozu-craft.com/hoshizora-sanpo/anohi/tosa/">
+<meta property="og:title" content="土佐日記に書かれた月の出入りと地形">
+<meta property="og:description" content="「今宵の月は海にぞ入る」「山のはもなくて海の中よりぞ出でくる」。泊まった場所を地図で動かして、月が海と山のどちらに見えるかを比べる。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/tosa/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/og/tosa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="yorozu-craft">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ece7da">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/hoshizora-sanpo/manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "土佐日記に書かれた月の出入りと地形",
+ "description": "「今宵の月は海にぞ入る」「山のはもなくて海の中よりぞ出でくる」。泊まった場所を地図で動かして、月が海と山のどちらに見えるかを比べる。",
+ "url": "https://yorozu-craft.com/hoshizora-sanpo/anohi/tosa/",
+ "image": "https://yorozu-craft.com/hoshizora-sanpo/anohi/og/tosa.jpg",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "All",
+ "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+ "inLanguage": "ja",
+ "isPartOf": { "@type": "WebSite", "name": "ほしぞらさんぽ", "url": "https://yorozu-craft.com/hoshizora-sanpo/" }
+}
+</script>
+<!-- Google AdSense: サイト所有確認の meta だけ -->
+<meta name="google-adsense-account" content="ca-pub-5375267956079717">
+<link rel="stylesheet" href="./tosa.css">
+<link rel="stylesheet" href="../next.css">
+</head>
+<body>
+<header><nav class="bar" aria-label="上の階層"><a href="../../">ほしぞらさんぽ</a><a href="../">古典に書かれた空の再現</a></nav></header>
+<main>
+  <h1>土佐日記に書かれた月の出入りと地形</h1>
+  <p class="lead">紀貫之の『土佐日記』は、935年の船旅で見た月を、旧暦1月8日は「海にぞ入る」、20日は「海の中よりぞ出でくる」と書く。<a href="#setsu">泊まった場所には、いくつかの説がある。</a></p>
+  <div class="days" role="group" aria-label="日付">
+    <button type="button" data-day="8"><b>1月8日　月の入り</b><span>「今宵の月は海にぞ入る」</span></button>
+    <button type="button" data-day="20"><b>1月20日　月の出</b><span>「山のはもなくて海の中よりぞ出でくる」</span></button>
+  </div>
+  <div class="ban">
+    <div class="bashos">
+      <div class="basho" role="group" aria-label="説の場所" data-only="8"><button type="button" data-go="maehama"><b>前浜</b><span>今、有力な説</span></button><button type="button" data-go="tochi"><b>十市</b><span>前浜に次いで多い説</span></button></div>
+      <div class="basho" role="group" aria-label="説の場所" data-only="20"><button type="button" data-go="murotsu"><b>室津港</b><span>竹村義一の説</span></button><button type="button" data-go="tsuro"><b>津呂</b><span>萩谷朴の説</span></button><button type="button" data-go="shirahama"><b>白浜</b><span>久保田博の説</span></button></div>
+    </div>
+    <figure class="e">
+      <div class="scene" id="scene"><canvas id="paint" role="img"></canvas></div>
+      <figcaption><a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成</figcaption>
+    </figure>
+    <div class="read" id="live" aria-live="polite">
+      <p class="date"><b id="place"></b> <span id="date"></span></p>
+      <p class="ans" id="ans"></p>
+      <p class="more" id="more"></p>
+    </div>
+    <div class="chizu">
+      <figure>
+        <svg id="map" role="img"></svg>
+        <figcaption><a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成</figcaption>
+      </figure>
+      <p class="hanrei" data-only="20">見た場所: <span class="ya">山から出る</span><span class="um">海から出る</span></p>
+      <div class="suji"><span id="hashi0"></span><input type="range" id="ten" min="0" max="28" step="1" value="0" aria-label="泊まった場所"><span id="hashi1"></span></div>
+    </div>
+    <div class="shita">
+      <p class="ima">今の地形で計算。935年の海岸線と土地の高さ、木の高さは入れていない。</p>
+      <div class="acts"><button type="button" id="play">月の動きを再生</button><button type="button" id="share" class="main">この結果をシェア</button></div>
+      <div class="card" id="card" hidden>
+        <img id="card-img" width="1200" height="630" alt="">
+        <div class="acts"><a id="card-save" download>画像を保存</a><button type="button" id="card-copy">リンクをコピー</button></div>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+  </div>
+
+  <section class="setsu" id="setsu">
+    <h2>泊まった場所と月についての説</h2>
+    <div data-only="20">
+      <h3>1月20日（月の出）</h3>
+      <table>
+        <thead><tr><th scope="col">論じた人</th><th scope="col">泊まった場所</th><th scope="col">「海の中よりぞ出でくる」の読み方</th><th scope="col">竹村1974のページ</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">竹村義一</th><td>室津</td><td>室津では、月は直接には海から出ない。海に囲まれた実感を書いた</td><td class="pg">43〜46ページ</td></tr>
+          <tr><th scope="row">萩谷朴</th><td>津呂</td><td>山から出る月を、海から出る月に変えた作り事</td><td class="pg">28・43ページ（引用）</td></tr>
+          <tr><th scope="row">久保田博</th><td>岬の東の白浜</td><td>月が海から出ることを、白浜に泊まった根拠の1つにする</td><td class="pg">30・42ページ（引用）</td></tr>
+        </tbody>
+      </table>
+      <p>竹村は、白浜は岩礁が多く大きな船が入れないとして、白浜の説を退けている（41ページ）。</p>
+    </div>
+    <div data-only="8">
+      <h3>1月8日（月の入り）</h3>
+      <table>
+        <thead><tr><th scope="col">論じた人</th><th scope="col">「海にぞ入る」の読み方</th><th scope="col">竹村1974のページ</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">萩谷朴</th><td>大湊から、水平線に沈む月は見えない</td><td class="pg">45ページ（引用）</td></tr>
+          <tr><th scope="row">竹村義一</th><td>月は四国の山に入る。山が遠くて低いので、海に入るように感じた</td><td class="pg">45〜46ページ</td></tr>
+        </tbody>
+      </table>
+      <p>この日に泊まった大湊は、地名も港の跡も残っていない。竹村が1975年に並べた16人の説は、前浜8人、十市7人、夜須1人。今は前浜が有力とされる。</p>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>本文</h2>
+    <blockquote>八日、さはる事ありて猶同じ所なり。今宵の月は海にぞ入る。</blockquote>
+    <p>8日、差し支えがあって、まだ同じ所にいる。今夜の月は海に入る。</p>
+    <blockquote>二十日の夜の月出でにけり。山のはもなくて海の中よりぞ出でくる。</blockquote>
+    <p>20日の夜の月が出た。山の端もなく、海の中から出てくる。</p>
+    <h2>ほかの日の月</h2>
+    <table class="hoka">
+      <thead><tr><th scope="col">旧暦</th><th scope="col">本文</th><th scope="col">計算した月</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1月11日<br>奈半</th><td>唯月を見てぞ西東をば知りける</td><td>午前3時より前に山に入る。竹村は船出を午前5時ごろと考える（33ページ）</td></tr>
+        <tr><th scope="row">1月13日<br>室津</th><td>十日あまりなれば月おもしろし</td><td>午後8時に高さ55°、光っている面は93%</td></tr>
+        <tr><th scope="row">1月17日<br>室津</th><td>曉月夜いとおもしろければ</td><td>午前5時に西の空、高さ20°。ほぼ満月</td></tr>
+        <tr><th scope="row">1月30日<br>阿波</th><td>夜中なれば西ひんがしも見えず</td><td>夜中に月は出ていない。月の出は午前5時40分ごろ</td></tr>
+        <tr><th scope="row">2月16日<br>京</th><td>急ぎしもせぬ程に月いでぬ</td><td>日の入りの約20分後に月の出。ほぼ満月</td></tr>
+      </tbody>
+    </table>
+    <h2>月の位置をNASAの値と比べる</h2>
+    <table class="kurabe">
+      <thead><tr><th scope="col">場所と時刻</th><th scope="col">このページ</th><th scope="col">NASA/JPL</th></tr></thead>
+      <tbody id="kurabe"></tbody>
+    </table>
+    <h2>出典と計算</h2>
+    <ul>
+      <li>本文: <a href="https://www.aozora.gr.jp/cards/000155/files/832_16016.html">青空文庫『土佐日記』</a>。底本は『國文大觀 日記草子部』明文社、1909年再版。</li>
+      <li>1月20日と8日の説: 竹村義一「土佐日記地理考 一月十七日室津出航後引き返した泊りは、室津か、白浜か、津呂か」『甲南国文』21、1974年、28〜54ページ（<a href="https://www.konan-wu.ac.jp/~nichibun/kokubun/21/takemura1974.pdf">PDF</a>）。萩谷朴『土佐日記全注釈』（1967年）と久保田博の論文（1962年・1965年）は、竹村1974の引用による。</li>
+      <li>大湊の場所: 竹村義一「土佐日記地理考 幻の港・大湊（研究史編）」『甲南女子大学研究紀要』11・12、1975年（<a href="https://konan-wu.repo.nii.ac.jp/records/390">大学のページ</a>）。前浜が有力とするのは、市村高男「浦戸湾とその沿岸の世界」（<a href="https://archive.rekihaku.ac.jp/research/list/joint/pdf/narichu03_j.pdf">国立歴史民俗博物館の研究会報告、2007年</a>）。</li>
+      <li>地形: 国土地理院の<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成。月の方向へ200km先まで、地球の丸みと大気による曲がりを入れて、山の見かけの高さを計算した。目の高さは地面から3m。山の形は近い山・中ほど・遠い山の3段で描いた。地図の濃い所は高い土地。</li>
+      <li>月が出る・入るのは、月の中心が山の稜線か水平線にかかる時とした。破線の円は、山の後ろの月。月の大きさと山の高さは同じ縮尺。</li>
+      <li>山から出る時刻は、竹村が引く1970年の実測と10〜38分ちがったので、出していない。海から出るか山から出るかは、室津・津呂・白浜の3か所とも実測と同じ。</li>
+      <li>岬の先端の近くは、高さ1〜11mの地面で答えが変わるので、地図の点を置いていない。</li>
+      <li>岬の西岸から見る1月8日の月は、約100km先の山に入る。山の見かけの高さは0.2〜0.3°で、月の半径と同じくらい。目では海に入るのと見分けにくい。</li>
+      <li>NASA/JPLの値: <a href="https://ssd.jpl.nasa.gov/horizons/">Horizons</a>。大気による浮き上がりを入れない高さ。</li>
+      <li>西暦の日付はユリウス暦、時刻はその場所の地方時。</li>
+    </ul>
+    <p class="keep">1月20日に見た場所の種類（山から・海から）は、この端末のブラウザにだけ保存されます。<br><button type="button" data-reset-storage="hoshizora-sanpo_anohi-tosa">保存したデータをすべて削除（初期状態に戻す）</button></p>
+    <h2>ほかの句と記録の空</h2>
+    <div class="next">
+      <a href="../nanohana/"><img src="../e/nanohana.webp" width="1000" height="500" alt="" loading="lazy"><span>蕪村『菜の花や』の句の日の空</span></a>
+      <a href="../mochizuki/"><img src="../e/mochizuki.webp" width="1000" height="500" alt="" loading="lazy"><span>藤原道長『望月の歌』の夜の月</span></a>
+      <a href="../meigetsuki/"><img src="../e/meigetsuki.webp" width="1000" height="500" alt="" loading="lazy"><span>1054年の超新星はいつ見えたか</span></a>
+      <a href="../saigyo/"><img src="../e/saigyo.webp" width="1000" height="500" alt="" loading="lazy"><span>西行が亡くなった日の月</span></a>
+      <a href="../sekiheki/"><img src="../e/sekiheki.webp" width="1000" height="500" alt="" loading="lazy"><span>赤壁賦に書かれた月の位置</span></a>
+    </div>
+  </section>
+</main>
+<footer><nav><a href="https://yorozu-craft.com/">yorozu-craft トップ</a><a href="../../">プラネタリウム</a><a href="../../tsuki/">月の出入り</a><a href="../../../about.html">運営者情報</a><a href="../../../privacy-policy.html">プライバシーポリシー</a></nav></footer>
+<script src="../../used.js"></script>
+<script src="../../reset-storage.js"></script>
+<script src="../../astro.js"></script>
+<script src="./ku.js"></script>
+<script src="./ten.js"></script>
+<script src="./sora.js"></script>
+<script src="./haichi.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
