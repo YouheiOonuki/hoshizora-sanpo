@@ -1,7 +1,7 @@
 'use strict';
 /* 画面。計算は sora.js、句の字は ku.js。保存は、見つけた日の一覧だけ（localStorage）。日付は URL の ?d= */
 (function () {
-  const S = window.AnohiSora, DAYS = S.days(), N = S.SPAN, NS = 'http://www.w3.org/2000/svg', RAD = Math.PI / 180;
+  const S = window.AnohiSora, muki = window.AnohiMuki, DAYS = S.days(), N = S.SPAN, NS = 'http://www.w3.org/2000/svg', RAD = Math.PI / 180;
   const $ = (id) => document.getElementById(id);
   const scene = $('scene'), sky = $('sky'), cells = $('cells'), range = $('day');
   const el = (tag, at, parent, text) => { const e = document.createElementNS(NS, tag); for (const a in at) e.setAttribute(a, at[a]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -127,7 +127,7 @@
     const a = Math.floor(v), b = Math.min(N, a + 1), t = v - a, o = at(Math.round(v)), p = P[a + N], q = P[b + N];
     const x = p.x + (q.x - p.x) * t, y = p.y + (q.y - p.y) * t, s = place(o.sun.alt, o.sun.az), under = y > G.hy;
     $('sun').setAttribute('cx', s.x); $('sun').setAttribute('cy', G.hy - G.r * .2);
-    const ang = Math.atan2(s.y - y, s.x - x) / RAD;
+    const ang = muki(o.moon, o.sun);
     $('luna').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
     $('luna-l').setAttribute('d', phase(G.r, o.moon.illum)); $('luna-l').setAttribute('transform', `rotate(${ang.toFixed(1)})`);
     $('luna-d').setAttribute('fill-opacity', under ? 0 : .55); $('luna-l').setAttribute('fill-opacity', under ? .55 : 1);
@@ -209,7 +209,7 @@
       kuAt().forEach((k4, i) => { x.save(); x.globalAlpha = i === 1 && !o.match ? .45 : 1; x.translate(k4.x, k4.y); x.scale(k4.z, k4.z); x.fill(new Path2D(k4.d)); x.restore(); });
       x.save(); x.translate(m.x, m.y);
       if (!under) { x.fillStyle = 'rgba(139,131,173,.55)'; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); }
-      x.save(); x.rotate(Math.atan2(s.y - m.y, s.x - m.x)); x.globalAlpha = under ? .55 : 1; x.fillStyle = '#fffbe9'; x.fill(new Path2D(phase(r, o.moon.illum))); x.restore();
+      x.save(); x.rotate(muki(o.moon, o.sun) * RAD); x.globalAlpha = under ? .55 : 1; x.fillStyle = '#fffbe9'; x.fill(new Path2D(phase(r, o.moon.illum))); x.restore();
       x.strokeStyle = '#2b2723'; x.lineWidth = 1.5; x.setLineDash(under ? [4, 4] : []); x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); x.restore();
       const f = getComputedStyle(document.body).fontFamily, put = (t, px, py, sz, al, w) => { x.font = `${w || 700} ${sz}px ${f}`; x.textAlign = al; x.fillText(t, px, py); };
       x.fillStyle = '#2b2723';

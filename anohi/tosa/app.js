@@ -2,7 +2,7 @@
 /* 画面。計算は sora.js、絵の置き場所は haichi.js、点と地図の線は ten.js、本文の字は ku.js。
    保存は、1 月 20 日の「山から」と「海から」の点を見た事だけ（localStorage）。日と点は URL の ?d= と ?p= */
 (function () {
-  const S = window.AnohiTosa, H = window.AnohiTosaE, NS = 'http://www.w3.org/2000/svg', $ = (id) => document.getElementById(id);
+  const S = window.AnohiTosa, H = window.AnohiTosaE, muki = window.AnohiMuki, NS = 'http://www.w3.org/2000/svg', $ = (id) => document.getElementById(id);
   const scene = $('scene'), cv = $('paint'), map = $('map'), rg = $('ten'), still = matchMedia('(prefers-reduced-motion: reduce)');
   const JI = '#f7f4ea', SHU = '#ff9d7f', BACK = 'rgba(16,19,22,.86)', FONT = getComputedStyle(document.body).fontFamily, CREDIT = '地理院タイル（標高タイル（基盤地図情報数値標高モデル））を加工して作成';
   const el = (tag, at, parent, text) => { const e = document.createElementNS(NS, tag); for (const a in at) e.setAttribute(a, at[a]); if (text != null) e.textContent = text; parent.appendChild(e); return e; };
@@ -20,9 +20,19 @@
   function rnd(seed) { let a = seed; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; }
   function say(x, t, px, py, sz, al, col, back, w) { x.font = `${w || 700} ${sz}px ${FONT}`; x.textAlign = al; if (back) { x.strokeStyle = back; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeText(t, px, py); } x.fillStyle = col; x.fillText(t, px, py); }
   function lit(x, r, f) { const t = r * (1 - 2 * f); x.beginPath(); x.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); x.ellipse(0, 0, Math.abs(t), r, 0, Math.PI / 2, -Math.PI / 2, t > 0); x.closePath(); }
-  function disc(x, V, q, r, dark, light) { const px = V.X(q.moon.az), py = V.Y(q.moon.alt); x.save(); x.translate(px, py); x.fillStyle = dark; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); x.rotate(Math.atan2(V.Y(q.sun.alt) - py, V.X(q.sun.az) - px)); lit(x, r, q.moon.illum); x.fillStyle = light; x.fill(); x.restore(); }
+  function disc(x, V, q, r, dark, light) { const px = V.X(q.moon.az), py = V.Y(q.moon.alt); x.save(); x.translate(px, py); x.fillStyle = dark; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); x.rotate(muki(q.moon, q.sun) * Math.PI / 180); lit(x, r, q.moon.illum); x.fillStyle = light; x.fill(); x.restore(); }
   const INK = [['#0e1215', '#4d565b'], ['#2b3238', '#6b757a'], ['#4c565c', '#87918f']];
 
+  /** 山。3 枚の稜線を遠い順に。k = 線の太さを拡大図で保つための倍率 */
+  function yama(x, V, hy, k = 1) {
+    const { p, X, Y } = V, n0 = Math.max(0, Math.floor((V.a0 - p.k[0]) * 4)), n1 = Math.min(p.top.length - 1, Math.ceil((V.a1 - p.k[0]) * 4));
+    for (let b = 2; b >= 0; b--) {
+      const B = p.bands[b]; if (!B.slice(n0, n1 + 1).some((v) => v != null)) continue;
+      const y = (n) => (B[n] == null ? hy + 1 : Math.min(hy + 1, Y(B[n]))), a = (n) => X(p.k[0] + n / 4), hi = Math.min(...Array.from({ length: n1 - n0 + 1 }, (_, n) => y(n0 + n)));
+      x.beginPath(); x.moveTo(a(n0), hy + 1); for (let n = n0; n <= n1; n++) x.lineTo(a(n), y(n)); x.lineTo(a(n1), hy + 1); x.closePath(); const q = x.createLinearGradient(0, hi, 0, hy); q.addColorStop(0, INK[b][0]); q.addColorStop(1, INK[b][1]); x.fillStyle = q; x.fill();
+      x.beginPath(); for (let n = n0; n <= n1; n++) (n === n0 || B[n] == null ? x.moveTo(a(n), y(n)) : x.lineTo(a(n), y(n))); x.strokeStyle = 'rgba(236,236,226,.42)'; x.lineWidth = 1 / k; x.stroke();
+    }
+  }
   function draw(x, G, day, k, t) {
     const V = H.view(G, day, k), { p, c, x0, x1, s, X, Y, r } = V, { w, h, hy, small } = G, now = t == null ? c : S.sky(day, t, p), mX = X(now.moon.az), mY = Y(now.moon.alt), rn = rnd(935);
     x.save(); x.beginPath(); x.rect(x0, 0, x1 - x0, h); x.clip();
@@ -34,26 +44,27 @@
     // 海。陸が水平線の上に出ない方位だけに見える
     const sea = x.createLinearGradient(0, hy, 0, h); sea.addColorStop(0, '#59646a'); sea.addColorStop(.4, '#333c43'); sea.addColorStop(1, '#1b2126'); x.fillStyle = sea; x.fillRect(x0, hy, x1 - x0, h - hy);
     if (c.sea) { for (let n = 0; n < 150; n++) { const q = Math.pow(rn(), 1.3), y = hy + 2 + q * (h - hy), L = (8 + rn() * 40) * (.4 + q); x.fillStyle = `rgba(${n % 2 ? '214,220,218' : '14,18,22'},${.08 + .12 * rn()})`; x.fillRect(x0 + rn() * (x1 - x0) - L / 2, y, L, 1 + q); } for (let n = 0; n < 130; n++) { const q = rn(), u = rn() + rn() - 1, y = hy + 1 + q * (h - hy), L = 5 + rn() * (7 + 20 * q); x.fillStyle = `rgba(255,246,222,${(.7 - .5 * q) * (1 - Math.abs(u) * .7)})`; x.fillRect(mX + u * (r * 1.3 + q * 34) - L / 2, y, L, 1.2 + q * 1.6); } }
-    // 山。3 枚の稜線を遠い順に
-    const n0 = Math.max(0, Math.floor((V.a0 - p.k[0]) * 4)), n1 = Math.min(p.top.length - 1, Math.ceil((V.a1 - p.k[0]) * 4)), land = p.top.some((v) => v != null);
-    for (let b = 2; b >= 0; b--) {
-      const B = p.bands[b]; if (!B.slice(n0, n1 + 1).some((v) => v != null)) continue;
-      const y = (n) => (B[n] == null ? hy + 1 : Math.min(hy + 1, Y(B[n]))), a = (n) => X(p.k[0] + n / 4), hi = Math.min(...Array.from({ length: n1 - n0 + 1 }, (_, n) => y(n0 + n)));
-      x.beginPath(); x.moveTo(a(n0), hy + 1); for (let n = n0; n <= n1; n++) x.lineTo(a(n), y(n)); x.lineTo(a(n1), hy + 1); x.closePath(); const q = x.createLinearGradient(0, hi, 0, hy); q.addColorStop(0, INK[b][0]); q.addColorStop(1, INK[b][1]); x.fillStyle = q; x.fill();
-      x.beginPath(); for (let n = n0; n <= n1; n++) (n === n0 || B[n] == null ? x.moveTo(a(n), y(n)) : x.lineTo(a(n), y(n))); x.strokeStyle = 'rgba(236,236,226,.42)'; x.lineWidth = 1; x.stroke();
-    }
+    const land = p.top.some((v) => v != null); yama(x, V, hy);
     if (land) { const q = x.createLinearGradient(0, hy, 0, h); q.addColorStop(0, '#343b40'); q.addColorStop(1, '#15191d'); x.fillStyle = q; x.fillRect(x0, hy, x1 - x0, h - hy); }
-    boat(x, G, V);
+    if (c.sea) boat(x, G, V);
     for (const o of M) if (o.hid) { x.strokeStyle = 'rgba(255,250,240,.6)'; x.lineWidth = 1.3; x.setLineDash([3, 3]); x.beginPath(); x.arc(o.x, o.y, r, 0, 7); x.stroke(); x.setLineDash([]); }   // 山の後ろの月
     if (!c.sea) { x.strokeStyle = JI; x.lineWidth = 1.3; x.setLineDash([7, 5]); x.beginPath(); x.moveTo(x0, hy); x.lineTo(x1, hy); x.stroke(); x.setLineDash([]); } else { x.fillStyle = 'rgba(247,244,234,.6)'; x.fillRect(x0, hy - .5, x1 - x0, 1); }
     const L = H.labels(G, V, day, wide); if (L.bar) { x.strokeStyle = SHU; x.lineWidth = 2; const { x: bx, y0, y1 } = L.bar; x.beginPath(); x.moveTo(bx - 5, y0); x.lineTo(bx + 5, y0); x.moveTo(bx, y0); x.lineTo(bx, y1); x.moveTo(bx - 5, y1); x.lineTo(bx + 5, y1); x.stroke(); }
     for (const q of L) { if (q.kind === 'moon' && t != null) continue; say(x, q.t, q.x, q.y + q.h * .8, q.sz, 'left', q.kind === 'deg' ? SHU : JI, BACK); if (q.kind === 'az') { x.fillStyle = JI; x.fillRect(q.at - .5, hy, 1, 6); } }
+    const Z = H.zoom(G, V, L); if (Z) maru(x, G, V, Z, now);
     x.restore();
     // 本文の字
     const px = x0 ? 0 : x1, pw = w - (x1 - x0); x.fillStyle = '#ece7da'; x.fillRect(px, 0, pw, h); const cols = KU.slice(day === 8 ? 0 : 2, day === 8 ? 2 : 5), z = Math.min((h - 40) / 780, (G.pw - (small ? 8 : 22)) / cols.length / 112), left = px + pw / 2 - cols.length * 112 * z / 2;
     cols.forEach((q, n) => { x.save(); x.translate(left + (cols.length - 1 - n) * 112 * z + 6 * z, small ? 24 : 26); x.scale(z, z); x.fillStyle = '#1f2429'; x.fill(new Path2D(q.d)); x.restore(); });
   }
-  /* 船。海の側なら水の上、陸の側なら浜 */
+  /** 拡大図。月と稜線のまわりを、同じ形のまま丸の中に描く */
+  function maru(x, G, V, Z, now) {
+    const { r } = V, { hy } = G, a = Math.atan2(Z.y - Z.cy, Z.x - Z.cx), q = r + 4, e = Math.hypot(Z.x - Z.cx, Z.y - Z.cy) - Z.R;
+    x.strokeStyle = JI; x.lineWidth = 1.3; x.beginPath(); x.arc(Z.cx, Z.cy, q, 0, 7); x.stroke(); x.beginPath(); x.moveTo(Z.cx + Math.cos(a) * q, Z.cy + Math.sin(a) * q); x.lineTo(Z.cx + Math.cos(a) * e, Z.cy + Math.sin(a) * e); x.stroke();
+    x.save(); x.beginPath(); x.arc(Z.x, Z.y, Z.R, 0, 7); x.clip(); x.fillStyle = '#6d777b'; x.fillRect(Z.x - Z.R, Z.y - Z.R, Z.R * 2, Z.R * 2); x.translate(Z.x, Z.y); x.scale(Z.k, Z.k); x.translate(-Z.cx, -Z.cy); disc(x, V, now, r, '#5c646a', '#fffaf0'); yama(x, V, hy, Z.k); x.restore();
+    x.strokeStyle = JI; x.lineWidth = 2; x.beginPath(); x.arc(Z.x, Z.y, Z.R, 0, 7); x.stroke(); say(x, Z.t, Z.x, Z.y + Z.R - 9, Z.sz, 'center', JI, BACK);
+  }
+  /* 船。海から出る点だけに描く */
   function boat(x, G, V) {
     const u = G.small ? .62 : .9, px = V.rise ? V.x1 - (G.small ? 56 : 110) : V.x0 + (G.small ? 56 : 110), py = G.hy + (G.small ? 54 : 64); x.save(); x.translate(px, py); x.scale(V.rise ? -u : u, u); x.fillStyle = '#080b0d';
     x.beginPath(); x.moveTo(-62, -12); x.quadraticCurveTo(-44, 8, -8, 9); x.lineTo(34, 9); x.quadraticCurveTo(56, 6, 66, -16); x.quadraticCurveTo(44, -3, 6, -3); x.quadraticCurveTo(-36, -3, -62, -12); x.fill();
@@ -61,12 +72,12 @@
   }
 
   let G = null, ctx = null;
-  function build() { const w = scene.clientWidth, h = scene.clientHeight, r = Math.min(2, devicePixelRatio || 1); G = H.size(w, h); cv.width = w * r; cv.height = h * r; ctx = cv.getContext('2d'); ctx.scale(r, r); paint(); chart(); }
+  function build() { const w = scene.clientWidth, h = scene.clientHeight, r = Math.min(2, devicePixelRatio || 1); G = H.size(w, h); cv.width = w * r; cv.height = h * r; ctx = cv.getContext('2d'); ctx.scale(r, r); take(); paint(); chart(); }
   const paint = (t) => draw(ctx, G, d, i, t);
 
   /* ---- 地図 ---- */
   let mu = 1;
-  const PLACES = { 8: [['浦戸', 33.4995, 133.571, 0, 24, 'middle'], ['池', 33.529, 133.59, -2, -12, 'end'], ['十市', 33.5296, 133.6076, -6, -14, 'start'], ['前浜', 33.535, 133.668, 4, -14, 'start'], ['奈半利', 33.4244, 134.006, -6, -30, 'end'], ['土佐湾', 33.462, 133.76, 0, 0, 'middle', 'umi']], 20: [['室津港', 33.2868, 134.146, 14, -12, 'start'], ['津呂', 33.2684, 134.1602, 14, -4, 'start'], ['白浜', 33.2495, 134.1815, 14, 10, 'start'], ['室戸岬', 33.2425, 134.1765, 0, 26, 'middle']] };
+  const PLACES = { 8: [['浦戸', 33.4995, 133.571, 0, 24, 'middle'], ['池', 33.529, 133.59, -2, -12, 'end'], ['十市', 33.5296, 133.6076, -6, -14, 'start'], ['前浜', 33.535, 133.668, 4, -14, 'start'], ['奈半利', 33.4244, 134.006, -6, -30, 'end'], ['土佐湾', 33.462, 133.76, 0, 0, 'middle', 'umi']], 20: [['室津港', 33.2868, 134.146, 14, -12, 'start'], ['津呂', 33.2684, 134.1602, 14, -4, 'start'], ['白浜', 33.2495, 134.1815, 4, 25, 'start'], ['室戸岬', 33.2425, 134.1765, 0, 22, 'middle']] };
   function chart() {
     const M = S.MAP[d], W = map.clientWidth || 300; mu = M.w / W; map.textContent = ''; map.setAttribute('viewBox', `0 0 ${M.w} ${M.h}`); map.dataset.day = d;
     el('path', { d: M.land, class: 'riku' }, map); M.hills.forEach((h, n) => el('path', { d: h, class: 'yama y' + n, 'fill-rule': 'evenodd' }, map)); el('path', { d: M.land, class: 'kishi', 'stroke-width': 1.4 * mu }, map);
@@ -93,6 +104,12 @@
     rg.max = p.length - 1; rg.value = i; rg.setAttribute('aria-valuetext', `${w.place}、${w.ans}`); $('hashi0').textContent = d === 8 ? '西' : '西岸'; $('hashi1').textContent = d === 8 ? '東' : '東岸';
     for (const b of document.querySelectorAll('[data-day]')) b.setAttribute('aria-pressed', String(+b.dataset.day === d)); for (const e of document.querySelectorAll('[data-only]')) e.hidden = +e.dataset.only !== d;
     for (const b of document.querySelectorAll('[data-go]')) b.setAttribute('aria-pressed', String(b.dataset.go === p[i].id)); document.body.dataset.d = d;
+  }
+  /** 日と幅を変えた時に、その日の全部の点の字を入れて測り、いちばん高い点の高さで欄を取る。点を動かしても下の地図とつまみが動かない */
+  function take() {
+    const box = $('live'), c = box.cloneNode(true), g = (id) => c.querySelector('#' + id), D = S.DAYS[d], P = ['place', 'date', 'ans', 'more'].map(g); c.removeAttribute('aria-live'); c.setAttribute('aria-hidden', 'true'); c.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;min-height:0;width:${box.clientWidth}px`;
+    for (const e of P) e.removeAttribute('id'); c.removeAttribute('id'); document.body.append(c);
+    const n = Math.max(...S.PTS[d].map((_, k) => { const w = S.words(d, k); [w.place, `${D.lunar}、${D.west}`, w.ans, w.more].forEach((t, j) => { P[j].textContent = t; }); return c.getBoundingClientRect().height; })); c.remove(); box.style.minHeight = Math.ceil(n) + 'px';
   }
   const query = () => `?d=${d}&p=${S.PTS[d][i].id}`;
   function go(day, k, jump) {
@@ -138,5 +155,6 @@
 
   /* ---- 下の段。NASA/JPL は Horizons（大気差なし。2026-12-23 に取得） ---- */
   for (const [t, day, min, id, jpl] of [['1月8日の夜、午前1時4分（前浜）', 8, 1504, 'maehama', '方位289.8°、高さ1.3°'], ['1月20日、午後10時10分（室津港）', 20, 1330, 'murotsu', '方位106.8°、高さ5.4°']]) { const m = S.sky(day, min, S.PTS[day][S.find(day, id)]).moon, e = document.createElement('tr'); for (const v of [t, `方位${m.az.toFixed(1)}°、高さ${m.air.toFixed(1)}°`, jpl]) { const c = document.createElement('td'); c.textContent = v; e.append(c); } $('kurabe').append(e); }
-  text(); let size = 0; new ResizeObserver(() => { const n = scene.clientWidth * 10000 + scene.clientHeight + map.clientWidth / 10000; if (n !== size && scene.clientWidth > 200) { size = n; build(); } }).observe(scene);
+  let size = 0; const fit = () => { const n = scene.clientWidth * 10000 + scene.clientHeight + map.clientWidth / 10000; if (n !== size && scene.clientWidth > 200) { size = n; build(); } };
+  text(); fit(); new ResizeObserver(fit).observe(scene);
 })();

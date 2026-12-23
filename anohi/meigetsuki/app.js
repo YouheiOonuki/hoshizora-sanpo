@@ -1,7 +1,7 @@
 'use strict';
 /* 画面。計算は sora.js、記録の字は ku.js。保存は、調べた日と、押した記録の印だけ（localStorage）。日付と時刻は URL の ?d= と ?t= */
 (function () {
-  const S = window.AnohiKyaku, N = S.N, RAD = Math.PI / 180, $ = (id) => document.getElementById(id);
+  const S = window.AnohiKyaku, muki = window.AnohiMuki, N = S.N, RAD = Math.PI / 180, $ = (id) => document.getElementById(id);
   const scene = $('scene'), cv = $('paint'), dr = $('day'), tr = $('time'), still = matchMedia('(prefers-reduced-motion: reduce)');
   const DAYS = Array.from({ length: N }, (_, i) => S.date(i)), OXSEEN = DAYS.map((o) => S.atOx(o.i));
   const INK = '#2b2723', KAMI = '#f4ead3', KI = '#efb81c', NS = 'http://www.w3.org/2000/svg';
@@ -124,8 +124,8 @@
     }
     const m = place(G, o.moon), mr = G.small ? 11 : 15;
     if (o.moon.alt > -1 && inside(m)) {
-      x.save(); x.beginPath(); x.rect(0, 0, G.w, G.hy); x.clip(); const s = place(G, o.sun); x.translate(m.x, m.y); x.fillStyle = 'rgba(150,160,196,.45)'; x.beginPath(); x.arc(0, 0, mr, 0, 7); x.fill();
-      x.rotate(Math.atan2(s.y - m.y, s.x - m.x)); x.fillStyle = '#fffbe9'; x.fill(phase(mr, o.moon.illum)); x.restore(); if (m.y < G.hy - mr) say(x, '月', m.x + mr + 6, m.y + 5, sz, 'left', skyInk, back);
+      x.save(); x.beginPath(); x.rect(0, 0, G.w, G.hy); x.clip(); x.translate(m.x, m.y); x.fillStyle = 'rgba(150,160,196,.45)'; x.beginPath(); x.arc(0, 0, mr, 0, 7); x.fill();
+      x.rotate(muki(o.moon, o.sun) * RAD); x.fillStyle = '#fffbe9'; x.fill(phase(mr, o.moon.illum)); x.restore(); if (m.y < G.hy - mr) say(x, '月', m.x + mr + 6, m.y + 5, sz, 'left', skyInk, back);
     }
     const s = place(G, o.sun), sr = G.small ? 13 : 18; x.fillStyle = '#d9482b'; x.beginPath(); x.arc(s.x, s.y, sr, 0, 7); x.fill();
     const g = place(G, o.guest); guest(x, G, o, g);

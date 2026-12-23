@@ -1,7 +1,7 @@
 """土佐日記のページの、点ごとの稜線の表と地図の線（anohi/tosa/ten.js）を作る。
 使い方: python tools/build-tosa.py <標高タイルのフォルダ> <点の表 tosa-ten.md> <出す先.js>
 標高タイルは国土地理院の dem_png（z-x-y.png。0 バイトは陸が 1 点も無いタイル）。フォルダに在る物だけを読み、取りにいかない。
-点の場所・目の高さ・稜線の高さ・距離・方位は、点の表の値をそのまま写す。ここで計算するのは、絵に使う方位ごとの稜線（0.25° ごと、近い・中ほど・遠いの 3 枚）。
+点の場所・目の高さ・稜線の高さ・距離・方位は、点の表の値をそのまま写す。ここで計算するのは、絵に使う方位ごとの稜線（0.25° ごと、近い・中ほど・遠いの 3 枚。標高のマス 1 つの見かけの幅でならす）。
 無いタイルに 2000 m の山が在ったとしたら稜線が上がる方位は「不明」にして、絵に出さない。numpy・scipy・Pillow が要る。"""
 import io, json, math, os, re, sys
 import numpy as np
@@ -49,13 +49,22 @@ D, Z = np.array([a for a, _ in _s]), np.array([b for _, b in _s]); DROP = D * D 
 
 
 def ray(la, lo, az, h0):
-    """1 つの方位の、3 枚の稜線の高さ（度。陸が水平線より上に出ない時は None）と、不明か"""
+    """1 つの方位の、3 枚の稜線の高さ（度。陸が水平線より上に出ない時は None）、その場所の標高のマス 1 つの見かけの幅（度）、不明か"""
     a, p, l, t = D / Re, math.radians(la), math.radians(lo), math.radians(az)
     q = np.arcsin(np.sin(p) * np.cos(a) + np.cos(p) * np.sin(a) * np.cos(t)); e, un = elev(np.degrees(q), np.degrees(l + np.arctan2(np.sin(t) * np.sin(a) * np.cos(p), np.cos(a) - np.sin(p) * np.sin(q))), Z)
-    deg = np.nan_to_num(np.degrees(np.arctan2(e - h0 - DROP, D)), nan=-9); sea = -math.degrees(math.sqrt(2 * h0 * (1 - K) / Re)); r, near = [], 0
-    for far in BANDS: v = deg[(D >= near) & (D < far)].max(); r.append(float(v) if v > sea else None); near = far
+    deg = np.nan_to_num(np.degrees(np.arctan2(e - h0 - DROP, D)), nan=-9); sea = -math.degrees(math.sqrt(2 * h0 * (1 - K) / Re)); r, wd, near = [], [], 0
+    for far in BANDS: m = np.nonzero((D >= near) & (D < far))[0]; i = m[deg[m].argmax()]; v = deg[i]; r.append(float(v) if v > sea else None); wd.append(math.degrees(40075017 * math.cos(p) / 2 ** Z[i] / 256 / D[i])); near = far
     top = max([sea] + [v for v in r if v is not None])
-    return r, bool((np.where(un, np.degrees(np.arctan2(2000 - h0 - DROP, D)), -9) > top).any())
+    return r, wd, bool((np.where(un, np.degrees(np.arctan2(2000 - h0 - DROP, D)), -9) > top).any())
+
+
+def smooth(v, w):
+    """稜線を、マス 1 つの見かけの幅で方位の向きにならす。近い山が、標高のマスの形の階段に見えないように"""
+    a = np.arange(len(v)) * STEP; k = np.array([x is not None for x in v]); h = np.array([x or 0. for x in v]); o = []
+    for i, x in enumerate(v):
+        g = np.exp(-((a - a[i]) / max(.6 * w[i], .01)) ** 2 / 2) * k * (np.abs(a - a[i]) <= min(a[i], a[-1] - a[i]) + 1e-9)   # 端では、左右の幅をそろえる
+        o.append(None if x is None else float((g * h).sum() / g.sum()))
+    return o
 
 
 AB = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
@@ -135,15 +144,15 @@ def main():
         a0, a1 = RANGE[d]; az = np.arange(a0, a1 + 1e-9, STEP)
         S.sort(key=(lambda p: p['lo']) if d == '8' else (lambda p: (p['lo'] > 134.178, p['la'] if p['lo'] > 134.178 else -p['la'])))   # 8 日は西から東へ。20 日は西岸を南へ下り、東岸を北へ上がる
         for p in S:
-            L = [[], [], []]; ok = []
+            L = [[], [], []]; w = [[], [], []]; ok = []
             for z in az:
-                r, un = ray(p['la'], p['lo'], z, p['eye']); ok.append(not un)
-                for i in range(3): L[i].append(None if un else r[i])
+                r, q, un = ray(p['la'], p['lo'], z, p['eye']); ok.append(not un)
+                for i in range(3): L[i].append(None if un else r[i]); w[i].append(q[i])
             i = int(np.abs(az - p['az']).argmin()); lo = hi = i
             assert ok[i], p
             while lo > 0 and ok[lo - 1]: lo -= 1
             while hi < len(az) - 1 and ok[hi + 1]: hi += 1
-            p['k'] = [float(az[lo]), float(az[hi])]; p['r'] = [pack(v[lo:hi + 1]) for v in L]
+            p['k'] = [float(az[lo]), float(az[hi])]; p['r'] = [pack(smooth(v[lo:hi + 1], q[lo:hi + 1])) for v, q in zip(L, w)]
         out[d] = S; print(d, '日', len(S), '点。描ける方位の幅、いちばん狭い点', min((p['k'][1] - p['k'][0], p['id'], p['k']) for p in S))
     M = {'8': chart(133.522, 134.018, 33.405, 33.597, 1000, (100, 300, 600), (33.45, 134.0)), '20': chart(134.082, 134.214, 33.233, 33.323, 600, (50, 120, 200), None)}
     io.open(OUT, 'w', encoding='utf-8', newline='\n').write("'use strict';\n/* 生成物: tools/build-tosa.py。地理院タイル（標高タイル（基盤地図情報数値標高モデル））を加工して作成 https://maps.gsi.go.jp/development/ichiran.html\n   点: la lo = 緯度と経度、eye = 目の高さ（m）、az = 月の中心が稜線にかかる方位、deg km m = その方位の稜線の見かけの高さ・距離・標高（海からの点は null）、\n   k = 絵に出せる方位の範囲、r = 方位 0.25° ごとの稜線（近い・中ほど・遠い。2 字で 0.01°） */\nconst TOSA_TEN = " + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ";\nconst TOSA_MAP = " + json.dumps(M, separators=(',', ':')) + ";\nif (typeof module !== 'undefined') module.exports = { TOSA_TEN, TOSA_MAP }; else window.TosaTen = { TOSA_TEN, TOSA_MAP };\n")

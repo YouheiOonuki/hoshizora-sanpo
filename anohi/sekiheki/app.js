@@ -1,7 +1,7 @@
 'use strict';
 /* 画面。計算は sora.js、本文の字は ku.js。保存は、月が斗と牛の間に在る日に止めた事だけ（localStorage）。日付と時刻は URL の ?d= と ?t= */
 (function () {
-  const S = window.AnohiSekiheki, H = window.AnohiHaichi, N = S.N, RAD = Math.PI / 180, NS = 'http://www.w3.org/2000/svg', $ = (id) => document.getElementById(id);
+  const S = window.AnohiSekiheki, H = window.AnohiHaichi, muki = window.AnohiMuki, N = S.N, RAD = Math.PI / 180, NS = 'http://www.w3.org/2000/svg', $ = (id) => document.getElementById(id);
   const scene = $('scene'), cv = $('paint'), dr = $('day'), tr = $('time'), still = matchMedia('(prefers-reduced-motion: reduce)');
   const DAYS = Array.from({ length: N }, (_, i) => S.date(i)), JUNI = 11;
   const BG = '#0c2a31', JI = '#eef1e4', KI = '#e7b04e', USU = '#a9c0bb', FONT = getComputedStyle(document.body).fontFamily;
@@ -67,8 +67,8 @@
     x.globalAlpha = 1;
     // ほかの日の月。同じ時刻の位置に小さく置く
     for (const d of L.moons) {
-      const { p, n } = d, su = put(n.sun); x.globalAlpha = Math.min(1, (Math.abs(d.i - v) - .5) * 2) * .9; x.fillStyle = 'rgba(12,42,49,.75)'; x.beginPath(); x.arc(p.x, p.y, G.g, 0, 7); x.fill();
-      x.save(); x.translate(p.x, p.y); x.rotate(Math.atan2(su.y - p.y, su.x - p.x)); litPath(x, G.g, n.moon.illum); x.fillStyle = '#b9cdc0'; x.fill(); x.restore(); x.globalAlpha = 1;
+      const { p, n } = d; x.globalAlpha = Math.min(1, (Math.abs(d.i - v) - .5) * 2) * .9; x.fillStyle = 'rgba(12,42,49,.75)'; x.beginPath(); x.arc(p.x, p.y, G.g, 0, 7); x.fill();
+      x.save(); x.translate(p.x, p.y); x.rotate(muki(n.moon, n.sun) * RAD); litPath(x, G.g, n.moon.illum); x.fillStyle = '#b9cdc0'; x.fill(); x.restore(); x.globalAlpha = 1;
     }
     // 月からの離れ。沈んだ星へは引かない
     x.strokeStyle = JI; x.lineWidth = 1.4; x.setLineDash([5, 4]); for (const l of L.lines) { x.beginPath(); l.forEach((p, i) => (i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y))); x.stroke(); } x.setLineDash([]);
@@ -76,7 +76,7 @@
       x.lineCap = 'round'; for (const [col, lw] of [['rgba(8,34,42,.7)', small ? 5 : 7], [KI, small ? 2.2 : 3.2]]) { x.strokeStyle = col; x.lineWidth = lw; for (const [a, b] of z.ln) { x.beginPath(); x.moveTo(V[a].x, V[a].y); x.lineTo(V[b].x, V[b].y); x.stroke(); } }
       x.fillStyle = '#ffe9b8'; V.forEach((p, i) => { x.beginPath(); x.arc(p.x, p.y, Math.max(small ? 2 : 2.8, (5.8 - .62 * z.stars[i].mag) * (small ? .74 : 1)), 0, 7); x.fill(); }); x.lineCap = 'butt';
     }
-    if (up) { const su = put(o.sun); x.fillStyle = '#48706f'; x.beginPath(); x.arc(me.x, me.y, G.r, 0, 7); x.fill(); x.save(); x.translate(me.x, me.y); x.rotate(Math.atan2(su.y - me.y, su.x - me.x)); litPath(x, G.r, o.moon.illum); x.fillStyle = '#fff7dc'; x.fill(); x.restore(); }
+    if (up) { x.fillStyle = '#48706f'; x.beginPath(); x.arc(me.x, me.y, G.r, 0, 7); x.fill(); x.save(); x.translate(me.x, me.y); x.rotate(muki(o.moon, o.sun) * RAD); litPath(x, G.r, o.moon.illum); x.fillStyle = '#fff7dc'; x.fill(); x.restore(); }
     for (const l of L.labels) {
       if (l.rows) { l.rows.forEach((e, i) => say(x, e, l.x + l.w / 2, l.y + (i + .5) * (l.h / 2) + sz * .36, sz, 'center', KI, back)); continue; }
       if (l.tate) { [...l.parts[0].t].forEach((e, i) => say(x, e, l.x + l.w / 2, l.y + (i + .5) * (l.h / 5) + sz * .36, sz, 'center', KI, back)); continue; }

@@ -44,6 +44,8 @@ for (const [w, h] of [[320, 290], [390, 290], [768, 290], [649, 400], [540, 400]
     if (cx < V.x0 + V.r || cx > V.x1 - V.r || cy < V.r) bad.push(at + '月が切れる');
     L.forEach((a, k) => { if (a.x < V.x0 || a.x + a.w > V.x1 || a.y < 0 || a.y + a.h > h) bad.push(at + '切れ ' + a.t); if (H.hit(a, moon)) bad.push(at + '月に重なる ' + a.t); for (const b of L.slice(k + 1)) if (H.hit(a, b)) bad.push(`${at}重なり ${a.t} ${b.t}`); });
     if (!L.some((l) => l.kind === 'az')) bad.push(at + '方位の字が無い');
+    const Z = H.zoom(G, V, L); if (V.r * 2 < 10 ? !Z : Z) bad.push(at + '拡大図の有無'); if (!Z) continue;
+    const b = { x: Z.x - Z.R, y: Z.y - Z.R, w: Z.R * 2, h: Z.R * 2 }; if (b.x < V.x0 || b.x + b.w > V.x1 || b.y < 0 || b.y + b.h > h) bad.push(at + '拡大図が切れる'); if (H.hit(b, moon)) bad.push(at + '拡大図が月に重なる'); for (const a of L) if (H.hit(a, b)) bad.push(at + '拡大図が字に重なる ' + a.t); if (V.r * 2 * Z.k < 24) bad.push(at + '拡大図の月が小さい');
   }
   assert.deepEqual(bad, []);
 });
@@ -55,9 +57,13 @@ test('ほかの日の月の表の値が計算と同じ', () => {
   const AWA = { la: 34.23, lo: 134.65 }, UP = { la: 35, lo: 135.72 }; for (let h = 0; h < 5.6; h += .2) assert.ok(at(29, h, AWA).moon.alt < 0); assert.ok(at(29, 5.75, AWA).moon.alt > 0);
   assert.ok(at(45, 18.35, UP).sun.alt < 0 && at(45, 18.2, UP).sun.alt > 0 && at(45, 18.55, UP).moon.alt < 0 && at(45, 18.7, UP).moon.alt > 0);
 });
+test('前浜の月を先に隠すのは、約 80km 先の山でなく 5km 先の山。奈半利に近い浜は約 80km 先の山', () => {
+  const p = S.PTS[8][S.find(8, 'maehama')], n = Math.round((p.az - p.k[0]) * 4); assert.deepEqual([Math.round(p.km), p.m], [5, 162]); assert.ok(p.bands[1][n] > p.bands[2][n], `${p.bands[1][n]} ${p.bands[2][n]}`);
+  const L = S.PTS[8].filter((q) => q.km > 70); assert.ok(L.length >= 3 && L.every((q) => q.lo > 133.94 && q.km > 75 && q.km < 90)); assert.match(html, /前浜の月は約80km先の山より先に、5km先の標高162mの山に隠れる/);
+});
 test('説: 久保田は 20 日の欄だけ。引用の印とページ。日記の誤り・発見と読める字が無い', () => {
   const t = html.slice(html.indexOf('id="setsu"'), html.indexOf('class="notes"')), [d20, d8] = t.split('<div data-only="8">'); assert.match(d20, /久保田博/); assert.doesNotMatch(d8, /久保田/);
-  for (const [s, r] of [[d20, /竹村義一<\/th><td>室津<\/td>[\s\S]*?43〜46ページ/], [d20, /萩谷朴<\/th><td>津呂<\/td>[\s\S]*?作り事[\s\S]*?28・43ページ（引用）/], [d20, /久保田博<\/th><td>岬の東の白浜<\/td>[\s\S]*?30・42ページ（引用）/], [d8, /萩谷朴[\s\S]*?45ページ（引用）/], [d8, /竹村義一[\s\S]*?45〜46ページ/]]) assert.match(s, r);
+  for (const [s, r] of [[d20, /竹村義一<\/th><td>室津<\/td>[\s\S]*?43〜46ページ/], [d20, /萩谷朴<\/th><td>津呂<\/td>[\s\S]*?虚構（フィクション）[\s\S]*?28・43ページ（引用）/], [d20, /久保田博<\/th><td>岬の東の白浜<\/td>[\s\S]*?30・42ページ（引用）/], [d8, /萩谷朴[\s\S]*?見えなかったと思われる[\s\S]*?45ページ（引用）/], [d8, /竹村義一[\s\S]*?約80km先の、伊予との国境の山[\s\S]*?感じたとする[\s\S]*?45〜46ページ/]]) assert.match(s, r);
   assert.match(html, /竹村1974の引用による/); assert.match(html, /今の地形で計算。935年の海岸線/); assert.doesNotMatch(html, /間違|誤り|発見|初めて|正しくない|嘘/); assert.match(html, /<meta name="robots" content="noindex">/);
 });
 test('出典の字が、月の絵と地図のすぐ下と、シェアの画像に在る', () => {
