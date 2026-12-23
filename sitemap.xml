@@ -337,6 +337,41 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://yorozu-craft.com/hoshizora-sanpo/anohi/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://yorozu-craft.com/hoshizora-sanpo/anohi/nanohana/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://yorozu-craft.com/hoshizora-sanpo/anohi/mochizuki/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://yorozu-craft.com/hoshizora-sanpo/anohi/meigetsuki/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://yorozu-craft.com/hoshizora-sanpo/anohi/saigyo/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://yorozu-craft.com/hoshizora-sanpo/anohi/sekiheki/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://yorozu-craft.com/hoshizora-sanpo/anohi/tosa/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://yorozu-craft.com/hoshizora-sanpo/en/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>

@@ -22,6 +22,32 @@
     ],
     "hayamiban/index.html": [
       "hoshizora-sanpo_hayamiban"
+    ],
+    "anohi/nanohana/index.html": [
+      "hoshizora-sanpo_anohi-nanohana"
+    ],
+    "anohi/mochizuki/index.html": [
+      "hoshizora-sanpo_anohi-mochizuki"
+    ],
+    "anohi/meigetsuki/index.html": [
+      "hoshizora-sanpo_anohi-meigetsuki"
+    ],
+    "anohi/saigyo/index.html": [
+      "hoshizora-sanpo_anohi-saigyo"
+    ],
+    "anohi/sekiheki/index.html": [
+      "hoshizora-sanpo_anohi-sekiheki"
+    ],
+    "anohi/tosa/index.html": [
+      "hoshizora-sanpo_anohi-tosa"
+    ],
+    "anohi/index.html": [
+      "hoshizora-sanpo_anohi-nanohana",
+      "hoshizora-sanpo_anohi-mochizuki",
+      "hoshizora-sanpo_anohi-meigetsuki",
+      "hoshizora-sanpo_anohi-saigyo",
+      "hoshizora-sanpo_anohi-sekiheki",
+      "hoshizora-sanpo_anohi-tosa"
     ]
   },
   "pageLegacy": {},
