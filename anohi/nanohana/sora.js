@@ -49,6 +49,13 @@ function soraAstro() { return { DEG, sun, lstRad, altAz }; }
   }
   const days = () => { const out = []; for (let k = -SPAN; k <= SPAN; k++) out.push(one(k)); return out; };
   const hm = (ms) => { const t = new Date(Math.round((ms + JST) / 60000) * 60000); return t.getUTCHours() + '時' + String(t.getUTCMinutes()).padStart(2, '0') + '分'; };
+  /** 日の入りの時に月が出ていれば、その月の出。まだなら次の月の出（next: 翌日か） */
+  function rise(o) {
+    const R3 = [-1, 0, 1, 2].map((j) => { const d = new Date(MADE + (o.k + j) * DAY), r = R.moonDay(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), PLACE.lat, PLACE.lon).rise; return r && r.ms; }).filter(Boolean);
+    const ms = o.moon.alt > 0 ? R3.filter((t) => t <= o.ms).pop() : R3.find((t) => t > o.ms), day = MADE + o.k * DAY - JST;
+    return ms == null ? null : { ms, next: ms >= day + DAY };
+  }
+  const riseText = (o) => { const r = rise(o); return r ? (r.next ? '翌日' : '') + hm(r.ms) : ''; };
   /** 月の向きと高さを 1 文に */
   function moonText(o) {
     const a = Math.round(o.moon.alt), z = o.moon.az;
@@ -62,6 +69,6 @@ function soraAstro() { return { DEG, sun, lstRad, altAz }; }
     const t = Date.UTC(1774, +m[1] - 1, +m[2]), k = Math.round((t - MADE) / DAY);
     return new Date(t).toISOString().slice(0, 10) === s && Math.abs(k) <= SPAN ? k : null;
   }
-  const api = { days, one, hm, moonText, parse, SPAN, MAX_ALT, PLACE };
+  const api = { days, one, hm, rise, riseText, moonText, parse, SPAN, MAX_ALT, PLACE };
   if (typeof module !== 'undefined') module.exports = api; else root.AnohiSora = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -35,11 +35,12 @@
       <p class="set" id="set"></p>
       <p class="moon" id="moon"></p>
     </div>
-    <p class="count"><span>月は東、日は西の日</span><b id="count"></b></p>
+    <p class="count"><span>月が東に出る日をさがす</span><b id="count"></b></p>
     <div class="strip" id="strip">
       <svg id="cells" aria-hidden="true"></svg>
       <input type="range" id="day" min="-60" max="60" step="1" value="0" aria-label="日付">
     </div>
+    <p class="made" id="made-line"></p>
     <div class="acts">
       <button type="button" id="prev">前の日</button>
       <button type="button" id="next">次の日</button>
@@ -65,8 +66,8 @@
       <li>詠んだ日: 高井几董「宿の日記」安永3年に「三月廿三日即興」とある（<a href="https://yeahscars.com/kuhi/nanohanaya/">句碑の紹介ページ</a>）。句は『続明烏』（1776年）の「春興二十六句」に入る（<a href="https://yaenk.sakura.ne.jp/archives/kotenkouza/3165">吉海直人の古典講座</a>）。</li>
       <li>景色を見た日の推定: <a href="https://koyomi8.com/doc/mlwa/200904090.html">日刊☆こよみのページ 2009年4月9日号</a>。</li>
       <li>場所: 摩耶山（神戸市）で計算。詠んだ場所ははっきりしていない。</li>
-      <li>月は東、日は西の日: 日の入りの時刻に、月が真東から左右45°の中の、高さ0〜40°にある日。</li>
-      <li>旧暦と今の暦の対応: 国立天文台「日本の暦日データベース」。山の高さと天気は計算に入れていない。月と太陽は実際より大きく描いた。</li>
+      <li>月が東に出る日: 日の入りの時刻に、月が真東から左右45°の中の、高さ0〜40°にある日。</li>
+      <li>旧暦と今の暦の対応: 国立天文台「日本の暦日データベース」。月の出・日の入りの時刻は今の日本標準時。山の高さと天気は計算に入れていない。月と太陽は実際より大きく描いた。</li>
     </ul>
     <p class="keep">見つけた日はこの端末のブラウザにだけ保存されます。<br><button type="button" data-reset-storage="hoshizora-sanpo_anohi-nanohana">保存した内容をすべて消す（初期状態に戻す）</button></p>
   </section>

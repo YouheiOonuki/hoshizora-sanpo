@@ -22,7 +22,7 @@
     try { localStorage.setItem(KEY, JSON.stringify([...found].sort())); } catch (e) { /* 保存できない時は、開いている間だけ */ }
     strip(); draw(shown); count(); fresh = null;
   }
-  function count() { $('count').textContent = `${HITS.length}日のうち${found.size}日`; }
+  function count() { $('count').textContent = `${found.size}／${HITS.length}日`; }
 
   /* ---- 絵の寸法。南を向いて、左が東、右が西。空の半球を正面から見た形（真横に平らにつぶす） ---- */
   function size(w, h) {
@@ -92,11 +92,17 @@
     });
   }
 
+  /* 点を通るなめらかな線（Catmull-Rom） */
+  function curve(p) {
+    let d = `M${p[0].x.toFixed(1)} ${p[0].y.toFixed(1)}`;
+    for (let i = 0; i < p.length - 1; i++) { const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c; d += `C${[b.x + (c.x - a.x) / 6, b.y + (c.y - a.y) / 6, c.x - (e.x - b.x) / 6, c.y - (e.y - b.y) / 6, c.x, c.y].map((n) => n.toFixed(1)).join(' ')}`; }
+    return d;
+  }
   function build() {
     G = size(scene.clientWidth, scene.clientHeight); paint($('paint'), $('bloom'), Math.min(2, devicePixelRatio || 1)); sky.setAttribute('viewBox', `0 0 ${G.w} ${G.h}`);
     while (sky.childNodes.length > 1) sky.removeChild(sky.lastChild);
     P = DAYS.map((o) => place(o.moon.alt, o.moon.az));
-    el('g', { id: 'trail' }, sky);                                       // 前後 14 日の月の位置（点）
+    el('g', { id: 'trail' }, sky);                                       // 前後 14 日の月の通り道（細い点線）と、見つけた日の点
     // 句: 右の列から
     const ku = el('g', { 'aria-hidden': 'true', fill: '#2b2723' }, sky);
     kuAt().forEach((c, i) => {
@@ -123,7 +129,9 @@
     $('luna-d').setAttribute('fill-opacity', under ? 0 : .55); $('luna-l').setAttribute('fill-opacity', under ? .55 : 1);
     $('luna-r').setAttribute('stroke-dasharray', under ? '4 4' : 'none');
     const tr = $('trail'); tr.textContent = '';
-    for (let j = -14; j <= 14; j++) { const n = Math.round(v) + j; if (!j || Math.abs(n) > N) continue; const e = P[n + N], on = lit(at(n)); el('circle', { cx: e.x.toFixed(1), cy: e.y.toFixed(1), r: G.small ? 2 : 3, fill: on ? '#efb81c' : '#2b2723', 'fill-opacity': on ? 1 : .32, stroke: on ? '#2b2723' : 'none', 'stroke-width': .8 }, tr); }
+    const L = []; for (let j = -14; j <= 14; j++) { const n = Math.round(v) + j; if (Math.abs(n) <= N) L.push(n); }
+    el('path', { d: curve(L.map((n) => P[n + N])), fill: 'none', stroke: '#2b2723', 'stroke-opacity': .42, 'stroke-width': 1.2, 'stroke-linecap': 'round', 'stroke-dasharray': '.1 5' }, tr);
+    for (const n of L) if (lit(at(n)) && n !== Math.round(v)) el('circle', { cx: P[n + N].x.toFixed(1), cy: P[n + N].y.toFixed(1), r: G.small ? 3 : 4, fill: '#efb81c', stroke: '#2b2723', 'stroke-width': .8 }, tr);
     const lt = $('luna-t'), depth = Math.round(-o.moon.alt); lt.textContent = under && depth > 0 ? '地平線の下 ' + depth + '°' : '';
     const left = x < G.w / 2 - 60, right = x > G.w / 2 + 60;
     lt.setAttribute('x', x + (left ? G.r + 10 : right ? -G.r - 10 : 0) + (left || right ? 0 : G.r + 10)); lt.setAttribute('y', y + 5); lt.setAttribute('text-anchor', right ? 'end' : 'start');
@@ -153,7 +161,7 @@
   function text() {
     const o = at(k), under = o.moon.alt <= 0;
     $('date').textContent = `1774年${o.m}月${o.d}日`;
-    $('lunar').textContent = `旧暦${o.lunar.m}月${o.lunar.d}日`; $('set').textContent = `日の入り ${S.hm(o.ms)}`;
+    $('lunar').textContent = `旧暦${o.lunar.m}月${o.lunar.d}日`; $('set').textContent = `日の入り ${S.hm(o.ms)}　月の出 ${S.riseText(o)}`;
     $('moon').textContent = under ? S.moonText(o) : S.moonText(o) + '、日は西';
     $('sky-t').textContent = `1774年${o.m}月${o.d}日の日の入りの空。${S.moonText(o)}、日は西の地平線。`;
     range.value = k; range.setAttribute('aria-valuetext', `${o.m}月${o.d}日、${S.moonText(o)}`);
@@ -231,6 +239,7 @@
     for (const v of [a, '旧暦' + b, c, t]) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); } $('setsu').appendChild(tr);
   }
 
+  { const o = at(0), h2 = Math.round((S.rise(o).ms - o.ms) / 1800000), half = Math.floor(h2 / 2) + '時間' + (h2 % 2 ? '半' : ''), b = document.createElement('b'); b.textContent = '詠んだ日の空には、月が無い。'; $('made-line').append(b, `月が出るのは日の入りの約${half}後、${S.riseText(o)}。`); }
   count();
   let last = 0; new ResizeObserver(() => { const w = scene.clientWidth * 10000 + scene.clientHeight; if (w !== last) { last = w; build(); } }).observe(scene);
 })();

@@ -21,6 +21,10 @@ test('合う日の入り切りは月の出と食い違わない（4/26 は日の
   assert.ok(R.moonDay(1774, 4, 26, S.PLACE.lat, S.PLACE.lon).rise.ms < on('1774-04-26').ms);
   assert.ok(R.moonDay(1774, 4, 27, S.PLACE.lat, S.PLACE.lon).rise.ms > on('1774-04-27').ms);
 });
+test('月の出: 詠んだ日は日の入りの後の翌日 1 時 22 分。月が東に出る日は、日の入りより前に出ている', () => {
+  assert.equal(S.riseText(on('1774-05-03')), '翌日1時22分');
+  for (const o of days) { const r = S.rise(o); assert.ok(r, o.iso); if (o.match) assert.ok(r.ms <= o.ms && o.ms - r.ms < 6 * 3600000 && !r.next, o.iso); if (o.moon.alt < -1) assert.ok(r.ms > o.ms && r.ms - o.ms < 26 * 3600000, o.iso); }
+});
 test('旧暦の日付が国立天文台の暦日データベースと同じ', () => {
   for (const [iso, m, d] of [['1774-03-04', 1, 22], ['1774-03-12', 2, 1], ['1774-04-11', 3, 1], ['1774-04-20', 3, 10], ['1774-04-25', 3, 15], ['1774-05-03', 3, 23], ['1774-05-11', 4, 1], ['1774-06-09', 5, 1]]) assert.deepEqual(on(iso).lunar, { m, d }, iso);
 });
