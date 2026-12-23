@@ -80,10 +80,10 @@
   <div id="quizBar" role="status"><span class="qt"><span class="qn" id="qNum"></span><span id="qText"></span></span>
     <button id="qHint"><span class="ad">ヒント</span><span class="kd">ヒント</span></button></div>
 
-  <div id="timePanel" class="panel" role="group" aria-label="時間たび">
+  <div id="timePanel" class="panel" role="group" aria-label="日時を変更">
     <div id="tpNow">--</div>
     <input id="tpSlider" type="range" min="-720" max="720" step="10" value="0" aria-label="時間を動かす">
-    <div id="tpHint"><span class="ad">← 12時間まえ　｜　スライダーで時間たび　｜　12時間あと →</span><span class="kd">← 12じかん まえ　｜　12じかん あと →</span></div>
+    <div id="tpHint"><span class="ad">← 12時間まえ　｜　スライダーで日時を変更　｜　12時間あと →</span><span class="kd">← 12じかん まえ　｜　12じかん あと →</span></div>
     <div class="tpRow">
       <button class="tbtn" data-month="-1"><span class="ad">−1ヶ月</span><span class="kd">−1かげつ</span></button>
       <button class="tbtn" data-d="-1"><span class="ad">−1日</span><span class="kd">−1にち</span></button>
@@ -107,13 +107,13 @@
   <nav id="dock" aria-label="メニュー">
     <button class="pill" id="bLines" aria-pressed="true"><span class="ad">星座線</span><span class="kd">せいざの せん</span></button>
     <button class="pill" id="bNames" aria-pressed="true"><span class="ad">名まえ</span><span class="kd">なまえ</span></button>
-    <button class="pill" id="bTime" aria-pressed="false" aria-controls="timePanel"><span class="ad">時間たび</span><span class="kd">じかんたび</span></button>
+    <button class="pill" id="bTime" aria-pressed="false" aria-controls="timePanel"><span class="ad">日時を変更</span><span class="kd">じかんを かえる</span></button>
     <button class="pill" id="bLoc" aria-pressed="false" aria-controls="locPanel"></button>
     <button class="pill" id="bQuiz" aria-pressed="false">クイズ</button>
     <button class="pill" id="bKids" aria-pressed="false">ひらがなモード</button>
     <button class="pill" id="bAst" aria-pressed="false"><span class="ad">大三角</span><span class="kd">さんかく</span></button>
     <button class="pill" id="bRed" aria-pressed="false"><span class="ad">赤いライト</span><span class="kd">あかい ライト</span></button>
-    <button class="pill" id="bShare"><span class="ad">この空を共有</span><span class="kd">このそらを おくる</span></button>
+    <button class="pill" id="bShare"><span class="ad">この空を共有</span><span class="kd">このそらを きょうゆう</span></button>
   </nav>
 
   <section id="sheet" role="dialog" aria-label="くわしい説明">
@@ -130,7 +130,7 @@
         <a href="/hoshizora-night/">フル版を見る</a><a href="./zukan/">星座図鑑</a><a href="./calendar/">天文カレンダー</a><a href="./tsuki/">月の出・月の入り</a><a href="./shinwa/">ギリシャ神話</a><a href="./hayamiban/">星座早見盤を作る</a><a href="./about.html">このアプリについて</a><a href="https://yorozu-craft.com/privacy-policy.html">プライバシーポリシー</a><br>
         <a href="https://yorozu-craft.com/">yorozu-craft（ほかのツール）</a>
       </div>
-      <button type="button" data-reset-storage="hzs_kids hzs_red hzs_loc hzs_seen hoshizora-sanpo_suggest-full" id="helpReset">保存した内容をすべて消す（初期状態に戻す）</button>
+      <button type="button" data-reset-storage="hzs_kids hzs_red hzs_loc hzs_seen hoshizora-sanpo_suggest-full" id="helpReset">保存したデータをすべて削除（初期状態に戻す）</button>
     </div>
   </div>
 

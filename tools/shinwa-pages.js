@@ -22,7 +22,7 @@ module.exports = function buildShinwa({ page: frame, esc, CONS }) {
     const s = D.SOURCES[k];
     return `<li id="src-${k}">${esc(s.title)}: ${esc(s.ed)}。<a href="${s.url}" rel="noopener">${esc(s.where || s.url)}</a></li>`;
   }).join('')}</ul><p class="lead">最終確認日 ${D.CHECKED}。</p></details>`;
-  const subnav = (rel, cur) => `<nav class="toc" aria-label="ギリシャ神話の中">${[['', '入口'], ['keizu.html', '系図'], ['kamigami.html', '神の一覧'], ['seiza/', '星座の由来'], ['namae.html', '名前の由来'], ['hyoki.html', '表記の一覧']]
+  const subnav = (rel, cur) => `<nav class="toc" aria-label="ギリシャ神話の中">${[['', '入口'], ['keizu.html', '系図'], ['kamigami.html', '神の一覧'], ['seiza/', '星座の由来'], ['namae.html', '名前の由来'], ['hyoki.html', '表記一覧']]
     .map(([h, l]) => `<a href="${rel}${h || './'}"${cur === h ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
   const breadcrumbLd = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
@@ -128,7 +128,7 @@ ${rows}
 </tbody></table></div>
 <p>ローマ名は、ローマの人がこのギリシャの神と同じとみた神の名です。「—」は、同じとみたことを下の原典や資料で確かめられなかったものです。司るものは、讃歌や『神統記』がその神について書いていることを短くしました。</p>
 <h2>英語名とローマ名</h2>
-<p>英語の本では、ギリシャの神はギリシャ語の名（Zeus）で、惑星はローマ名（Jupiter）で書かれます。日本語のカタカナも、ギリシャ語の名とローマ名の 2 通りがあります。このサイトのカタカナは<a href="./hyoki.html">表記の一覧</a>の 1 つに決めています。</p>
+<p>英語の本では、ギリシャの神はギリシャ語の名（Zeus）で、惑星はローマ名（Jupiter）で書かれます。日本語のカタカナも、ギリシャ語の名とローマ名の 2 通りがあります。このサイトのカタカナは<a href="./hyoki.html">表記一覧</a>の 1 つに決めています。</p>
 <details class="srcs"><summary>行ごとの出典</summary><ul class="src">${srcList}</ul></details>
 <p class="lead">${SRC_LINE}</p>
 ${srcDetails(['hes', 'hh', 'apo', 'ovm', 'ovf', 'gaz', 'nasa', 'ciaaw'])}`;
@@ -172,7 +172,7 @@ ${srcDetails(['iau06', 'gaz', 'nasa', 'ciaaw', 'lanl'])}`;
       jsonld: [article('惑星と元素の名前の由来', description, file), breadcrumbLd([['ほしぞらさんぽ', BASE], ['ギリシャ神話', BASE + 'shinwa/'], ['名前の由来', BASE + file]])] }) });
   }
 
-  /* ---------- 表記の一覧 ---------- */
+  /* ---------- 表記一覧 ---------- */
   {
     const file = 'shinwa/hyoki.html';
     const KIND_ORDER = ['神', 'ローマ', '人', '怪物', '星', '場所', '書名・人名', 'ことば'];
@@ -182,17 +182,17 @@ ${srcDetails(['iau06', 'gaz', 'nasa', 'ciaaw', 'lanl'])}`;
       return `<h2 class="hyoki-h">${esc(k)}</h2><div class="scroll" tabindex="0"><table class="hyoki"><thead><tr><th>このサイトの表記</th><th>ラテン文字</th><th>使わない表記</th></tr></thead><tbody>${list.map(([ja, la, , v]) =>
         `<tr><td>${esc(ja)}</td><td lang="en">${esc(la)}</td><td class="variant">${(v || []).map(esc).join('・') || ''}</td></tr>`).join('')}</tbody></table></div>`;
     }).join('\n');
-    const body = `${crumbs('./', '表記の一覧')}
-<h1>表記の一覧<small>カタカナを 1 つに決める</small></h1>
+    const body = `${crumbs('./', '表記一覧')}
+<h1>ギリシャ神話の固有名詞の表記一覧<small>カタカナを 1 つに決める</small></h1>
 <p class="answer">ギリシャ神話の名前は本によってカタカナが違います（エウロペと<span class="variant">エウロパ</span>、ゼウスと<span class="variant">ジュピター</span>など）。このサイトでは 1 つに決め、決めた表記だけを本文に使います。</p>
 ${subnav('./', 'hyoki.html')}
 <p>ギリシャの神と人はギリシャ語の名から、ローマの神はラテン語の名から書きます。伸ばす音は、広く使われている形に合わせて省いています。星座の名は日本の正式な名（ペガスス座など）です。本文と一覧が合っているかは、ページを作るたびに機械で突き合わせています。</p>
 ${groups}
 <h2 class="hyoki-h">星座・星・元素の名</h2><p class="names">${D.ASTRO.map(esc).join('・')}</p>
 <p class="lead">${SRC_LINE}</p>`;
-    const description = 'ギリシャ神話の固有名のカタカナ表記の一覧。ゼウス／ユピテル、エウロペ／エウロパなど、このサイトで使う表記とラテン文字、使わない表記。ギリシャの神と人はギリシャ語の名から、ローマの神はラテン語の名から。';
-    files.push({ file, html: page({ rel: '../', file, title: 'ギリシャ神話の表記の一覧｜ほしぞらさんぽ', description, current: 'shinwa/', body,
-      jsonld: breadcrumbLd([['ほしぞらさんぽ', BASE], ['ギリシャ神話', BASE + 'shinwa/'], ['表記の一覧', BASE + file]]) }) });
+    const description = 'ギリシャ神話の固有名のカタカナ表記一覧。ゼウス／ユピテル、エウロペ／エウロパなど、このサイトで使う表記とラテン文字、使わない表記。ギリシャの神と人はギリシャ語の名から、ローマの神はラテン語の名から。';
+    files.push({ file, html: page({ rel: '../', file, title: 'ギリシャ神話の固有名詞の表記一覧｜ほしぞらさんぽ', description, current: 'shinwa/', body,
+      jsonld: breadcrumbLd([['ほしぞらさんぽ', BASE], ['ギリシャ神話', BASE + 'shinwa/'], ['表記一覧', BASE + file]]) }) });
   }
 
   /* ---------- 入口 ---------- */
@@ -208,7 +208,7 @@ ${subnav('./', '')}
 <li><a href="./kamigami.html"><div><b>神の一覧</b><span>英語名・ローマ名・司るもの・星座と元素</span></div></a></li>
 <li><a href="./seiza/"><div><b>星座の由来</b><span>おおぐま座・オリオン座など 12 本</span></div></a></li>
 <li><a href="./namae.html"><div><b>名前の由来</b><span>惑星・衛星・元素</span></div></a></li>
-<li><a href="./hyoki.html"><div><b>表記の一覧</b><span>カタカナを 1 つに決めた表</span></div></a></li>
+<li><a href="./hyoki.html"><div><b>表記一覧</b><span>カタカナを 1 つに決めた表</span></div></a></li>
 </ul>
 <h2>星座の由来 12 本</h2>
 <ul class="cards story">${D.STORIES.map(s => `<li><a href="./seiza/${s.slug}.html"><div><b>${esc(s.title)}</b><span>${esc(s.sub)}</span></div></a></li>`).join('')}</ul>

@@ -1,6 +1,6 @@
 'use strict';
 /* ギリシャ神話の読み物（shinwa/。K119）の突き合わせ。実行: node --test tests/*.test.js
-   - 固有名の表記: 本文のカタカナが表記の一覧（tools/shinwa-data.js の NAMES ほか）に無いものは 0 件。使わない表記も 0 件
+   - 固有名の表記: 本文のカタカナが表記一覧（tools/shinwa-data.js の NAMES ほか）に無いものは 0 件。使わない表記も 0 件
    - 星座の話 12 本と星座図鑑が両向きにリンクしていて、リンク先のファイルがある
    - 元素の名前の由来がクイズ広場（K89）の元素の一言と食い違わない（tests/fixtures/k89-genso.json は K89 からの写し）
    - 出典の鍵・系図の親子のつじつま
@@ -40,14 +40,14 @@ function katakanaWords(text) {
   return words;
 }
 
-test('ページが 18 枚ある（入口・系図・神の一覧・名前の由来・表記の一覧・星座の由来の一覧＋話 12 本）', () => {
+test('ページが 18 枚ある（入口・系図・神の一覧・名前の由来・表記一覧・星座の由来の一覧＋話 12 本）', () => {
   const files = shinwaFiles();
   assert.strictEqual(files.length, 18, files.join(', '));
   for (const s of D.STORIES) assert.ok(files.includes(`shinwa/seiza/${s.slug}.html`), s.slug);
   assert.strictEqual(D.STORIES.length, 12);
 });
 
-test('表記の一覧に重複が無く、使わない表記がほかの名の表記と重ならない', () => {
+test('表記一覧に重複が無く、使わない表記がほかの名の表記と重ならない', () => {
   const canon = new Map();
   for (const [ja] of D.NAMES) { assert.ok(!canon.has(ja), `重複: ${ja}`); canon.set(ja, true); }
   for (const [ja, , , vs] of D.NAMES) for (const v of vs || []) {
@@ -56,7 +56,7 @@ test('表記の一覧に重複が無く、使わない表記がほかの名の�
   }
 });
 
-test('本文のカタカナはすべて表記の一覧にある（一覧に無い表記が本文に 0 件）', () => {
+test('本文のカタカナはすべて表記一覧にある（一覧に無い表記が本文に 0 件）', () => {
   const allowed = new Set([...D.NAMES.map(n => n[0]), ...D.ASTRO, ...D.GENERAL, ...CONS.map(c => c.jp)]);
   const missing = new Map();
   for (const f of shinwaFiles()) {
@@ -147,7 +147,7 @@ test('出典: すべての段落に原典の箇所があるか、無い理由の
   assert.match(D.CHECKED, /^\d{4}-\d{2}-\d{2}$/);
 });
 
-test('系図: 人はすべて表記の一覧にあり、親子の id が実在し、親子が輪になっていない', () => {
+test('系図: 人はすべて表記一覧にあり、親子の id が実在し、親子が輪になっていない', () => {
   const ids = new Set(D.PEOPLE.map(p => p[0]));
   const names = new Set(D.NAMES.map(n => n[0]));
   for (const [id, ja] of D.PEOPLE) assert.ok(names.has(ja), `${id} の表記「${ja}」が一覧に無い`);

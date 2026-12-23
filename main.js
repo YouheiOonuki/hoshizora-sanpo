@@ -18,7 +18,7 @@ function lsGet(k){ try{return localStorage.getItem(k);}catch(e){return null;} }
 function lsSet(k,v){ try{localStorage.setItem(k,v);}catch(e){} }
 
 /* ---------------- 星をならべる ----------------
-   座標は読み込み時に今日の春分点へ歳差をかける（時間たびの範囲では差は無視できる） */
+   座標は読み込み時に今日の春分点へ歳差をかける（日時を変えられる範囲では差は無視できる） */
 const prec = precessor(Date.now());
 const stars = []; // {raRad,sinD,cosD,mag,bv,name,ly,con,conName,flag,twk,sx,sy,vis,alt}
 function addStar(raH, decD, mag, bv, name, ly, con, conName, flag){
@@ -837,7 +837,7 @@ onClick('bRed',()=>{ setRed(!red); if(red) toast(T('redToast')); });
 /* 月の満ち欠け（英語版のボタン）: 地平線の下にあっても月の説明をひらく */
 if($('bMoon')) onClick('bMoon',()=>{ closePanels(); const b=bodies.find(x=>x.id==='moon'); if(b) openBody(b); });
 
-/* 時間たび */
+/* 日時を変更 */
 const slider=$('tpSlider');
 slider.addEventListener('pointerdown',()=>{ scrubbing=true; });
 slider.addEventListener('input',()=>{ scrubbing=true; offsetMs=scrubBase+Number(slider.value)*60000; });
