@@ -77,7 +77,7 @@
     // 印刷する紙
     const sheets = H.sheets({ lat: P.lat, lon: P.lon, magLimit: st.mag, layout: st.layout, place: P.name, credit: st.credit });
     $('print-sheets').innerHTML = sheets.map(s => `<div class="sheet">${s}</div>`).join('');
-    $('sheets-pv').innerHTML = sheets.join('');
+    $('sheets-pv').innerHTML = sheets.map(H.previewCopy).join('');
     const base = `hayamiban-${P.id || `n${P.lat}`}`;
     urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
     $('svg-links').innerHTML = sheets.map((s, i) => {

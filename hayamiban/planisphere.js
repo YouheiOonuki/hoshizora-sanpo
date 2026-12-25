@@ -235,6 +235,8 @@
 
   /** 星図盤（下の盤）。中心が原点。rot（度）を与えると組み立てた向きで描く（画面の見本用） */
   let clipSeq = 0;
+  /** 同じ紙を 1 つの頁にもう 1 回置く時の字。切り抜きの id を別にする（同じ id だと、先に在る側が消えた時に切り抜きが効かない） */
+  const previewCopy = s => s.replace(/hb-clip(?=\d)/g, 'hb-pv-clip');
   function diskSvg(m, { rot = 0 } = {}) {
     const o = [], clip = 'hb-clip' + (++clipSeq), W = WORDS[m.lang] || WORDS.ja, hs = m.hs;
     const P = (ra, dec) => polar(rOf(m, dec), -hs * ra + rot);
@@ -533,6 +535,6 @@ ${foot}
   const api = { JST_MERIDIAN, JST_OFFSET_H, REF_YEARS, EPOCH, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX, G, PRESETS, MONTH_DAYS, CREDIT,
     EN_LAT_MIN, EN_LAT_MAX, TZ_MIN, TZ_MAX, PAPER, EN_PRESETS, CREDIT_EN, MONTH_EN, hourEn, latLonEn, tzEn, sheetsEn,
     model, rOf, decOf, dateAngle, timeAngle, fromMidnight, jstParts, nightOf, rotationFor, diskXY, skyXY, maskToHaDec, haDecToAltAz, altAzToHaDec,
-    horizonXY, horizon, inside, allStars, starLabel, conCenter, diskSvg, maskSvg, sheets, starRadius };
+    horizonXY, horizon, inside, allStars, starLabel, conCenter, diskSvg, maskSvg, sheets, previewCopy, starRadius };
   if (isNode) module.exports = api; else root.Hayamiban = api;
 })(typeof window !== 'undefined' ? window : globalThis);

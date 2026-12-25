@@ -120,7 +120,7 @@
     // 印刷する紙
     const sheets = H.sheets({ lang: 'en', lat: P.lat, lon: P.lon, tz: P.tz, magLimit: st.mag, layout: st.layout, paper: st.paper, place: P.name, credit: st.credit, clock: st.clock });
     $('print-sheets').innerHTML = sheets.map(s => `<div class="sheet">${s}</div>`).join('');
-    $('sheets-pv').innerHTML = sheets.join('');
+    $('sheets-pv').innerHTML = sheets.map(H.previewCopy).join('');
     const base = `planisphere-${P.id || (P.lat < 0 ? 's' : 'n') + Math.abs(P.lat)}-${st.paper}`;
     urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
     $('svg-links').innerHTML = sheets.map((s, i) => {

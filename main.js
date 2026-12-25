@@ -868,9 +868,14 @@ function updateLabels(){
     list.appendChild(b);
   }
 }
+/** 自分で選んだ場所。次に開いた時のために保存する */
 function setLoc(l){
-  loc=l; lsSet(KEY+'loc',JSON.stringify(l.id==='here'||l.id==='custom'?l:{id:l.id}));
-  faceDefault(); anim=null; updateLabels(); lastHud=0;
+  lsSet(KEY+'loc',JSON.stringify(l.id==='here'||l.id==='custom'?l:{id:l.id}));
+  visit(l);
+}
+/** 今だけその場所の空にする（保存しない） */
+function visit(l){
+  loc=l; faceDefault(); anim=null; updateLabels(); lastHud=0;
 }
 /** 端末のタイムゾーン（「いまいる場所」「緯度・経度を入れる」の時刻の表示に使う） */
 function deviceTz(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'; }catch(e){ return 'Asia/Tokyo'; } }
@@ -1039,7 +1044,7 @@ function twilightAt(date,evening){
 /** 図鑑からのリンク（?c=ori）: その星座がよく見える夜の21時へワープして、向きを合わせる */
 function focusCon(c){
   const maxAlt=90-Math.abs(loc.lat-Math.asin(c.center.sinD)/DEG);
-  if(maxAlt<12 && loc.lat>0) setLoc(PLACES.find(l=>l.id==='sydney'));   // 日本からほぼ見えない南の星座
+  if(maxAlt<12 && loc.lat>0) visit(PLACES.find(l=>l.id==='sydney'));   // 日本からほぼ見えない南の星座
   const best=90-Math.abs(loc.lat-Math.asin(c.center.sinD)/DEG);
   const goal=Math.min(best-6,50)*DEG;
   const base=nextLocalHour(Date.now(),21,180);
