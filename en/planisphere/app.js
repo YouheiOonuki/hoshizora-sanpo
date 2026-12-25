@@ -112,15 +112,16 @@
       (p.h < 12 ? `. After midnight, set the evening’s date: ${MONTH_LONG[n.mo - 1]} ${n.d}.` : '');
     $('turn-state').textContent = text;
     const d = new Date(ms + P.tz * 3600000);
-    if (!$('pv-date').value) $('pv-date').value = d.toISOString().slice(0, 10);
-    if (!$('pv-time').value) $('pv-time').value = d.toISOString().slice(11, 16);
+    // 打っている途中（月が 0 の時など）は欄の値が空になる。その欄には書き込まず、離れた時に入れる
+    const fill = (id, v) => { const e = $(id); if (!e.value && document.activeElement !== e) e.value = v; return e.value || v; };
+    const date = fill('pv-date', d.toISOString().slice(0, 10)), time = fill('pv-time', d.toISOString().slice(11, 16));
     const link = $('pv-link');
-    if (P.id) { link.href = `../?t=${encodeURIComponent(`${$('pv-date').value}T${$('pv-time').value}:00${tzIso(P.tz)}`)}&loc=${P.id}&look=az:${P.lat < 0 ? 0 : 180}`; link.hidden = false; }
+    if (P.id) { link.href = `../?t=${encodeURIComponent(`${date}T${time}:00${tzIso(P.tz)}`)}&loc=${P.id}&look=az:${P.lat < 0 ? 0 : 180}`; link.hidden = false; }
     else link.hidden = true;
     // 印刷する紙
     const sheets = H.sheets({ lang: 'en', lat: P.lat, lon: P.lon, tz: P.tz, magLimit: st.mag, layout: st.layout, paper: st.paper, place: P.name, credit: st.credit, clock: st.clock });
     $('print-sheets').innerHTML = sheets.map(s => `<div class="sheet">${s}</div>`).join('');
-    $('sheets-pv').innerHTML = sheets.join('');
+    $('sheets-pv').innerHTML = sheets.map(H.previewCopy).join('');
     const base = `planisphere-${P.id || (P.lat < 0 ? 's' : 'n') + Math.abs(P.lat)}-${st.paper}`;
     urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
     $('svg-links').innerHTML = sheets.map((s, i) => {
@@ -153,6 +154,7 @@
     .forEach(e => e.addEventListener('change', onInput));
   ['lat', 'lon'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(onInput, 300); }));
   ['pv-date', 'pv-time'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 150); }));
+  ['pv-date', 'pv-time'].forEach(id => $(id).addEventListener('blur', () => { if (!$(id).value) render(); }));
   const doPrint = () => { if (!$('print').disabled) window.print(); };
   $('print').addEventListener('click', doPrint);
   $('fixbar-print').addEventListener('click', doPrint);

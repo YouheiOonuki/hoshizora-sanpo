@@ -180,3 +180,16 @@ test('ページ: 印刷の広告非表示・共通ページ・ビーコン・can
   assert.match(sm, /hoshizora-sanpo\/hayamiban\/guide\.html<\/loc>/);
   assert.ok(!/hoshizora-sanpo\/print\//.test(sm), '着地ページは sitemap に載せない');
 });
+
+test('印刷する紙と画面の見本: 同じ頁に 2 回置いても、切り抜きの id が重ならない（見本の側は印刷の時に消えるので、id を共有すると印刷で切り抜きが効かない）', () => {
+  for (const o of [{ lat: 35.68, lon: 139.77, layout: 'two' }, { lat: 35.68, lon: 139.77, layout: 'one' }, { lang: 'en', lat: 51.5, lon: -0.13, tz: 0, layout: 'two' }]) {
+    const print = H.sheets(o), all = print.concat(print.map(H.previewCopy)).join('');
+    const ids = [...all.matchAll(/ id="([^"]+)"/g)].map(m => m[1]), refs = [...all.matchAll(/url\(#([^)]+)\)/g)].map(m => m[1]);
+    assert.ok(ids.length >= 2); assert.strictEqual(new Set(ids).size, ids.length); assert.deepStrictEqual([...new Set(refs)].sort(), [...ids].sort());
+  }
+  for (const f of ['hayamiban/app.js', 'en/planisphere/app.js']) assert.match(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), /\$\('sheets-pv'\)\.innerHTML = sheets\.map\(H\.previewCopy\)\.join\(''\);/, f);
+});
+
+test('日付の欄: 続けて 8 桁打てるように max が在る（無いと年が 6 桁になる）', () => {
+  for (const f of ['hayamiban/index.html', 'en/planisphere/index.html']) for (const [tag] of fs.readFileSync(path.join(__dirname, '..', f), 'utf8').matchAll(/<input[^>]*type="date"[^>]*>/g)) assert.match(tag, / max="2099-12-31"/, f);
+});
