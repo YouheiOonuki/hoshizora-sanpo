@@ -189,3 +189,7 @@ test('印刷する紙と画面の見本: 同じ頁に 2 回置いても、切り
   }
   for (const f of ['hayamiban/app.js', 'en/planisphere/app.js']) assert.match(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), /\$\('sheets-pv'\)\.innerHTML = sheets\.map\(H\.previewCopy\)\.join\(''\);/, f);
 });
+
+test('日付の欄: 続けて 8 桁打てるように max が在る（無いと年が 6 桁になる）', () => {
+  for (const f of ['hayamiban/index.html', 'en/planisphere/index.html']) for (const [tag] of fs.readFileSync(path.join(__dirname, '..', f), 'utf8').matchAll(/<input[^>]*type="date"[^>]*>/g)) assert.match(tag, / max="2099-12-31"/, f);
+});
