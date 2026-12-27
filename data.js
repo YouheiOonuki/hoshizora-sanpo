@@ -350,6 +350,14 @@ const BODY_INFO={
   fun:'土星はとても軽く、平均の密度は水より小さいほど。もし巨大なプールがあれば、ぷかぷか浮かんでしまう計算です。'},
 };
 
+/* 流星群の名前と、放射点のおおよその位置（J2000 の赤経・赤緯、度）。天文カレンダー（tools/calendar-pages.js・calendar-pages-en.js）と、
+   look=radiant: で開いたプラネタリウム（main.js）が使う */
+const METEOR_SHOWERS={
+ perseids:   {name:'ペルセウス座流星群', kana:'ペルセウスざ りゅうせいぐん', en:'Perseids',    radiant:[48,58]},
+ geminids:   {name:'ふたご座流星群',     kana:'ふたござ りゅうせいぐん',     en:'Geminids',    radiant:[112,33]},
+ quadrantids:{name:'しぶんぎ座流星群',   kana:'しぶんぎざ りゅうせいぐん',   en:'Quadrantids', radiant:[230,49]},
+};
+
 /* 月齢 → 呼び名 [上限の月齢, 漢字, かな] */
 const MOON_NAMES=[[1.5,'新月','しんげつ','New moon'],[5.5,'三日月','みかづき','Waxing crescent'],[10,'上弦の月','じょうげんの つき（はんげつ）','First quarter'],
  [14,'満月まえの月','まんげつ まえの つき','Waxing gibbous'],[16.5,'満月','まんげつ','Full moon'],[21,'満月すぎの月','まんげつ すぎの つき','Waning gibbous'],
@@ -405,4 +413,4 @@ const LOCS_WORLD=[
  {id:'auckland',    en:'Auckland',     lat:-36.848,lon:174.763,  tz:'Pacific/Auckland'},
 ];
 
-if(typeof module!=='undefined') module.exports={CONS,LONE,DSO,ASTER,MW,SEASON_KANA,LOCS,BODY_INFO,MOON_NAMES,STAR_EN,CON_EN_EXTRA,SEASON_EN,LOCS_WORLD};
+if(typeof module!=='undefined') module.exports={CONS,LONE,DSO,ASTER,MW,SEASON_KANA,LOCS,BODY_INFO,MOON_NAMES,STAR_EN,CON_EN_EXTRA,SEASON_EN,LOCS_WORLD,METEOR_SHOWERS};

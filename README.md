@@ -32,7 +32,7 @@
 | `text.js` | 画面の文言（日本語・ひらがな・英語）。本体の日英は同じ `main.js` で動き、`<html lang>` で切りかえる |
 | `en/index.html` | 英語版の本体（手で書く）。`en/calendar/`・`en/guide.html` は `tools/calendar-pages-en.js` で生成（日本語版と同じ `official-events.js` から。値を書き写さない） |
 | `astro.js` | 天文計算（恒星時・歳差・太陽・月・惑星）。ブラウザと Node の両方で読める |
-| `data.js` | 星座・明るい星・天の川・場所・月と惑星の解説 |
+| `data.js` | 星座・明るい星・天の川・場所・流星群の名前と放射点・月と惑星の解説 |
 | `catalog.js` | 実在の星のデータ（`tools/build-catalog.js` で生成。手で編集しない） |
 | `zukan/`・`calendar/`・`about.html`・`privacy-policy.html`・`sitemap.xml` | 読みものページ（`tools/build-pages.js` で生成。手で編集しない） |
 | `tools/official-events.js` | 天文カレンダーの日付データ（国立天文台の発表を書き写したもの。1件ごとに出典つき） |
@@ -80,7 +80,7 @@ node tools/build-catalog.js path/to/bsc5-all.json > catalog.js   # 星のカタ�
 
 - 図鑑の星座ページは `?c=<星座ID>`（例: `?c=ori`）でプラネタリウムにリンクし、その星座がよく見える夜へワープして開きます
 - 英語版のカレンダーは場所を指定せず、見る人の場所の現地時刻で開きます: `?lt=<YYYY-MM-DDTHH:MM>` または `?d=<日付>&tw=evening|morning`（太陽高度 −6° のころ）
-- 天文カレンダーは `?t=<日時>&loc=<場所ID>&look=<向き>` でリンクします（例: `?t=2027-08-14T03:00+09:00&loc=tokyo&look=con:per`）。`look` は `moon`・惑星ID・`con:<星座ID>`・`radiant:<赤経°>,<赤緯°>`・`az:<方位°>`
+- 天文カレンダーは `?t=<日時>&loc=<場所ID>&look=<向き>` でリンクします（例: `?t=2027-08-14T03:00+09:00&loc=tokyo&look=con:per`）。`look` は `moon`・惑星ID・`con:<星座ID>`・`radiant:<赤経°>,<赤緯°>`・`az:<方位°>`。`radiant:` では、その位置に放射点の印を出し、座標が `data.js` の `METEOR_SHOWERS` と同じなら流星群の名前も出す
 
 星座の由来の「読んでもらう」の mp3（`shinwa/audio/` の 12 本と `index.json`）は、Workers AI の `@cf/myshell-ai/melotts` で 2026-10 に作った。melotts は 2026-11-20 に Cloudflare が止めるので、作る道具（`tools/build-shinwa-audio.mjs`・`tools/tts-mp3.mjs`、読みを作る `tools/build-shinwa-yomi.mjs`）は消した（git 履歴にある）。mp3 はリポジトリにあり、ページはそのまま読む。mp3 が読んでいる文（かな）の正本は `tools/shinwa-yomi.js` で、mp3 と一緒に固定した。作り直すには別の TTS が要る。
 

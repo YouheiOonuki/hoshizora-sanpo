@@ -8,7 +8,7 @@
 const A = require('../astro.js');
 const O = require('./official-events.js');
 const C = require('./calendar-pages.js');
-const { CONS } = require('../data.js');
+const { CONS, METEOR_SHOWERS: MS } = require('../data.js');
 /* 新月の行の説明。どの新月も同じ文なので行ごとに出さず、一覧の頭に 1 回だけ置く（yorozu-plans D879・Q-1121） */
 const NEW_MOON_SUB = 'No moonlight: a good time for stargazing';
 
@@ -21,13 +21,13 @@ const con = id => (CONS.find(c => c.id === id) || {}).en || id;
 
 /* 流星群の英語名と、年によらない説明（日本語版 SHOWERS の訳。母天体は国立天文台の解説ページと同じ内容） */
 const SHOWERS_EN = {
-  perseids: { name: 'Perseids', long: 'Perseid meteor shower', season: 'every year in mid-August',
+  perseids: { name: MS.perseids.en, long: 'Perseid meteor shower', season: 'every year in mid-August',
     parent: 'comet 109P/Swift–Tuttle',
     feature: 'The shower is reliable every year, and in the Northern Hemisphere it comes on mild summer nights. The radiant is already up in the evening and climbs toward dawn, so the best hours are from after midnight until the sky starts to brighten. From the Southern Hemisphere the radiant stays low or below the horizon, so fewer meteors are seen.' },
-  geminids: { name: 'Geminids', long: 'Geminid meteor shower', season: 'every year in mid-December',
+  geminids: { name: MS.geminids.en, long: 'Geminid meteor shower', season: 'every year in mid-December',
     parent: 'asteroid 3200 Phaethon, which is thought to have been active like a comet in the past',
     feature: 'It is one of the richest showers of the year. The radiant is up almost all night, so you can watch from evening until dawn. In the Northern Hemisphere it comes in one of the coldest times of year, so dress warmly.' },
-  quadrantids: { name: 'Quadrantids', long: 'Quadrantid meteor shower', season: 'every year in early January',
+  quadrantids: { name: MS.quadrantids.en, long: 'Quadrantid meteor shower', season: 'every year in early January',
     parent: 'not settled yet; asteroid 2003 EH1 is the leading candidate',
     feature: 'Its peak is short, and the count changes a lot from year to year. It is named after Quadrans Muralis, a constellation no longer in use; the radiant lies near the border of Boötes and Draco. The radiant climbs after midnight, and the best time is before dawn.' },
   orionids: { name: 'Orionids', season: 'late October' },

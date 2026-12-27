@@ -61,6 +61,7 @@ let selected=null;                     // 強調する星座
 let quiz=null, quizSeq=0;              // {id,list,i,score,lockUntil,reveal}
 let flash=null;                        // {x,y,ok,until}
 let anim=null;                         // 視点の移動アニメーション
+let radiant=null;                      // 流星群の放射点（look=radiant: で開いたときだけ）
 let bodies=[];                         // この瞬間の太陽・月・惑星（画面座標つき）
 const meteors=[]; let nextMeteor=performance.now()+9000;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -362,6 +363,7 @@ function render(now){
   drawGround(f,dayF);
 
   // 名前
+  if(radiant) radiant.boxes=[];
   if(showNames && !quiz){
     if(starF>0.05){
       ctx.font=(kids?'15px ':'13px ')+FONT_M; ctx.textAlign='center';
@@ -372,13 +374,16 @@ function render(now){
         const hot=selected===c;
         ctx.fillStyle=hot?`rgba(240,200,110,${0.95*starF})`:`rgba(240,200,110,${0.62*starF})`;
         ctx.fillText(conLabel(c), sx/n, sy/n - 10);
+        if(radiant) keepClear(conLabel(c), sx/n, sy/n - 10);
       }
       if(fov<62){
         ctx.font='10.5px '+FONT_S; ctx.textAlign='left';
         ctx.fillStyle=`rgba(232,236,247,${0.6*starF})`;
         for(const s of stars){
           if(!s.vis||!s.name||s.mag>2.3) continue;
-          ctx.fillText(EN?starLabel(s).split(' (')[0]:s.name.split('（')[0], s.sx+7, s.sy+3);
+          const label=EN?starLabel(s).split(' (')[0]:s.name.split('（')[0];
+          ctx.fillText(label, s.sx+7, s.sy+3);
+          if(radiant) keepClear(label, s.sx+7, s.sy+3);
         }
       }
     }
@@ -391,9 +396,11 @@ function render(now){
       ctx.fillStyle=dayF>0.5&&lit?'rgba(40,40,60,0.85)':`rgba(255,228,170,${0.9*a})`;
       const off=(b.r||6)+6;
       ctx.fillText(bodyLabel(info), b.sx+off, b.sy+4);
+      if(radiant) keepClear(bodyLabel(info), b.sx+off, b.sy+4);
     }
   }
 
+  if(radiant) drawRadiant(f,sinA0,cosA0,dayF);
   drawDirections(f,sinA0,cosA0);
   drawFlash(now);
   updHud(simMs);
@@ -473,6 +480,56 @@ function drawDirections(f,sinA0,cosA0){
     ctx.fillText(label,p[0],p[1]+5);
   }
 }
+
+/* ---------------- 流星群の放射点（look=radiant: で開いたときだけ） ---------------- */
+/** 放射点を持つ。赤経・赤緯（J2000、度）が data.js の流星群と同じなら、その名前を使う */
+function setRadiant(ra,dec){
+  const [r,d]=prec(ra*DEG,dec*DEG), near=(a,b)=>Math.abs(a-b)<0.01;
+  const shower=Object.values(METEOR_SHOWERS).find(s=>near(s.radiant[0],ra)&&near(s.radiant[1],dec))||null;
+  const el=document.createElement('span'); el.id='pRadiant'; el.style.cssText='display:block;width:max-content;max-width:calc(100vw - 28px)';
+  $('pWhere').after(el);
+  radiant={raRad:r,sinD:Math.sin(d),cosD:Math.cos(d),shower,el,boxes:[],side:0};
+}
+const radiantLabel=()=>T('radiant',radiant.shower&&(EN?radiant.shower.en:kids?radiant.shower.kana:radiant.shower.name));
+function radiantAltAz(ms){
+  return altAz(radiant.sinD,radiant.cosD,radiant.raRad,lstRad(ms,loc.lon),Math.sin(loc.lat*DEG),Math.cos(loc.lat*DEG));
+}
+function faceRadiant(ms){ const [a,z]=radiantAltAz(ms); az0=z; alt0=clamp(a,defaultAlt()*0.8,70*DEG); }
+/** 地平線の下にあるときの 1 行。地平線の上なら空 */
+function radiantNote(ms){
+  if(radiantAltAz(ms)[0]>=0) return '';
+  if(Math.asin(radiant.sinD)/DEG*(loc.lat<0?-1:1)<=Math.abs(loc.lat)-90) return T('radiantNever',radiantLabel());
+  // 時角がマイナス（いちばん低い所を過ぎた後）なら、これから昇る
+  return T(Math.sin(lstRad(ms,loc.lon)-radiant.raRad)<0?'radiantYet':'radiantBelow',radiantLabel());
+}
+/** 描いた名前の場所（いまの字の大きさ・そろえ方で測る）。放射点の名前をここに重ねない */
+function keepClear(text,x,y){
+  const w=ctx.measureText(text).width, x0=ctx.textAlign==='center'?x-w/2:x;
+  radiant.boxes.push([x0-4,y-14,x0+w+4,y+5]);
+}
+function drawRadiant(f,sinA0,cosA0,dayF){
+  const [a,z]=radiantAltAz(simNow()); if(a<0) return;
+  const p=project(a,z,f,sinA0,cosA0); if(!p||p[2]<0.05) return;
+  const [x,y]=p; if(x<-20||x>W+20||y<-20||y>H+20) return;
+  const col=dayF>0.5?'rgba(90,30,30,0.85)':'rgba(255,166,148,0.85)';
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.lineCap='round'; ctx.beginPath();
+  for(let i=0;i<8;i++){ const c=Math.cos(i*TAU/8), s=Math.sin(i*TAU/8);
+    ctx.moveTo(x+c*5,y+s*5); ctx.lineTo(x+c*12,y+s*12); }
+  ctx.stroke();
+  if(showNames && !quiz){
+    ctx.font=(kids?'14px ':'13px ')+FONT_M; ctx.textAlign='left'; ctx.fillStyle=col;
+    const label=radiantLabel(), w=ctx.measureText(label).width;
+    const hor=project(0,z,f,sinA0,cosA0);
+    if(hor) radiant.boxes.push([0,hor[1]-4,W,H]);   // 地平線の線と地面にも重ねない
+    const cx=clamp(x-w/2,8,Math.max(8,W-w-8));
+    const spots=[[cx,y+29],[cx,y-19],[x+18,y+5],[x-18-w,y+5],[cx,y+47],[cx,y-37]];
+    const free=([l,b])=>l>=4&&l+w<=W-4&&!radiant.boxes.some(o=>l<o[2]&&l+w>o[0]&&b-13<o[3]&&b+4>o[1]);
+    // 空いているうちは同じ側に置き続ける（動かしている間に字が行き来しないように）
+    if(!free(spots[radiant.side])) radiant.side=Math.max(0,spots.findIndex(free));
+    ctx.fillText(label,...spots[radiant.side]);
+  }
+  ctx.restore();
+}
 function drawMeteors(now,starF){
   if(starF>0.4 && now>nextMeteor){
     nextMeteor=now+9000+Math.random()*22000;
@@ -527,6 +584,7 @@ function updHud(simMs){
   const d=Math.round((((az0/DEG)%360+360)%360)/45)%8;
   $('pWhere').textContent=T('where',placeName(loc),T('dirsLong')[d]);
   $('tpNow').textContent=fmt(simMs);
+  if(radiant) radiant.el.textContent=radiantNote(simMs);
 }
 
 /* ---------------- タップ判定 ---------------- */
@@ -875,7 +933,8 @@ function setLoc(l){
 }
 /** 今だけその場所の空にする（保存しない） */
 function visit(l){
-  loc=l; faceDefault(); anim=null; updateLabels(); lastHud=0;
+  loc=l; if(radiant) faceRadiant(simNow()); else faceDefault();
+  anim=null; updateLabels(); lastHud=0;
 }
 /** 端末のタイムゾーン（「いまいる場所」「緯度・経度を入れる」の時刻の表示に使う） */
 function deviceTz(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Tokyo'; }catch(e){ return 'Asia/Tokyo'; } }
@@ -999,6 +1058,7 @@ function openShared(sh,home){
 
 /** 天文カレンダーからのリンク: ?t=<日時>&loc=<場所ID>&look=<向き> で、その日時・方角の空を開く
  *  look: moon / 惑星ID（jupiter など）/ con:<星座ID> / radiant:<赤経°>,<赤緯°>（J2000）/ az:<方位°>
+ *    radiant: のときは、その位置に放射点の印と流星群の名前を出す
  *  英語版は場所を指定せず、見る人の場所の現地時刻で開く: ?lt=<YYYY-MM-DDTHH:MM>（その場所の時刻）
  *    または ?d=<YYYY-MM-DD>&tw=evening|morning（その日の夕方・明け方に空が暗くなるころ＝太陽高度 −6°）
  *  場所はそのときだけ使い、保存している「いつもの場所」は変えない */
@@ -1019,7 +1079,7 @@ function openAt(params){
   else if(look.startsWith('con:')){ const c=CONS.find(x=>x.id===look.slice(4)); if(c) dir=conAltAz(c,ms); }
   else if(look.startsWith('radiant:')){
     const [r,d]=look.slice(8).split(',').map(Number);
-    if(isFinite(r)&&isFinite(d)){ const [ra,dec]=prec(r*DEG,d*DEG); dir=hz(ra,dec); }
+    if(isFinite(r)&&isFinite(d)){ setRadiant(r,d); dir=radiantAltAz(ms); }
   }else if(look.startsWith('az:')){ const a=Number(look.slice(3)); if(isFinite(a)) dir=[null,a*DEG]; }
   if(dir){ az0=dir[1]; alt0=dir[0]==null?defaultAlt():clamp(dir[0],defaultAlt()*0.8,70*DEG); }
   else faceDefault();
