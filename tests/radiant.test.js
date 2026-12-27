@@ -60,9 +60,9 @@ const vm = require('node:vm'), main = read('main.js').replace(/\r\n/g, '\n');
 const pick = name => new RegExp(`^function ${name}\\([\\s\\S]*?^\\}`, 'm').exec(main)[0];
 
 /** main.js の昇る時刻を、その場所・その時刻で動かす */
-function rise(id, iso, R = METEOR_SHOWERS.quadrantids.radiant) {
+function rise(id, iso, R = METEOR_SHOWERS.quadrantids.radiant, EN = false) {
   const D = A.DEG, ms = Date.parse(iso), loc = LOCS.find(x => x.id === id), [r, d] = A.precessor(ms)(R[0] * D, R[1] * D);
-  const c = vm.createContext({ ...A, Intl, loc, EN: false, radiant: { raRad: r, sinD: Math.sin(d), cosD: Math.cos(d) } });
+  const c = vm.createContext({ ...A, Intl, loc, EN, radiant: { raRad: r, sinD: Math.sin(d), cosD: Math.cos(d) } });
   vm.runInContext(['localParts', 'radiantAltAz', 'radiantRise', 'radiantRiseText'].map(pick).join('\n') + '\nvar fmtCache={};', c);
   const at = vm.runInContext(`radiantRise(${ms})`, c);
   return { at, text: Number.isNaN(at) ? '' : vm.runInContext(`radiantRiseText(${ms}).join()`, c), alt: t => vm.runInContext(`radiantAltAz(${t})[0]`, c) / D };
@@ -92,6 +92,7 @@ test('昇る時刻の字と、日が替わるか', () => {
   assert.match(rise('tokyo', '2027-01-03T21:00+09:00').text, /^22:\d\d,false$/);
   assert.match(rise('naha', '2027-01-03T22:00+09:00').text, /^0:\d\d,true$/);
   assert.match(rise('naha', '2027-01-04T00:10+09:00').text, /^0:\d\d,false$/);
+  assert.match(rise('naha', '2027-01-03T22:00+09:00', undefined, true).text, /^12:\d\d AM,true$/);
 });
 
 test('地平線の下の 1 行: まだ昇っていない・いまは下・その場所では昇らない・上なら出さない', () => {
