@@ -96,7 +96,7 @@ function allEvents() {
     const s = SHOWERS[m.shower];
     ev.push({ date: parts(m.peak).date, at: m.peak.length > 10 ? m.peak : null, kind: 'meteor', chip: '流星群', shower: m.shower,
       title: `${s.name}が極大`, sub: `見ごろは${m.best}。${m.rate}。${m.moon}`,
-      view: m.view, look: s.radiant && s.page === 'quadrantids' ? `radiant:${s.radiant.join(',')}` : `con:${s.cons[0]}`,
+      view: m.view, look: s.radiant ? `radiant:${s.radiant.join(',')}` : `con:${s.cons[0]}`,
       more: s.page ? `${s.page}.html` : `meteor-showers.html#${m.shower}`, src: [m.src], rec: m });
   }
   for (const e of O.ECLIPSES) {
