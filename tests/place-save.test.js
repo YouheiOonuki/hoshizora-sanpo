@@ -11,7 +11,7 @@ const pick = (name) => { const m = new RegExp(`^function ${name}\\([\\s\\S]*?^\\
 
 function world() {
   const saved = {}, tokyo = { id: 'tokyo', lat: 35.68, lon: 139.77 }, sydney = { id: 'sydney', lat: -33.87, lon: 151.2 };
-  const c = vm.createContext({ saved, loc: tokyo, PLACES: [tokyo, sydney], KEY: 'hzs_', DEG: Math.PI / 180, anim: 1, lastHud: 1, Math, JSON, Date, lsSet: (k, v) => { saved[k] = v; }, faceDefault() {}, updateLabels() {}, nextLocalHour: () => 0, conAltAz: () => [2, 0], clamp: (x) => x, defaultAlt: () => 0.5, jumpTo() {}, toast() {}, T: () => '', placeName: () => '', conName: () => '', setTimeout() {}, az0: 0, alt0: 0, selected: null, EN: false, kids: false });
+  const c = vm.createContext({ saved, loc: tokyo, radiant: null, PLACES: [tokyo, sydney], KEY: 'hzs_', DEG: Math.PI / 180, anim: 1, lastHud: 1, Math, JSON, Date, lsSet: (k, v) => { saved[k] = v; }, faceDefault() {}, updateLabels() {}, nextLocalHour: () => 0, conAltAz: () => [2, 0], clamp: (x) => x, defaultAlt: () => 0.5, jumpTo() {}, toast() {}, T: () => '', placeName: () => '', conName: () => '', setTimeout() {}, az0: 0, alt0: 0, selected: null, EN: false, kids: false });
   vm.runInContext([pick('setLoc'), pick('visit'), pick('focusCon')].join('\n'), c);
   return c;
 }

@@ -7,7 +7,7 @@
 const A = require('../astro.js');
 const O = require('./official-events.js');
 const E = require('./events.js');
-const { CONS } = require('../data.js');
+const { CONS, METEOR_SHOWERS: MS } = require('../data.js');
 const Y = require('./meteor-year.js');
 const R = require('../tsuki/moonrise.js');
 
@@ -16,17 +16,17 @@ const YOBI = '日月火水木金土';
 const PLANET_JP = { mercury: '水星', venus: '金星', mars: '火星', jupiter: '木星', saturn: '土星' };
 
 /* ---------------- 流星群の年によらない情報 ----------------
- * radiant: 放射点のおおよその位置（J2000 の赤経・赤緯、度）。放射点の高さの計算とプラネタリウムの向きに使う
+ * radiant: 放射点のおおよその位置（data.js の METEOR_SHOWERS。名前も同じ所から）。放射点の高さの計算とプラネタリウムの向きに使う
  * parent: 母天体（国立天文台の解説ページで確認できたものだけ） */
 const SHOWERS = {
-  perseids: { name: 'ペルセウス座流星群', page: 'perseids', cons: ['per'], radiant: [48, 58], season: '例年8月中旬（お盆のころ）',
+  perseids: { name: MS.perseids.name, page: 'perseids', cons: ['per'], radiant: MS.perseids.radiant, season: '例年8月中旬（お盆のころ）',
     parent: 'スイフト・タットル彗星（109P/Swift-Tuttle）', naoj: 'https://www.nao.ac.jp/astro/basic/perseid.html', big: true,
     care: '夏の夜なので、虫よけと水分が要ります。',
     feature: '夏休みの時期で夜も寒くなく、毎年安定して多くの流星が見られます。放射点は夕方にはすでに地平線の上にあり、明け方に向かって高くなるので、夜半すぎから空が白み始めるまでが観察しやすい時間帯です。' },
-  geminids: { name: 'ふたご座流星群', page: 'geminids', cons: ['gem'], radiant: [112, 33], season: '例年12月中旬',
+  geminids: { name: MS.geminids.name, page: 'geminids', cons: ['gem'], radiant: MS.geminids.radiant, season: '例年12月中旬',
     parent: '小惑星フェートン（3200 Phaethon）。過去に彗星活動をしたことのある小惑星と考えられています', naoj: 'https://www.nao.ac.jp/astro/basic/geminid.html', big: true,
     feature: '年間で最も多くの流星が見られる流星群のひとつです。放射点はほぼ一晩中空にあるので、夕方から明け方まで流れ星を見るチャンスがあります。一年で最も寒い時期なので、防寒が要ります。' },
-  quadrantids: { name: 'しぶんぎ座流星群', page: 'quadrantids', cons: ['boo', 'dra'], radiant: [230, 49], season: '例年1月上旬（年明けすぐ）',
+  quadrantids: { name: MS.quadrantids.name, page: 'quadrantids', cons: ['boo', 'dra'], radiant: MS.quadrantids.radiant, season: '例年1月上旬（年明けすぐ）',
     parent: '諸説あり、まだ確定していません。近年は小惑星 2003 EH1 が有力視されています', naoj: 'https://www.nao.ac.jp/astro/basic/quadrantid.html', big: true,
     care: '明け方は冷えこむので、手袋・帽子・ひざ掛けなどで防寒をしっかりと。',
     feature: '三大流星群のひとつですが、活動が活発な期間が短く、年によって流星数が大きく変わります。名前の「しぶんぎ座」はいまは使われていない星座の名前で、放射点はうしかい座とりゅう座の境界付近にあります。放射点は夜半すぎに高くなり、夜明け前が見ごろです。' },
