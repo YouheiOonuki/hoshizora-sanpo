@@ -486,7 +486,7 @@ function drawDirections(f,sinA0,cosA0){
 function setRadiant(ra,dec){
   const [r,d]=prec(ra*DEG,dec*DEG), near=(a,b)=>Math.abs(a-b)<0.01;
   const shower=Object.values(METEOR_SHOWERS).find(s=>near(s.radiant[0],ra)&&near(s.radiant[1],dec))||null;
-  const el=document.createElement('span'); el.id='pRadiant'; el.style.cssText='display:block;width:max-content;max-width:calc(100vw - 28px)';
+  const el=document.createElement('span'); el.id='pRadiant';
   $('pWhere').after(el);
   radiant={raRad:r,sinD:Math.sin(d),cosD:Math.cos(d),shower,el,boxes:[],side:0};
 }
@@ -495,12 +495,22 @@ function radiantAltAz(ms){
   return altAz(radiant.sinD,radiant.cosD,radiant.raRad,lstRad(ms,loc.lon),Math.sin(loc.lat*DEG),Math.cos(loc.lat*DEG));
 }
 function faceRadiant(ms){ const [a,z]=radiantAltAz(ms); az0=z; alt0=clamp(a,defaultAlt()*0.8,70*DEG); }
+/** 次に地平線（高度 0。大気の屈折は入れない）から昇る時刻。1 日のうちに昇り沈みする場所でだけ使う */
+function radiantRise(ms){
+  const H0=-Math.acos(-Math.tan(loc.lat*DEG)*radiant.sinD/radiant.cosD);
+  return ms+norm(H0-(lstRad(ms,loc.lon)-radiant.raRad))/TAU*86400000/1.00273790935;   // 恒星時は 1 日に 1.0027… 回まわる
+}
+/** 昇る時刻の字と、日が替わるか。分は切り上げる（その時刻に合わせると、もう昇っている） */
+function radiantRiseText(ms){
+  const at=Math.ceil(radiantRise(ms)/60000)*60000, a=localParts(at,loc.tz);
+  return [`${+a.hour}:${a.minute}`,a.day!==localParts(ms,loc.tz).day];
+}
 /** 地平線の下にあるときの 1 行。地平線の上なら空 */
 function radiantNote(ms){
   if(radiantAltAz(ms)[0]>=0) return '';
   if(Math.asin(radiant.sinD)/DEG*(loc.lat<0?-1:1)<=Math.abs(loc.lat)-90) return T('radiantNever',radiantLabel());
   // 時角がマイナス（いちばん低い所を過ぎた後）なら、これから昇る
-  return T(Math.sin(lstRad(ms,loc.lon)-radiant.raRad)<0?'radiantYet':'radiantBelow',radiantLabel());
+  return T(Math.sin(lstRad(ms,loc.lon)-radiant.raRad)<0?'radiantYet':'radiantBelow',radiantLabel(),...radiantRiseText(ms));
 }
 /** 描いた名前の場所（いまの字の大きさ・そろえ方で測る）。放射点の名前をここに重ねない */
 function keepClear(text,x,y){

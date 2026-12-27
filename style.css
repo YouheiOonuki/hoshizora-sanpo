@@ -117,6 +117,11 @@ body:not(.kids) .kd,body.kids .ad{display:none !important;}
 #plate .sub{font-size:12px;color:var(--ink-dim);margin-top:3px;letter-spacing:.05em;
             font-variant-numeric:tabular-nums;line-height:1.55;}
 #plate .sub b{color:var(--ink);font-weight:600;}
+/* 流星群の放射点が地平線の下にあるときの 1 行（look=radiant:）。星や星座の名前の上でも読めるように地を敷く */
+#pRadiant{display:block;width:max-content;max-width:calc(100vw - 28px);box-sizing:border-box;margin:3px 0 0 -8px;padding:2px 8px;
+          border-radius:8px;background:var(--panel);color:var(--ink);
+          word-break:keep-all;overflow-wrap:anywhere;}   /* 折り返しは句読点か空白で。「翌日 0:41 に昇る」の途中で折らない */
+#pRadiant:empty{display:none;}
 
 /* 右上の 2 つ（？と日英の切りかえ）: 押す所は 44 px 四方以上・間 8 px、見える形は前のまま（Q-599）。
    箱の外側を透明の枠にして、色と線（inset の影）は枠の内側だけに塗る。？の見える形は 36×44、日英は高さ 36 */

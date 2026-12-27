@@ -51,17 +51,54 @@ test('カレンダーのリンクの radiant: は、どれも data.js の流星�
 test('放射点の文言が日本語・ひらがな・英語にそろっている', () => {
   const { TEXT } = require('../text.js');
   for (const k of ['ja', 'kana', 'en']) for (const s of ['radiant', 'radiantYet', 'radiantBelow', 'radiantNever']) assert.strictEqual(typeof TEXT[k][s], 'function', `${k}.${s}`);
-  assert.strictEqual(TEXT.ja.radiantYet(TEXT.ja.radiant('しぶんぎ座流星群')), 'しぶんぎ座流星群の放射点は、まだ地平線の下');
+  assert.strictEqual(TEXT.ja.radiantYet(TEXT.ja.radiant('しぶんぎ座流星群'), '0:40', true), 'しぶんぎ座流星群の放射点は、まだ地平線の下。翌日\u00a00:40\u00a0に昇る');
+  assert.doesNotMatch(TEXT.kana.radiantYet('', '0:40', true) + TEXT.kana.radiantBelow('', '0:40', true), /[一-龠]/);
   for (const s of Object.values(METEOR_SHOWERS)) assert.doesNotMatch(s.kana + TEXT.kana.radiant(''), /[一-龠]/);
 });
 
+const vm = require('node:vm'), main = read('main.js').replace(/\r\n/g, '\n');
+const pick = name => new RegExp(`^function ${name}\\([\\s\\S]*?^\\}`, 'm').exec(main)[0];
+
+/** main.js の昇る時刻を、その場所・その時刻で動かす */
+function rise(id, iso, R = METEOR_SHOWERS.quadrantids.radiant) {
+  const D = A.DEG, ms = Date.parse(iso), loc = LOCS.find(x => x.id === id), [r, d] = A.precessor(ms)(R[0] * D, R[1] * D);
+  const c = vm.createContext({ ...A, Intl, loc, EN: false, radiant: { raRad: r, sinD: Math.sin(d), cosD: Math.cos(d) } });
+  vm.runInContext(['localParts', 'radiantAltAz', 'radiantRise', 'radiantRiseText'].map(pick).join('\n') + '\nvar fmtCache={};', c);
+  const at = vm.runInContext(`radiantRise(${ms})`, c);
+  return { at, text: Number.isNaN(at) ? '' : vm.runInContext(`radiantRiseText(${ms}).join()`, c), alt: t => vm.runInContext(`radiantAltAz(${t})[0]`, c) / D };
+}
+
+test('しぶんぎ座流星群の放射点が昇る時刻（2027-01-03 の夜）', () => {
+  // 期待する時刻は、行 Q-2684 に書かれた別の計算（J2000 の位置のまま、屈折なし）
+  for (const [id, want] of [['tokyo', '2027-01-03T22:27+09:00'], ['fukuoka', '2027-01-03T23:28+09:00'], ['naha', '2027-01-04T00:40+09:00']]) {
+    const { at, alt } = rise(id, '2027-01-03T21:00+09:00');
+    assert.ok(Math.abs(at - Date.parse(want)) <= 5 * 60000, `${id} ${new Date(at).toISOString()} / ${want}`);
+    assert.ok(Math.abs(alt(at)) < 0.01 && alt(at - 60000) < 0 && alt(at + 60000) > 0, `${id} 高度 ${alt(at)}`);
+  }
+});
+
+test('昇る時刻は、いつ見ても次に高度 0 を上へ切る時（10 分ごとに探した答えと同じ）', () => {
+  let n = 0;
+  for (const R of Object.values(METEOR_SHOWERS).map(s => s.radiant)) for (const id of ['tokyo', 'naha', 'sydney']) for (let h = 0; h < 24; h += 3) {
+    const t0 = Date.parse('2027-01-03T12:00Z') + h * 3600000, { at, alt } = rise(id, new Date(t0).toISOString(), R);
+    if (alt(t0) >= 0 || Number.isNaN(at)) continue;
+    let t = t0; while (alt(t) < 0 && t < t0 + 90000000) t += 600000;
+    assert.ok(at > t - 600000 && at <= t, `${id} ${R} ${h}`); n++;
+  }
+  assert.ok(n > 20, `${n}`);
+});
+
+test('昇る時刻の字と、日が替わるか', () => {
+  assert.match(rise('tokyo', '2027-01-03T21:00+09:00').text, /^22:\d\d,false$/);
+  assert.match(rise('naha', '2027-01-03T22:00+09:00').text, /^0:\d\d,true$/);
+  assert.match(rise('naha', '2027-01-04T00:10+09:00').text, /^0:\d\d,false$/);
+});
+
 test('地平線の下の 1 行: まだ昇っていない・いまは下・その場所では昇らない・上なら出さない', () => {
-  const vm = require('node:vm'), main = read('main.js').replace(/\r\n/g, '\n');
-  const pick = name => new RegExp(`^function ${name}\\([\\s\\S]*?^\\}`, 'm').exec(main)[0];
   const D = A.DEG, [ra, dec] = METEOR_SHOWERS.quadrantids.radiant.map(x => x * D);
   const note = (id, iso, lat) => {
     const l = LOCS.find(x => x.id === id);
-    const c = vm.createContext({ ...A, loc: { ...l, lat: lat ?? l.lat }, radiant: { raRad: ra, sinD: Math.sin(dec), cosD: Math.cos(dec) }, radiantLabel: () => '', T: k => k });
+    const c = vm.createContext({ ...A, loc: { ...l, lat: lat ?? l.lat }, radiant: { raRad: ra, sinD: Math.sin(dec), cosD: Math.cos(dec) }, radiantLabel: () => '', radiantRiseText: () => [], T: k => k });
     return vm.runInContext(`${pick('radiantAltAz')}\n${pick('radiantNote')}\nradiantNote(${Date.parse(iso)})`, c);
   };
   assert.strictEqual(note('naha', '2027-01-04T00:00+09:00'), 'radiantYet');
