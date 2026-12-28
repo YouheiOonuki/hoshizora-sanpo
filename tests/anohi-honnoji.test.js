@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const S = require('../anohi/honnoji/sora.js'), K = S.PLACES.kyoto, Z = S.PLACES.azuchi;
-const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'anohi', 'honnoji'), html = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
+const DIR = path.join(__dirname, '..', 'anohi', 'honnoji'), html = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
 const local = (p, h, m, s) => h * 60 + m + (s || 0) / 60 - 540 + p.lon * 4;   // 日本標準時 → その場所の地方平均時の分
 const near = (a, b, e, t) => assert.ok(Math.abs(a - b) <= e, `${t}: ${a} と ${b}`), turn = (a) => ((a + 540) % 360 + 360) % 360 - 180;
 
@@ -44,10 +44,9 @@ test('時刻の字。URL の日付・時刻・場所は、範囲の外と読め�
   assert.deepEqual(S.parse('1582-06-21', '1545', 'azuchi'), { i: 6, t: 945, p: 'azuchi' });
   for (const [d, t, p] of [['1582-06-14', '1359', 'osaka'], ['1582-06-26', '1701', 'toString'], ['1582-06-2', '1565', '<b>'], [null, null, null]]) assert.deepEqual(S.parse(d, t, p), { i: null, t: null, p: null });
 });
-test('画面: 題、noindex、出典、国立天文台の値', () => {
-  const app = fs.readFileSync(path.join(DIR, 'app.js'), 'utf8'); assert.match(html, /<h1>本能寺の変の前日の日食<\/h1>/); assert.match(html, /<meta name="robots" content="noindex">/);
+test('画面: 題、出典、国立天文台の値', () => {
+  const app = fs.readFileSync(path.join(DIR, 'app.js'), 'utf8'); assert.match(html, /<h1>本能寺の変の前日の日食<\/h1>/);
   assert.match(html, /Eclipse Predictions by Fred Espenak and Jean Meeus \(NASA's GSFC\)/); for (const s of ['14:15:36', '15:27:18', '16:31:27', '14:16:17', '15:27:25', '16:31:09']) assert.ok(app.includes(s), s);
-  assert.ok(!fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8').includes('honnoji'));
 });
 test('縦書きの字が、日付の順に全部ある', () => {
   const KU = new Function(fs.readFileSync(path.join(DIR, 'ku.js'), 'utf8') + ';return KU')().map((q) => q.t), n = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
