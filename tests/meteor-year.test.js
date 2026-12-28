@@ -64,3 +64,58 @@ test('英語版の流星群ページは変えていない（日本語だけ足�
     assert.ok(!html.includes('月齢'), id);
   }
 });
+
+/* ---- 各地の夜の帯（Q-2697） ---- */
+const near = (ms, iso, min, m) => assert.ok(Math.abs(ms - Date.parse(iso)) <= min * 60000, `${m}: ${new Date(ms).toISOString()} / ${iso}`);
+const bandsOf = (m, id) => Y.nightBands(m, C.SHOWERS[m.shower].radiant, Y.PLACES.find(p => p.id === id));
+const q27 = big.find(m => m.shower === 'quadrantids');
+
+test('場所を渡さない yearCondition は東京で、場所を渡すと変わる', () => {
+  const r = C.SHOWERS.quadrantids.radiant;
+  assert.deepEqual(Y.yearCondition(q27, r), Y.yearCondition(q27, r, Y.TOKYO));
+  assert.ok(Y.yearCondition(q27, r, Y.PLACES.find(p => p.id === 'naha')).radiant.alt < Y.yearCondition(q27, r).radiant.alt - 3);
+});
+
+test('帯の東京の値が、頁の字（10 分に丸めた時刻）と 10 分以内で合う', () => {
+  const b = bandsOf(q27, 'tokyo');
+  near(b.radiant[0].from, '2027-01-03T22:30+09:00', 10, '放射点が昇る');
+  near(b.dark[0].from, '2027-01-03T18:20+09:00', 10, '暗くなる');
+  near(b.dark[0].to, '2027-01-04T05:20+09:00', 10, '明るくなる');
+  near(b.moon[0].from, '2027-01-04T03:50+09:00', 10, '月が昇る');
+});
+
+test('帯の各地: 福岡・那覇の放射点が昇る時刻、札幌は沈まない（radiant.test.js と同じ値）', () => {
+  near(bandsOf(q27, 'fukuoka').radiant.at(-1).from, '2027-01-03T23:28+09:00', 5, '福岡');
+  near(bandsOf(q27, 'naha').radiant.at(-1).from, '2027-01-04T00:40+09:00', 5, '那覇');
+  const s = bandsOf(q27, 'sapporo');
+  assert.deepEqual(s.radiant, [{ from: s.from, to: s.to }]);
+});
+
+test('帯の端は、条件の変わる時刻か、18 時・翌 6 時', () => {
+  let n = 0;
+  for (const m of big) for (const p of Y.PLACES) {
+    const b = Y.nightBands(m, C.SHOWERS[m.shower].radiant, p);
+    assert.equal(b.to - b.from, 12 * 3600000);
+    const up = t => Y.radiantAltAz(C.SHOWERS[m.shower].radiant, t, p).alt > 0;
+    for (const x of b.radiant) {
+      if (x.from > b.from) { assert.ok(up(x.from + 60000) && !up(x.from - 60000), `${m.peak} ${p.name}`); n++; }
+      if (x.to < b.to) { assert.ok(!up(x.to + 60000) && up(x.to - 60000), `${m.peak} ${p.name}`); n++; }
+    }
+    // 1 分ごとに数えた暗い時間と同じ長さ
+    const E = require('../tools/events.js');
+    let min = 0; for (let t = b.from; t < b.to; t += 60000) if (E.sunAlt(t, p) < -18) min++;
+    assert.ok(Math.abs(b.dark.reduce((s, x) => s + x.to - x.from, 0) / 60000 - min) <= 2, `${m.peak} ${p.name} 暗い時間`);
+  }
+  assert.ok(n >= 8, `${n}`);
+});
+
+test('頁の帯: 年ごとに 6 か所が並び、過ぎた年は日付で隠れる', () => {
+  for (const id of ['perseids', 'geminids', 'quadrantids']) {
+    const html = fs.readFileSync(path.join(ROOT, `calendar/${id}.html`), 'utf8');
+    const charts = html.split('<div class="nb">').slice(1).map(x => x.split('</ul>')[0]);
+    const rows = big.filter(m => m.shower === id);
+    assert.equal(charts.length, rows.length, id);
+    for (const c of charts) assert.deepEqual([...c.matchAll(/<li><b>([^<]+)</g)].map(x => x[1]), ['札幌', '仙台', '東京', '大阪', '福岡', '那覇']);
+    for (const m of rows) assert.ok(html.includes(`<div data-date="${m.peak.slice(0, 10)}"><h3>`), m.peak);
+  }
+});
