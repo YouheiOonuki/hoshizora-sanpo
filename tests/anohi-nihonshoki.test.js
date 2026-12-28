@@ -25,12 +25,21 @@ test('693-10-05 は、欠けたまま日が入る。始めと日の入りと、�
   const j = J['693-10-05']; assert.equal(j.setting, true); near(j.start, local(17, 16, 22), 25 / 60, '始め'); near(j.at, local(17, 32, 26), 25 / 60, '日の入り'); near(j.mag, .226, .01, '食分'); near(j.area, .126, .01, '面積'); assert.ok(j.top > j.set);
 });
 test('ほかの 6 件: 食の間に飛鳥が夜の 3 件、昼だが欠けない 2 件（国立天文台は 5 件とも「この地点では見えません」）、食がない 1 件', () => {
-  assert.deepEqual(S.L.map((r) => J[r.iso].kind), ['mieru', 'nashi', 'mieru', 'mieru', 'mieru', 'hiru', 'yoru', 'mieru', 'yoru', 'hiru', 'yoru']);
+  assert.deepEqual(S.L.map((r) => J[r.iso].kind), ['mieru', 'nashi', 'mieru', 'mieru', 'mieru', 'hiru', 'yoru', 'yama', 'yoru', 'hiru', 'yoru']);
   const o = S.sky(at('636-02-12'), 720); assert.equal(o.mag, 0); assert.ok(o.sep > 5, String(o.sep));
 });
-test('ΔT を 3000〜5000 秒で変えても、11 件の分け方は変わらない。693-10-05 は 2850 秒だと日の入りの後の食になる', () => {
-  for (const r of S.L) for (let q = 3000; q <= 5000; q += 250) assert.equal(S.judge(r, q).kind, J[r.iso].kind, r.iso + ' ' + q);
-  assert.equal(S.judge(at('693-10-05'), 2900).kind, 'mieru'); assert.equal(S.judge(at('693-10-05'), 2850).kind, 'yoru');
+test('ΔT を 3000〜5000 秒で変えても、693-10-05 のほかの 10 件の分け方は変わらない', () => {
+  for (const r of S.L) if (r.iso !== '693-10-05') for (let q = 3000; q <= 5000; q += 250) assert.equal(S.judge(r, q).kind, J[r.iso].kind, r.iso + ' ' + q);
+});
+test('693-10-05 の山: 稜線は方位 260.5° で 3.65°。太陽が隠れるのは 17:16、欠け始めは 17:19。ΔT が約 4024 秒より大きいと、隠れる前に欠け始める', () => {
+  const r = at('693-10-05'), j = J[r.iso]; near(S.ridge(260.5), 3.65, .001, '稜線'); assert.equal(S.ridge(250), null); assert.equal(S.ridge(272.1), null);
+  near(j.kakure, 17 * 60 + 16 + 22 / 60, 5 / 60, '隠れる'); near(j.start, 17 * 60 + 19 + 25 / 60, 5 / 60, '欠け始め'); assert.equal(S.sky(r, 1036).hid, false); assert.equal(S.sky(r, 1037).hid, true); assert.equal(S.sky(r, 1050).mag, 0); assert.ok(S.sky(r, 1050).raw > .1);
+  assert.equal(S.judge(r, 4015).kind, 'yama'); assert.equal(S.judge(r, 4035).kind, 'mieru'); assert.equal(S.judge(r, 3837.8).kind, 'yama');
+});
+test('欠けた 4 件・山に隠れるころの 1 件・欠けない 6 件。欠けた 4 件は、食の間の太陽の高さが 16° より上', () => {
+  const n = (f) => S.L.filter((r) => f(J[r.iso])).length; assert.deepEqual([n((j) => j.kind === 'mieru'), n((j) => j.kind === 'yama'), n((j) => !['mieru', 'yama'].includes(j.kind))], [4, 1, 6]);
+  for (const d of Object.keys(NAO)) for (const t of [J[d].start, J[d].top, J[d].end]) assert.ok(S.sky(at(d), t).alt > 16, d);
+  const html = read('index.html').replace(/<[^>]+>/g, ''); assert.ok(html.includes('太陽が欠けたのは4件。1件は太陽が山に隠れるころに欠け始め、6件は欠けない。')); assert.doesNotMatch(html, /11件とも|計算より早い/);
 });
 /* NASA の表の「食の最大」の時刻（TD）と場所 */
 test('ベッセル要素: NASA の表の食の最大の場所で、太陽と月の中心が重なる', () => {

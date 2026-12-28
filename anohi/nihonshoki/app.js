@@ -3,14 +3,14 @@
 (function () {
   const S = window.AnohiNihonshoki, K = window.AnohiShoku, { el, rnd, say, yama, taiyo, tsuki, muki, sunlet, knob } = window.AnohiShokuE, $ = (id) => document.getElementById(id);
   const scene = $('scene'), cv = $('paint'), still = matchMedia('(prefers-reduced-motion: reduce)'), narrow = matchMedia('(max-width:980px)');
-  const INK = '#1b2a24', SHU = '#b3361b', MAKI = { 22: '推古天皇', 23: '舒明天皇', 29: '天武天皇 下', 30: '持統天皇' };
+  const INK = '#1b2a24', SHU = '#b3361b', RAD = Math.PI / 180, MAKI = { 22: '推古天皇', 23: '舒明天皇', 29: '天武天皇 下', 30: '持統天皇' };
   const J = S.L.map((r) => S.judge(r)), seen = (j) => j.kind === 'mieru';
-  const WHY = { yoru: ['飛鳥は', '夜'], hiru: ['昼だが', '欠けない'], nashi: ['日食が', 'ない日'] };
+  const WHY = { yama: ['山に隠れる', 'ころ'], yoru: ['飛鳥は', '夜'], hiru: ['昼だが', '欠けない'], nashi: ['日食が', 'ない日'] };
   const r5 = (v) => Math.round(v / 5) * 5;
   /** 時刻の帯の範囲（分） */
-  const SPAN = S.L.map((r, i) => { const j = J[i]; if (!r.E) return [Math.ceil(j.rise / 30) * 30, Math.floor(j.set / 30) * 30]; if (seen(j)) return [r5(Math.max(j.start, j.rise) - 20), r5(Math.min(j.end + 20, j.set + 20))]; return [Math.max(0, r5(j.at - 90)), r5(j.at + 90)]; });
+  const SPAN = S.L.map((r, i) => { const j = J[i]; if (!r.E) return [Math.ceil(j.rise / 30) * 30, Math.floor(j.set / 30) * 30]; if (j.kind === 'yama') return [r5(j.kakure - 16), Math.floor(j.set / 5) * 5]; if (seen(j)) return [r5(Math.max(j.start, j.rise) - 20), r5(Math.min(j.end + 20, j.set + 20))]; return [Math.max(0, r5(j.at - 90)), r5(j.at + 90)]; });
   const lunar = (r) => `${r.era}${r.lunar[0]}年${r.lunar[1]}月${r.lunar[2]}日`, west = (r) => `${r.y}年${r.m}月${r.d}日`;
-  const first = (k) => Math.round(J[k].at) - (J[k].setting ? 3 : 0);       // 開いた時の時刻。日の入りの食は、太陽がまだ山の上に在る 3 分前
+  const first = (k) => J[k].kind === 'yama' ? Math.floor(J[k].kakure) - 1 : Math.round(J[k].at);   // 開いた時の時刻。山に隠れる日は、隠れる少し前
   const dark = (o) => o.alt < -6 ? '飛鳥は夜' : t > 720 ? '飛鳥は日の入りの後' : '飛鳥は日の出の前';
   function parse(d, t) { const i = Math.max(0, S.L.findIndex((r) => r.iso === d)), m = /^([01]\d|2[0-3])([0-5]\d)$/.exec(t || ''), n = m ? +m[1] * 60 + +m[2] : -1; return { i, t: n >= SPAN[i][0] && n <= SPAN[i][1] ? n : first(i) }; }
   const Q = new URLSearchParams(location.search); let { i, t } = parse(Q.get('d'), Q.get('t'));
@@ -18,8 +18,10 @@
   /* ---- 記事 11 件。山の上が、飛鳥で欠けた日 ---- */
   const tag = (n, c, ...k) => { const e = document.createElement(n); if (c) e.className = c; e.append(...k); return e; };
   function mark(j, r) {                                                    // 1 件の太陽の絵
-    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), R = narrow.matches ? 20 : seen(j) ? 34 : 24, c = R + 3; s.setAttribute('width', c * 2); s.setAttribute('height', c * 2); s.setAttribute('viewBox', `0 0 ${c * 2} ${c * 2}`); s.setAttribute('aria-hidden', 'true');
-    if (seen(j)) sunlet(s, c, c, R, S.sky(r, Math.min(j.at, j.set - .1)));
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), R = narrow.matches ? 20 : seen(j) || j.kind === 'yama' ? 34 : 24, c = R + 3; s.setAttribute('width', c * 2); s.setAttribute('height', c * 2); s.setAttribute('viewBox', `0 0 ${c * 2} ${c * 2}`); s.setAttribute('aria-hidden', 'true');
+    if (j.kind === 'yama') {                                               // 山に半分隠れた、欠けていない太陽
+      sunlet(s, c, c, R, { gap: 9, k: 1, v: 0 }); const g = el('g', narrow.matches ? { transform: `matrix(0 1 1 0 0 0)` } : {}, s); const hill = (a, W, h, fill) => el('path', { d: `M${a - W} ${c * 2 + 2}a${W} ${h} 0 0 1 ${W * 2} 0z`, fill }, g); hill(c * .8, c * 1.35, c, '#5f9a7c'); hill(c * 1.45, c * 1.05, c * .7, '#3f7759');
+    } else if (seen(j)) sunlet(s, c, c, R, S.sky(r, j.at));
     else if (j.kind === 'yoru') el('circle', { cx: c, cy: c, r: R, fill: '#10151f', stroke: '#8e97a8', 'stroke-width': 1.5 }, s);
     else if (j.kind === 'hiru') sunlet(s, c, c, R, { gap: 9, k: 1, v: 0 });
     else el('circle', { cx: c, cy: c, r: R, fill: 'none', stroke: '#e9dccb', 'stroke-width': 2, 'stroke-dasharray': '5 5' }, s);
@@ -38,16 +40,16 @@
     B.length = 0; $('makis').replaceChildren(...Object.keys(MAKI).map((m) => {
       const I = S.L.filter((r) => r.maki === +m).map((r) => r.i), n = I.filter((k) => seen(J[k])).length, sec = tag('section', 'maki'), kei = tag('div', 'kei', hills(I.length, +m)); sec.style.setProperty('--n', I.length);
       for (const k of I) {
-        const r = S.L[k], j = J[k], b = tag('button', 'hi-b' + (j.setting ? ' set' : '')), ten = tag('span', 'ten'), chi = tag('span', 'chi'), hi = tag('span', 'hi', tag('b', '', `${r.y}年`), `${r.m}月${r.d}日`); b.type = 'button';
-        if (seen(j)) ten.append(tag('span', 'p', S.pct(j.mag).slice(0, -1), tag('i', '', '%')), mark(j, r)); else chi.append(mark(j, r), tag('span', '', WHY[j.kind][0], document.createElement('br'), WHY[j.kind][1]));
-        b.setAttribute('aria-label', `${lunar(r)}、${west(r)}。${seen(j) ? `飛鳥で太陽の直径の${S.pct(j.mag)}が欠けた` : WHY[j.kind].join('')}`); b.append(ten, chi, hi);
+        const r = S.L[k], j = J[k], b = tag('button', 'hi-b' + (j.kind === 'yama' ? ' set' : '')), ten = tag('span', 'ten'), chi = tag('span', 'chi'), hi = tag('span', 'hi', tag('b', '', `${r.y}年`), `${r.m}月${r.d}日`); b.type = 'button';
+        if (seen(j)) ten.append(tag('span', 'p', S.pct(j.mag).slice(0, -1), tag('i', '', '%')), mark(j, r)); else { (j.kind === 'yama' ? ten : chi).append(mark(j, r)); chi.append(tag('span', '', WHY[j.kind][0], document.createElement('br'), WHY[j.kind][1])); }
+        b.setAttribute('aria-label', `${lunar(r)}、${west(r)}。${seen(j) ? `飛鳥で太陽の直径の${S.pct(j.mag)}が欠けた` : j.kind === 'yama' ? '太陽が西の山に隠れるころに欠け始めた' : WHY[j.kind].join('')}`); b.append(ten, chi, hi);
         b.addEventListener('click', () => { go(k); $('sora').scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' }); }); kei.append(b); B[k] = b;
       }
-      sec.append(tag('h2', '', tag('b', '', `巻${m}`), tag('span', '', MAKI[m])), kei); sec.setAttribute('aria-label', `巻${m} ${MAKI[m]}、${I.length}件のうち${n}件`); return sec;
+      sec.append(tag('h2', '', tag('b', '', `巻${m}`), tag('span', '', MAKI[m])), kei); sec.setAttribute('aria-label', `巻${m} ${MAKI[m]}、${I.length}件のうち飛鳥で欠けたのは${n}件`); return sec;
     })); press();
   }
   const press = () => B.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
-  $('n-ten').textContent = J.filter(seen).length; $('n-chi').textContent = J.filter((j) => !seen(j)).length;
+  $('n-ten').textContent = J.filter(seen).length; $('n-yama').textContent = J.filter((j) => j.kind === 'yama').length; $('n-chi').textContent = J.filter((j) => !seen(j) && j.kind !== 'yama').length;
 
   /* ---- 空の絵。R は太陽の半径 ---- */
   function size(w, h) { const small = w < 640, R = Math.min(h * .215, w * .175); return { w, h, small, R, cx: w * (small ? .42 : .45), cy: h * (small ? .42 : .41), hy: Math.round(h * .8) }; }
@@ -57,9 +59,9 @@
     const f = alt > 0 ? [DUSK, DAY, Math.min(1, alt / 8)] : [DUSK, NIGHT, Math.min(1, -alt / 14)], g = x.createLinearGradient(0, 0, 0, G.hy); [0, .55, 1].forEach((p, k) => g.addColorStop(p, rgb(mix(f[0][k], f[1][k], f[2])))); x.fillStyle = g; x.fillRect(0, 0, G.w, G.h);
   }
   let back = null, tmp = null;                                                         // 山と建物。空は透明のまま、1 枚だけ描く
-  function ground(G, d) {
+  function ground(G, d, nishi) {
     const { w, h, hy, small } = G, c = document.createElement('canvas'); c.width = w * d; c.height = h * d; const x = c.getContext('2d'); x.scale(d, d); const u = small ? 13 : Math.min(21, h * .042);
-    x.save(); x.beginPath(); x.rect(0, 0, w, hy); x.clip(); yama(x, w, hy + 6, hy - h * .05, small ? 5 : 8, 628, '#7ba38c', '#5b8a72'); yama(x, w, hy + 6, hy - h * .025, small ? 7 : 13, 720, '#4b8265', '#34664c'); x.restore();
+    if (!nishi) { x.save(); x.beginPath(); x.rect(0, 0, w, hy); x.clip(); yama(x, w, hy + 6, hy - h * .05, small ? 5 : 8, 628, '#7ba38c', '#5b8a72'); yama(x, w, hy + 6, hy - h * .025, small ? 7 : 13, 720, '#4b8265', '#34664c'); x.restore(); }
     x.fillStyle = '#6d8a4c'; x.fillRect(0, hy, w, h - hy); const r = rnd(645); r();
     x.strokeStyle = 'rgba(40,66,34,.55)'; x.lineWidth = 1.4; for (let k = 0; k < w * (h - hy) / 420; k++) { const a = r() * w, b = hy + 5 + r() * (h - hy - 6); x.beginPath(); x.moveTo(a - 3, b); x.lineTo(a, b - 5); x.lineTo(a + 3, b); x.stroke(); }
     const roof = (a, b, W, H, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(a - W * .62, b); x.quadraticCurveTo(a - W * .42, b - H * .3, a - W * .34, b - H); x.lineTo(a + W * .34, b - H); x.quadraticCurveTo(a + W * .42, b - H * .3, a + W * .62, b); x.closePath(); x.fill(); };
@@ -74,18 +76,31 @@
     };
     const y = hy + (h - hy) * .42; x.strokeStyle = '#efe9d8'; x.lineWidth = u * .42; x.beginPath(); x.moveTo(w * (small ? .56 : .6), y + u * .5); x.lineTo(w * .995, y + u * .5); x.stroke(); x.strokeStyle = '#4a5257'; x.lineWidth = u * .2; x.beginPath(); x.moveTo(w * (small ? .55 : .595), y + u * .22); x.lineTo(w, y + u * .22); x.stroke();
     tower(w * (small ? .78 : .8), y - u * .1); hall(w * (small ? .94 : .9), y + u * .1, u * 5, true); if (!small) hall(w * .7, y + u * .1, u * 4.2, true);
-    const z = hy + (h - hy) * .62; hall(w * (small ? .2 : .17), z, u * (small ? 7 : 9), false); if (!small) { hall(w * .05, z + u * .7, u * 5, false); hall(w * .31, z + u * .8, u * 6, false); } return { c, w, h, d };
+    const z = hy + (h - hy) * .62; hall(w * (small ? .2 : .17), z, u * (small ? 7 : 9), false); if (!small) { hall(w * .05, z + u * .7, u * 5, false); hall(w * .31, z + u * .8, u * 6, false); } return { c, w, h, d, nishi };
+  }
+  /* 山に隠れる日の空。太陽と稜線を同じ縮尺で描く（太陽の半径 q が 0.27°）。隠れた後の太陽は、山の上に破線で出す */
+  function nishi(x, G, o) {
+    const { w, h, hy, small } = G, q = Math.min(h * .1, w * .11), px = q / o.rs, A0 = 260.5, X = (az) => w * .42 + (az - A0) * px, Y = (deg) => h * .4 - (deg - S.ridge(A0)) * px;
+    const g = { ...G, R: q, cx: Math.max(q * 1.3, Math.min(w * (small ? .6 : .7), X(o.az))), cy: Math.max(q * 1.4, Math.min(h * .69, Y(S.lift(o.alt)))) };
+    if (!o.hid) taiyo(x, g, o);
+    const L = []; for (let a = 0; a <= w + 4; a += 4) L.push([a, Y(S.ridge(Math.max(255, Math.min(271.7, A0 + (a - w * .42) / px))))]);
+    const m = x.createLinearGradient(0, h * .36, 0, hy); m.addColorStop(0, '#3c5f50'); m.addColorStop(1, '#557a5c'); x.fillStyle = m; x.beginPath(); x.moveTo(0, hy + 2); L.forEach((p) => x.lineTo(...p)); x.lineTo(w, hy + 2); x.closePath(); x.fill(); x.strokeStyle = '#2b473b'; x.lineWidth = 2; x.beginPath(); L.forEach((p) => x.lineTo(...p)); x.stroke();
+    say(x, '葛城の山', small ? 14 : 28, hy - 14, small ? 14 : 17, 'left', '#fff', 'rgba(20,45,36,.8)');
+    if (o.hid) {
+      x.save(); x.beginPath(); x.arc(g.cx, g.cy, q, 0, 7); x.fillStyle = 'rgba(255,246,214,.16)'; x.fill(); x.clip(); if (o.raw > 0) { x.fillStyle = 'rgba(12,32,30,.75)'; x.beginPath(); x.arc(g.cx - Math.sin(o.v * RAD) * o.gap * q, g.cy - Math.cos(o.v * RAD) * o.gap * q, o.k * q, 0, 7); x.fill(); } x.restore();
+      x.strokeStyle = '#fff'; x.lineWidth = 2; x.setLineDash([5, 5]); x.beginPath(); x.arc(g.cx, g.cy, q, 0, 7); x.stroke(); x.setLineDash([]);
+    }
   }
   function draw(x, G, d, o) {
-    const { w, h, R, hy, small } = G; if (!back || back.w !== w || back.h !== h || back.d !== d) back = ground(G, d);
+    const { w, h, R, hy, small } = G, west = J[i].kind === 'yama'; if (!back || back.w !== w || back.h !== h || back.d !== d || back.nishi !== west) back = ground(G, d, west);
     heaven(x, G, o.alt); const night = Math.max(0, Math.min(1, -o.alt / 14)), hz = hy - h * .04;
     const far = o.gap >= 3.2, down = far && Math.cos(o.v * Math.PI / 180) < -.5, g = { ...G, cy: Math.max(down ? h * .32 : G.cy, hz - R * (o.alt + .58) / .27) };   // 地平線の近くでは、太陽の半径を物差しに沈んでいく
-    if (o.up) { taiyo(x, g, o); if (!far) tsuki(x, g, o, h); }
+    if (west) nishi(x, G, o); else if (o.up) { taiyo(x, g, o); if (!far) tsuki(x, g, o, h); }
     if (o.alt >= 4) x.drawImage(back.c, 0, 0, w, h);
     else {                                                                 // 夕方と夜は、山と建物だけを暗くする
       tmp = tmp || document.createElement('canvas'); tmp.width = back.c.width; tmp.height = back.c.height; const q = tmp.getContext('2d'); q.drawImage(back.c, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(10,14,32,${(.4 * night + .3 * Math.min(1, (4 - o.alt) / 8)).toFixed(3)})`; q.fillRect(0, 0, tmp.width, tmp.height); x.drawImage(tmp, 0, 0, w, h);
     }
-    if (o.up && far) muki(x, g, o, `月は${o.sep.toFixed(1)}°先`);
+    if (o.up && far && !west) muki(x, g, o, `月は${o.sep.toFixed(1)}°先`);
     if (!o.up) { const f = small ? 17 : 22, cx = G.cx, y = h * .42; say(x, dark(o), cx, y, f * 1.3, 'center', '#fff'); say(x, `太陽は地平線の下${Math.round(-o.alt)}°`, cx, y + f * 1.7, f, 'center', '#fff', null, 400); }
   }
   let G = null, ctx = null, dpr = 1;
@@ -96,11 +111,12 @@
   function strip() {
     const a = $('g-time'), w = a.clientWidth, y = 41, y0 = 58, [A, Z] = SPAN[i], long = Z - A, step = [5, 10, 15, 20, 30, 60].find((s) => long / s <= (w > 420 ? 13 : 9)) || 60, n = Math.floor(long / step), r = Math.min(13, w / (n + 1) * .42), c = S.L[i], j = J[i];
     tx = (v) => r + (v - A) / long * (w - r * 2); const e = $('time'); e.min = A; e.max = Z; e.style.left = r - 8 + 'px'; e.style.width = w - r * 2 + 16 + 'px'; a.textContent = ''; a.setAttribute('viewBox', `0 0 ${w} 92`);
-    for (let k = 0; k <= n; k++) { const v = A + k * step, o = S.sky(c, v); if (o.up) sunlet(a, tx(v), y, r, o); else el('circle', { cx: tx(v), cy: y, r, fill: '#10151f' }, a); }
+    for (let k = 0; k <= n; k++) { const v = A + k * step, o = S.sky(c, v); if (o.hid) el('circle', { cx: tx(v), cy: y, r, fill: '#4b7360' }, a); else if (o.up) sunlet(a, tx(v), y, r, o); else el('circle', { cx: tx(v), cy: y, r, fill: '#10151f' }, a); }
     el('rect', { x: 0, y: y0, width: w, height: 1.5, fill: INK }, a); const near = seen(j) ? tx(j.at) : -999;
     const T = [A, Z]; for (let v = Math.ceil(A / 60) * 60; v <= Z; v += 60) if (tx(v) - tx(A) > 100 && tx(Z) - tx(v) > 100 && (long <= 240 || v % 180 === 0) && Math.abs(tx(v) - near) > 36) T.push(v);
     for (const v of T) { el('rect', { x: tx(v), y: y0, width: 1, height: 5, fill: INK }, a); el('text', { x: v === A ? 0 : v === Z ? w : tx(v), y: y0 + 18, 'text-anchor': v === A ? 'start' : v === Z ? 'end' : 'middle' }, a, S.clock(v)); }
-    if (seen(j)) { el('path', { d: `M${near} ${y0 + 3}l5 8h-10z`, fill: SHU }, a); const s = (j.setting ? '日の入り ' : '最大 ') + S.clock(j.at), m = 62; el('text', { class: 'sh', x: Math.max(m, Math.min(w - m, near)), y: y0 + 33, 'text-anchor': 'middle' }, a, s); }
+    if (seen(j)) { el('path', { d: `M${near} ${y0 + 3}l5 8h-10z`, fill: SHU }, a); const s = '最大 ' + S.clock(j.at), m = 62; el('text', { class: 'sh', x: Math.max(m, Math.min(w - m, near)), y: y0 + 33, 'text-anchor': 'middle' }, a, s); }
+    if (j.kind === 'yama') for (const [v, s, e] of [[j.kakure, '隠れる ', 1], [j.start, '欠け始め ', 0]]) { el('path', { d: `M${tx(v)} ${y0 + 3}l5 8h-10z`, fill: SHU }, a); el('text', { class: 'sh', x: tx(v) + (e ? 5 : -5), y: y0 + 33, 'text-anchor': e ? 'end' : 'start' }, a, s + S.clock(v)); }
     knob(a, 'k-time'); move();
   }
   const move = () => $('k-time').setAttribute('transform', `translate(${tx(t).toFixed(1)} 0)`);
@@ -127,15 +143,15 @@
     const z0 = (lat, lon) => K.bessel(r.E, { lat, lon }, ms, r.dt).z; x.save(); x.scale(d, d); x.fillStyle = 'rgba(28,44,74,.55)';
     for (let a = 0; a < w; a++) { const lon = LON0 + (a + .5) / w * 360; let from = null; for (let b = 0; b <= h; b++) { const dark = b < h && z0(90 - (b + .5) / h * 180, lon) < 0; if (dark && from == null) from = b; if (!dark && from != null) { x.fillRect(a, from, 1, b - from); from = null; } } }
     const [ax, ay] = P(S.ASUKA.lon, S.ASUKA.lat); x.fillStyle = SHU; x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(ax, ay, 5, 0, 7); x.fill(); x.stroke(); say(x, '飛鳥', ax + 9, ay + 5, 15, 'left', SHU, '#fff'); x.restore();
-    c.setAttribute('aria-label', `${west(r)}の日食が見えた地域の世界地図。飛鳥は${seen(j) ? '見えた地域の中' : '見えた地域の外'}。`);
+    c.setAttribute('aria-label', `${west(r)}の日食が見えた地域の世界地図。飛鳥は見えた地域の${seen(j) ? '中' : j.kind === 'yama' ? '端' : '外'}。`);
   }
 
   /* ---- 字 ---- */
   function state(o) {
     const j = J[i], c = S.clock(t); if (!S.L[i].E) return [`${c}、`, '日食はない']; if (!o.up) return [`${c}、`, dark(o)];
-    if (!seen(j)) return [`${c}、`, '太陽は欠けていない']; if (t < j.start) return [`${c}、`, 'まだ欠けていない']; if (t > j.end) return [`${c}、`, '日食は終わっている']; return [`${c}、`, '直径の', S.pct(o.mag), 'が欠けている'];
+    if (o.hid) return [`${c}、`, t < j.start ? '太陽は山のかげ' : '山のかげで太陽が欠けている']; if (!seen(j) && j.kind !== 'yama') return [`${c}、`, '太陽は欠けていない']; if (t < j.start) return [`${c}、`, 'まだ欠けていない']; if (t > j.end) return [`${c}、`, '日食は終わっている']; return [`${c}、`, '直径の', S.pct(o.mag), 'が欠けている'];
   }
-  function more(o) { if (!o.up) return `太陽は地平線の下${Math.round(-o.alt)}°`; const s = `太陽は${S.way(o.az)}、高さ${Math.max(0, Math.round(o.alt))}°`; return o.mag > 0 ? (J[i].setting ? `日の入りには直径の${S.pct(J[i].mag)}　${s}` : `隠れた面積 ${S.pct(o.area)}　${s}`) : `太陽と月の中心の間隔 ${o.sep.toFixed(1)}°　${s}`; }
+  function more(o) { if (!o.up) return `太陽は地平線の下${Math.round(-o.alt)}°`; const s = `太陽は${S.way(o.az)}、高さ${Math.max(0, Math.round(o.alt))}°`; if (J[i].kind === 'yama') return `${S.clock(J[i].kakure)}に山に隠れ、${Math.round(J[i].start) % 60}分に欠け始める`; return o.mag > 0 ? `隠れた面積 ${S.pct(o.area)}　${s}` : `太陽と月の中心の間隔 ${o.sep.toFixed(1)}°　${s}`; }
   function text() {
     const o = S.sky(S.L[i], t), r = S.L[i], s = state(o); draw(ctx, G, dpr, o); move();
     $('date').textContent = lunar(r); $('west').textContent = `巻${r.maki}　${west(r)}`; $('shoku').replaceChildren(tag('span', '', s[0]), tag('span', '', ...(s.length > 2 ? [s[1], tag('i', '', s[2]), s[3]] : [s[1]]))); $('sub').textContent = more(o);
@@ -155,7 +171,7 @@
   /* ---- 下の表。国立天文台の値は「日月食等データベース」の各地予報（2026-12-28 に取得。北緯 34.4736°・東経 135.8206°、ΔT は予測値） ---- */
   const NAO = { '628-04-10': ['9:15', '0.901'], '637-04-01': ['8:13', '0.924'], '680-11-27': ['12:00', '0.855'], '681-11-16': ['9:55', '0.230'], '693-10-05': ['17:32', '0.226'] };
   const hm = (v) => { const s = Math.floor(v + 540 - S.ASUKA.lon * 4 + 1e-6); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, two = (a) => a.filter(Boolean).map((v) => tag('span', '', v));
-  $('kurabe').append(...S.L.map((r, k) => { const j = J[k], a = r.E ? '見えない' : '日食なし', at = j.setting ? '日の入り' : '', th = tag('th', '', west(r)); th.scope = 'row'; return tag('tr', '', th, tag('td', '', ...(seen(j) ? two([hm(j.at), at, '食分 ' + j.mag.toFixed(3)]) : [a])), tag('td', '', ...(NAO[r.iso] ? two([NAO[r.iso][0], at, '食分 ' + NAO[r.iso][1]]) : [a]))); }));
+  $('kurabe').append(...S.L.map((r, k) => { const j = J[k], a = r.E ? '見えない' : '日食なし', at = j.setting ? '日の入り' : '', th = tag('th', '', west(r)); th.scope = 'row'; return tag('tr', '', th, tag('td', '', ...(j.mag ? two([hm(j.at), at, '食分 ' + j.mag.toFixed(3)]) : [a])), tag('td', '', ...(NAO[r.iso] ? two([NAO[r.iso][0], at, '食分 ' + NAO[r.iso][1]]) : [a]))); }));
 
   hyo(); narrow.addEventListener('change', hyo);
   let last = 0; new ResizeObserver(() => { const w = scene.clientWidth * 10000 + scene.clientHeight; if (w !== last && scene.clientWidth > 200) { last = w; build(); } }).observe(scene);

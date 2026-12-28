@@ -5,9 +5,10 @@
      西暦（ユリウス暦）は、国立天文台「日本の暦日データベース」。持統 8 年 9 月 1 日は、論文の表が 694-09-24、データベースが 694-09-25 で、データベースの日を使う
    ・太陽と月の重なりは、NASA の日食の表のベッセル要素と ΔT（../shoku.js）。太陽の高さと方位、食のない日の月は astro.js
    ・時刻は飛鳥の地方平均時の「0 時からの分」。太陽の高さは、大気の屈折を入れない値。日の出入りは、太陽の上の縁が平らな地平線に来る時
+   ・西の稜線（yama.js）を使うのは、欠けたまま日が入る 693-10-05 だけ。ほかの欠けた 4 件は、食の間の太陽の高さが 16°以上ある
    ================================================================= */
 (function (root) {
-  const K = typeof module !== 'undefined' ? require('../shoku.js') : root.AnohiShoku;
+  const K = typeof module !== 'undefined' ? require('../shoku.js') : root.AnohiShoku, Y = typeof module !== 'undefined' ? require('./yama.js') : YAMA, RAD = Math.PI / 180;
   const MIN = 60000, JUL = 3;                                            // 7 世紀は、ユリウス暦の日付に 3 日を足すとグレゴリオ暦
   const ASUKA = { name: '飛鳥', lat: 34.4736, lon: 135.8206 }, RIM = -.85;   // 飛鳥宮跡の付近。RIM は、上の縁が地平線に来る時の中心の高さ（屈折 0.58°と半径 0.27°）
   /* E = https://eclipse.gsfc.nasa.gov/SEcat5/catalog.html の CSV の行。t0 は TD。食がない日は null */
@@ -30,10 +31,20 @@
   const msOf = (r, t) => r.day + (t - ASUKA.lon * 4) * MIN;               // 地方平均時（分）→ 世界時の UNIX ミリ秒
   const look = (r, t, dt = r.dt) => K.look(ASUKA, msOf(r, t), dt);
 
-  /** その時刻の太陽と月。raw は地平線を見ない食分。mag と area は、太陽が地平線の下にある時は 0 */
+  /** 稜線の高さ（度）。表の外の方位は null */
+  function ridge(az) { const q = (az - Y.a0) / Y.step, n = Math.floor(q), f = q - n; return q < 0 || n + 1 >= Y.deg.length ? null : Y.deg[n] * (1 - f) + Y.deg[n + 1] * f; }
+  /** 大気の屈折を入れた見かけの高さ */
+  const lift = (h) => h + 1.02 / Math.tan((h + 10.3 / (h + 5.11)) * RAD) / 60;
+  /** 太陽の円が、全部稜線の下に在るか */
+  function hidden(o) {
+    if (o.alt > 6 || ridge(o.az - .5) == null || ridge(o.az + .5) == null) return false;
+    for (let k = -80; k <= 80; k += 4) if (lift(o.alt + o.rs * Math.cos(k * RAD)) > ridge(o.az + o.rs * Math.sin(k * RAD) / Math.cos(o.alt * RAD))) return false; return true;
+  }
+
+  /** その時刻の太陽と月。raw は地平線と山を見ない食分。mag と area は、太陽が地平線の下か山のかげ（hid）に在る時は 0 */
   function sky(r, t, dt = r.dt) {
-    const o = look(r, t, dt), e = r.E ? K.bessel(r.E, ASUKA, msOf(r, t), dt) : { gap: o.sep / o.rs, k: o.rm / o.rs, v: o.v, mag: 0 }, up = o.alt > RIM;
-    return { t, up, alt: o.alt, az: o.az, gap: e.gap, k: e.k, v: e.v, sep: e.gap * o.rs, raw: e.mag, mag: up ? Math.max(0, e.mag) : 0, area: up ? K.area(e.gap, e.k) : 0 };
+    const o = look(r, t, dt), e = r.E ? K.bessel(r.E, ASUKA, msOf(r, t), dt) : { gap: o.sep / o.rs, k: o.rm / o.rs, v: o.v, mag: 0 }, up = o.alt > RIM, hid = up && hidden(o), on = up && !hid;
+    return { t, up, hid, alt: o.alt, az: o.az, rs: o.rs, gap: e.gap, k: e.k, v: e.v, sep: e.gap * o.rs, raw: e.mag, mag: on ? Math.max(0, e.mag) : 0, area: on ? K.area(e.gap, e.k) : 0 };
   }
   const cut = (f, a, b) => { while (Math.abs(b - a) > 1e-3) { const c = (a + b) / 2; if (f(c)) b = c; else a = c; } return b; };   // f が偽の a と真の b の境
   /** 日の出と日の入り */
@@ -43,7 +54,8 @@
     const g = (q) => Math.hypot(...[r.E.x, r.E.y].map((c) => c.reduceRight((a, k) => a * q + k, 0))); let b = -1; for (let q = -1; q <= 1; q += 1 / 3600) if (g(q) < g(b)) b = q;
     return (r.E.t0 + b * 3600000 - dt * 1000 - r.day) / MIN + ASUKA.lon * 4;
   }
-  /** kind: mieru = 飛鳥で太陽が欠けた、yoru = 食の間、飛鳥は夜、hiru = 食の間、飛鳥は昼だが欠けない、nashi = 食がない */
+  /** kind: mieru = 飛鳥で太陽が欠けた、yama = 太陽が西の山に全部隠れてから（kakure）欠け始めた、yoru = 食の間、飛鳥は夜、hiru = 食の間、飛鳥は昼だが欠けない、nashi = 食がない。
+      at・mag・area は、平らな地平線での値（国立天文台の値と比べるため） */
   function judge(r, dt = r.dt) {
     const s = sun(r, dt); if (!r.E) return { kind: 'nashi', ...s, at: 720 };
     const w = world(r, dt), raw = (t) => sky(r, t, dt).raw, on = (t) => raw(t) > 0; let top = w - 180;
@@ -52,9 +64,10 @@
     const start = cut(on, top - 150, top), end = cut(on, top + 150, top), a = Math.max(start, s.rise), z = Math.min(end, s.set);
     if (a >= z) return { kind: 'yoru', ...s, at: w };
     const at = Math.min(z, Math.max(a, top)), o = sky(r, at, dt);         // 太陽が地平線の上に在る間で、いちばん欠けた時
-    return { kind: 'mieru', ...s, start, end, top, at, setting: end > s.set, rising: start < s.rise, mag: o.raw, area: K.area(o.gap, o.k) };
+    const kakure = end > s.set ? cut((t) => hidden(look(r, t, dt)), s.set - 60, s.set) : null;
+    return { kind: kakure != null && start >= kakure ? 'yama' : 'mieru', kakure, ...s, start, end, top, at, setting: end > s.set, rising: start < s.rise, mag: o.raw, area: K.area(o.gap, o.k) };
   }
   const clock = (t) => { const n = Math.round(t), h = Math.floor(n / 60) % 24, m = n % 60; return `${h < 12 ? '午前' : '午後'}${h % 12}時${m ? m + '分' : ''}`; };
-  const api = { L, ASUKA, RIM, msOf, look, sky, sun, world, judge, clock, pct: K.pct, way: K.way, area: K.area };
+  const api = { L, ASUKA, RIM, ridge, lift, msOf, look, sky, sun, world, judge, clock, pct: K.pct, way: K.way, area: K.area };
   if (typeof module !== 'undefined') module.exports = api; else root.AnohiNihonshoki = api;
 })(typeof window !== 'undefined' ? window : globalThis);
