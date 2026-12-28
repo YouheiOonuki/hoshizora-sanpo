@@ -118,6 +118,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
   .hi-b .ten,.hi-b.set .ten{flex-direction:row;justify-content:center;align-items:center;gap:8px;padding:0;}
   .hi-b .chi{flex-direction:row;justify-content:flex-start;gap:6px;padding:0 0 0 9px;font-size:13px;white-space:nowrap;}
   .hi-b.set .ten{justify-content:flex-end;}
+  .hi-b.set .ten svg{margin-right:-9%;}
   .hi-b.set .chi{justify-content:flex-start;padding:0 0 0 max(24px,14%);}
   .hi-b .p{font-size:20px;}
   .hi-b[aria-pressed=true]::before{inset:1px 0 1px -6px;}
