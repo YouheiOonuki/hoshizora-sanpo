@@ -1,0 +1,149 @@
+/* 日本書紀の日食の記事と、飛鳥の空。見た目の方針:
+   1. 主役は 11 個の太陽。飛鳥で欠けた日は山の上の空に、欠けない日は山の下の地面に、山に隠れるころに欠け始めた日はその境に置く。3 つの数が、そのまま記事の内わけになる
+   2. 巻ごとに 1 枚の景色。幅の狭い画面では横に倒し、左を空、右を地面にする
+   3. 欠けた所は空の色。朱は、選んだ日と、欠けた長さにだけ使う
+   4. 夜の日は黒い円、昼でも欠けない日は丸い太陽、食がない日は破線の円。字を読まなくても 3 つが違って見える */
+:root{color-scheme:light;--kami:#edf1ea;--sumi:#1b2a24;--usu:#4c5d54;--sen:#bccabf;--shu:#b3361b;--sora:#2f7391;--tsuchi:#3a2c23;--yama:#3f7759;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif;--x:clamp(16px,4.4vw,72px);}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--kami);color:var(--sumi);font:400 16px/1.65 var(--f);}
+a{color:inherit;text-underline-offset:3px;}
+p{margin:0;}
+[hidden]{display:none !important;}
+:focus-visible{outline:3px solid var(--sumi);outline-offset:3px;}
+.nw,.date b,.date span{white-space:nowrap;}
+.bar{padding:0 var(--x);}
+.bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;}
+.ttl{padding:0 var(--x) 4px;}
+.ttl h1{margin:0;font-size:22px;line-height:1.4;}
+.lead{padding:0 var(--x) 14px;font-size:16px;line-height:1.6;}
+
+/* 記事 11 件 */
+.hyo{padding:0 var(--x);display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 12px;}
+.jiku{display:grid;grid-template-rows:62px 118px 104px 104px 56px;font-size:14px;line-height:1.45;font-weight:700;}
+.jiku span{display:flex;flex-direction:column;justify-content:center;}
+.jiku i{font-style:normal;}
+.jiku s{text-decoration:none;}
+.jiku b{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;}
+.j-ten{grid-row:2;color:#1f5c77;}
+.j-yama{grid-row:3;color:#2f6148;}
+.j-chi{grid-row:4;color:#5a4032;}
+.makis{display:flex;gap:10px;}
+.maki{flex:var(--n) 1 0;min-width:0;}
+.maki h2{margin:0;height:62px;padding-bottom:8px;display:flex;flex-direction:column;justify-content:flex-end;font-size:16px;line-height:1.3;}
+.maki h2 span{font-weight:400;font-size:14px;white-space:nowrap;}
+.kei{position:relative;display:flex;}
+.kei>svg{position:absolute;left:0;top:0;width:100%;height:326px;display:block;}
+.hi-b{position:relative;flex:1 1 0;min-width:0;display:grid;grid-template-rows:176px 150px 56px;padding:0;border:0;background:none;color:#fff;font:400 14px/1.35 var(--f);text-align:center;cursor:pointer;}
+.hi-b .ten,.hi-b .chi{position:relative;display:flex;flex-direction:column;align-items:center;}
+.hi-b .ten{justify-content:flex-start;padding-top:14px;}
+.hi-b .chi{justify-content:center;gap:7px;padding-top:14px;}
+.hi-b svg{display:block;overflow:visible;max-width:calc(100% - 6px);height:auto;}
+.hi-b .p{font-size:22px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;}
+.hi-b .p i{font-style:normal;font-size:15px;}
+.hi-b .hi{padding-top:8px;color:var(--sumi);font-size:14px;line-height:1.4;white-space:nowrap;}
+.hi-b .hi b{display:block;}
+.hi-b.set .ten{justify-content:flex-end;padding:0;}
+.hi-b.set .chi{justify-content:flex-start;padding-top:62px;}
+.hi-b[aria-pressed=true]::before{content:"";position:absolute;inset:0;border:3px solid var(--shu);background:rgba(255,255,255,.1);pointer-events:none;}
+.hi-b[aria-pressed=true] .hi b{color:var(--shu);}
+.hi-b:hover .hi b{text-decoration:underline;text-underline-offset:3px;}
+.hi-b:focus-visible{outline-offset:-3px;z-index:1;}
+
+/* 選んだ日の空 */
+.sora{margin-top:24px;scroll-margin-top:8px;}
+.scene{position:relative;height:clamp(350px,calc(100vh - 330px),560px);overflow:hidden;}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.sora{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);}
+.scene{grid-column:1/-1;}
+.panel{padding:10px 24px 0 var(--x);}
+.date b{font-size:clamp(26px,2.8vw,34px);line-height:1.3;font-variant-numeric:tabular-nums;margin-right:12px;}
+.date span,.sub{font-size:15px;}
+.shoku{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;}
+.shoku span{display:inline-block;}
+.shoku i{font-style:normal;color:var(--shu);font-size:26px;margin:0 2px;}
+.panel h2,.chizu h2{margin:6px 0 0;font-size:15px;line-height:1.4;}
+.strip{position:relative;height:92px;touch-action:pan-y;}
+.strip svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.strip text{font:400 13px var(--f);fill:var(--usu);}
+.strip text.sh{fill:var(--shu);font-weight:700;}
+.strip input{appearance:none;-webkit-appearance:none;position:absolute;left:-8px;top:0;width:calc(100% + 16px);height:58px;margin:0;opacity:0;cursor:ew-resize;}
+.strip input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:58px;}
+.strip input::-moz-range-thumb{width:16px;height:58px;border:0;}
+.strip:has(input:focus-visible){outline:3px solid var(--sumi);outline-offset:4px;}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.acts button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:6px 16px;border:2px solid var(--sumi);border-radius:4px;background:transparent;color:var(--sumi);font:700 16px/1.3 var(--f);cursor:pointer;}
+.acts button:disabled{opacity:.4;cursor:default;}
+.acts .main{background:var(--sumi);color:var(--kami);}
+.msg:empty{display:none;}
+.msg{margin-top:4px;font-size:15px;overflow-wrap:anywhere;}
+.chizu{padding:10px var(--x) 0 0;}
+.chizu canvas{display:block;width:100%;aspect-ratio:2/1;margin-top:6px;}
+.hanrei{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;line-height:1.5;}
+.hanrei i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1px solid var(--usu);}
+.k1{background:#f0cf74;}
+.k2{background:#dd8a2e;}
+.k3{background:#50627a;}
+.cap{margin-top:6px;font-size:14px;line-height:1.5;color:var(--usu);}
+
+table{border-collapse:collapse;width:100%;max-width:720px;font-variant-numeric:tabular-nums;}
+th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--sen);vertical-align:top;font-weight:400;}
+thead th{font-size:15px;color:var(--usu);}
+tbody th{white-space:nowrap;}
+td span{display:inline-block;margin-right:12px;white-space:nowrap;}
+.notes{padding:20px var(--x) 32px;max-width:1080px;}
+.notes h2{font-size:20px;margin:24px 0 8px;}
+.notes ul{margin:0;padding-left:1.2em;font-size:15px;}
+.notes li{margin:0 0 6px;}
+footer{padding:12px var(--x) 28px;border-top:1px solid var(--sen);}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
+footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
+
+/* 幅の狭い画面: 1 件が 1 行。左から日付・空・地面 */
+@media (max-width:980px){
+  .hyo{display:block;}
+  .jiku{display:flex;justify-content:flex-end;gap:14px;padding-bottom:4px;}
+  .jiku span{flex-direction:row;justify-content:flex-start;align-items:baseline;gap:5px;white-space:nowrap;}
+  .jiku s,.jiku br{display:none;}
+  .jiku{font-size:13px;}
+  .jiku b{font-size:24px;}
+  .makis{display:block;}
+  .maki{margin-bottom:10px;}
+  .maki h2{height:auto;padding:4px 0;flex-direction:row;justify-content:flex-start;align-items:baseline;gap:10px;}
+  .kei{display:block;}
+  .kei>svg{left:112px;width:calc(100% - 112px);height:100%;}
+  .hi-b{width:100%;height:64px;grid-template-rows:none;grid-template-columns:112px 1fr 1fr;text-align:left;}
+  .hi-b .hi{order:-1;padding:0;align-self:center;font-size:13px;}
+  .hi-b .hi b{font-size:15px;}
+  .hi-b .ten,.hi-b.set .ten{flex-direction:row;justify-content:center;align-items:center;gap:8px;padding:0;}
+  .hi-b .chi{flex-direction:row;justify-content:flex-start;gap:6px;padding:0 0 0 9px;font-size:13px;white-space:nowrap;}
+  .hi-b.set .ten{justify-content:flex-end;}
+  .hi-b.set .ten svg{margin-right:-9%;}
+  .hi-b.set .chi{justify-content:flex-start;padding:0 0 0 max(24px,14%);}
+  .hi-b .p{font-size:20px;}
+  .hi-b[aria-pressed=true]::before{inset:1px 0 1px -6px;}
+  .sora{display:block;}
+  .panel{padding:10px var(--x) 0;}
+  .chizu{padding:14px var(--x) 0;}
+}
+@media (max-width:640px){
+  .ttl h1{font-size:20px;}
+  .scene{height:clamp(320px,44vh,400px);}
+  .date b{font-size:25px;margin-right:8px;}
+  .date span{font-size:14px;}
+  th,td{padding-right:10px;font-size:15px;}
+  tbody th{font-size:14px;}
+  td span{margin-right:6px;}
+  .shoku{font-size:17px;}
+  .shoku i{font-size:22px;margin:0 1px;}
+  .acts button{padding:6px 8px;flex:1 1 40%;}
+}
+@media (max-width:360px){
+  .date b,.date span{white-space:normal;}
+  .hi-b{grid-template-columns:72px 1fr 1.15fr;}
+  .jiku{font-size:12px;gap:8px;}
+  .kei>svg{left:72px;width:calc(100% - 72px);}
+  .hi-b .p{font-size:17px;}
+  th,td{font-size:13px;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;}}
