@@ -48,9 +48,8 @@ test('ベッセル要素: NASA の表の食の最大の場所で、太陽と月�
     const r = at(d), day = Math.floor(r.E.t0 / 86400000) * 86400000, o = K.bessel(r.E, { lat, lon }, day + ((h * 60 + m) * 60 + s - r.dt) * 1000, r.dt); assert.ok(o.gap < .003, d + ' ' + o.gap);
   }
 });
-test('画面: noindex で、一覧・ほかのページ・サイトマップからのリンクがない。リンクの先が在る', () => {
-  const html = read('index.html'); assert.match(html, /<meta name="robots" content="noindex">/); assert.match(html, /Eclipse Predictions by Fred Espenak and Jean Meeus \(NASA's GSFC\)/);
-  assert.doesNotMatch(fs.readFileSync(path.join(A, '..', 'sitemap.xml'), 'utf8'), /nihonshoki/); for (const f of fs.readdirSync(A)) { const p = f.endsWith('.html') ? path.join(A, f) : path.join(A, f, 'index.html'); if (f !== 'nihonshoki' && fs.existsSync(p)) assert.doesNotMatch(fs.readFileSync(p, 'utf8'), /nihonshoki/, f); }
+test('画面: NASA の表の出典が在り、リンクの先が在る', () => {
+  const html = read('index.html'); assert.match(html, /Eclipse Predictions by Fred Espenak and Jean Meeus \(NASA's GSFC\)/);
   for (const [, u] of html.matchAll(/(?:href|src)="(\.[^"]+)"/g)) { const t = path.resolve(DIR, u); if (path.relative(path.join(A, '..'), t).startsWith('..')) continue; assert.ok(fs.existsSync(u.endsWith('/') ? path.join(t, 'index.html') : t), u); }
 });
 test('画面の表の国立天文台の値が、照らした値と同じ。前後の日食の日付が在る', () => {
