@@ -1,0 +1,89 @@
+/* 本能寺の変の前日の日食。見た目の方針:
+   1. 桃山の金の屏風。青い昼の空に、金の雲と、板屋根の町（安土は湖）。紙は白に近い青
+   2. 太陽と月の円の重なりを、絵の中でいちばん大きく描く。欠けた所は空の色、月の外側は破線の円
+   3. 朱は、欠けた長さと、食の最大にだけ使う
+   4. 時刻の帯は 15 分ごとの太陽の形、日付の帯はその日にいちばん欠けた太陽の形。字を読まなくても、欠ける日が 1 日だけだと分かる */
+:root{color-scheme:light;--kami:#eef3f0;--sumi:#12272f;--usu:#4d6067;--sen:#bfcfcd;--shu:#b3361b;--kin:#d9a02b;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif;--x:clamp(16px,4.4vw,72px);}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--kami);color:var(--sumi);font:400 16px/1.65 var(--f);}
+a{color:inherit;text-underline-offset:3px;}
+p{margin:0;}
+:focus-visible{outline:3px solid var(--sumi);outline-offset:3px;}
+.bar{padding:0 var(--x);}
+.bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;}
+.ttl{padding:0 var(--x) 4px;}
+.ttl h1{margin:0;font-size:22px;line-height:1.4;}
+.lead{padding:0 var(--x) 8px;font-size:15px;line-height:1.55;}
+.lead b{font-size:16px;}
+.scene{position:relative;height:clamp(350px,calc(100vh - 440px),600px);overflow:hidden;}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.panel{padding:8px var(--x) 0;}
+.read{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 28px;}
+.nw,.date b,.date span{white-space:nowrap;}
+.date b{font-size:clamp(26px,2.8vw,34px);line-height:1.3;font-variant-numeric:tabular-nums;margin-right:12px;}
+.date span,.sub{font-size:15px;}
+.shoku span{display:inline-block;}
+.shoku{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;}
+.shoku i{font-style:normal;color:var(--shu);font-size:26px;margin:0 2px;}
+.strips{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 40px;margin-top:4px;}
+.strips h2{margin:0;font-size:14px;line-height:1.4;}
+.strip{position:relative;height:92px;touch-action:pan-y;}
+.strip svg,.ichi svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.strip text,.ichi text{font:400 13px var(--f);fill:var(--usu);}
+.strip text.mk,.ichi text.mk{fill:var(--sumi);font-weight:700;}
+.strip text.sh,.ichi text.sh{fill:var(--shu);font-weight:700;}
+.strip input{appearance:none;-webkit-appearance:none;position:absolute;left:-8px;top:0;width:calc(100% + 16px);height:58px;margin:0;opacity:0;cursor:ew-resize;}
+.strip input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:58px;}
+.strip input::-moz-range-thumb{width:16px;height:58px;border:0;}
+.strip:has(input:focus-visible){outline:3px solid var(--sumi);outline-offset:4px;}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:start;}
+.row .acts{margin-top:6px;}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;}
+.two button{word-break:keep-all;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;gap:0 14px;min-height:46px;padding:6px 12px;border:1px solid var(--sumi);border-radius:4px;background:transparent;color:var(--sumi);font:400 15px/1.5 var(--f);text-align:left;cursor:pointer;}
+.two b{font-size:16px;}
+.two button[aria-pressed=true]{background:#f0d48c;box-shadow:inset 0 0 0 1px var(--sumi);}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.acts button,.acts a,.keep button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:46px;padding:6px 16px;border:2px solid var(--sumi);border-radius:4px;background:transparent;color:var(--sumi);font:700 16px/1.3 var(--f);cursor:pointer;}
+.acts button:disabled{opacity:.4;cursor:default;}
+.acts .main{background:var(--sumi);color:var(--kami);margin-left:auto;}
+.card{margin-top:12px;}
+.card img{display:block;width:100%;max-width:640px;height:auto;border:1px solid var(--sen);}
+.msg:empty{display:none;}
+.msg{margin-top:4px;font-size:15px;}
+.kurabe{padding:18px var(--x) 0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px 48px;align-items:start;}
+.kurabe h2{font-size:20px;margin:0 0 6px;}
+.ichi{position:relative;height:190px;}
+.ichi svg{overflow:hidden;}
+.cap{font-size:14px;line-height:1.5;color:var(--usu);}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;}
+th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--sen);vertical-align:top;font-weight:400;}
+thead th{font-size:15px;color:var(--usu);}
+.futatsu td{font-weight:700;}
+.notes{padding:20px var(--x) 32px;max-width:1080px;}
+.notes h2{font-size:20px;margin:24px 0 8px;}
+.notes table{max-width:720px;}
+.notes ul{margin:0;padding-left:1.2em;font-size:15px;}
+.notes li{margin:0 0 6px;}
+.keep{margin-top:16px;font-size:15px;}
+.keep button{word-break:keep-all;overflow-wrap:anywhere;margin-top:6px;font-size:15px;border-width:1px;}
+footer{padding:12px var(--x) 28px;border-top:1px solid var(--sen);}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
+footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
+@media (max-width:1100px){.row{grid-template-columns:minmax(0,1fr);}.row .acts{margin-top:8px;}}
+@media (max-width:760px){.strips{grid-template-columns:minmax(0,1fr);gap:4px;}}
+@media (max-width:640px){
+  .ttl h1{font-size:20px;}
+  .scene{height:clamp(320px,44vh,400px);}
+  .date b{font-size:25px;margin-right:8px;}
+  .date span{font-size:14px;}
+  .shoku{font-size:17px;}
+  .shoku i{font-size:22px;margin:0 1px;}
+  .two button{flex-direction:column;padding:7px 10px;font-size:14px;}
+  .acts button,.acts a{padding:6px 8px;flex:1 1 40%;}
+  .acts .main{margin-left:0;}
+  .kurabe{grid-template-columns:minmax(0,1fr);gap:20px;}
+  .ichi{height:170px;}
+}
+@media (max-width:340px){.date span{white-space:normal;}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;}}
