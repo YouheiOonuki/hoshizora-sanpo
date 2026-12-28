@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja" data-skin="base">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本能寺の変の前日の日食（天正10年6月1日、京都の空）｜ほしぞらさんぽ</title>
+<meta name="description" content="織田信長が本能寺で討たれた日の前の日、天正10年（1582年）6月1日に日食が起きた。京都と安土の空で太陽がどれだけ欠けたかを計算し、時刻と日付を動かして見られます。">
+<link rel="canonical" href="https://yorozu-craft.com/hoshizora-sanpo/anohi/honnoji/">
+<meta property="og:title" content="本能寺の変の前日の日食">
+<meta property="og:description" content="天正10年（1582年）6月1日の日食。京都と安土の空で、太陽がどれだけ欠けたかを時刻ごとに見る。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/honnoji/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/og/honnoji.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="yorozu-craft">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#eef3f0">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/hoshizora-sanpo/manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "本能寺の変の前日の日食",
+ "description": "天正10年（1582年）6月1日の日食。京都と安土の空で、太陽がどれだけ欠けたかを時刻ごとに見る。",
+ "url": "https://yorozu-craft.com/hoshizora-sanpo/anohi/honnoji/",
+ "image": "https://yorozu-craft.com/hoshizora-sanpo/anohi/og/honnoji.jpg",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "All",
+ "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+ "inLanguage": "ja",
+ "isPartOf": { "@type": "WebSite", "name": "ほしぞらさんぽ", "url": "https://yorozu-craft.com/hoshizora-sanpo/" }
+}
+</script>
+<!-- Google AdSense: サイト所有確認の meta だけ -->
+<meta name="google-adsense-account" content="ca-pub-5375267956079717">
+<link rel="stylesheet" href="./honnoji.css">
+<link rel="stylesheet" href="../next.css">
+</head>
+<body>
+<header><nav class="bar" aria-label="上の階層"><a href="../../">ほしぞらさんぽ</a><a href="../">古典に書かれた空の再現</a></nav></header>
+<main>
+  <div class="ttl"><h1>本能寺の変の前日の日食</h1></div>
+  <div class="lead">
+    <p>織田信長が京都の本能寺で討たれたのは、天正10年（1582年）の<span class="nw">旧暦6月2日</span>。</p>
+    <p><b>計算すると、前日の<span class="nw">6月1日</span><span class="nw">午後3時半ごろ</span>、京都の空で<span class="nw">太陽の直径の</span><span class="nw">約6割</span>が欠けていた。</b></p>
+  </div>
+  <div class="scene" id="scene"><canvas id="paint" role="img"></canvas></div>
+
+  <section class="panel" aria-label="場所・時刻・日付">
+    <div class="read" id="live" aria-live="polite">
+      <p class="date"><b id="date"></b><span id="west"></span></p>
+      <p class="shoku" id="shoku"></p>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="strips">
+      <div>
+        <h2 id="h-time">時刻</h2>
+        <div class="strip" id="s-time"><svg id="g-time" aria-hidden="true"></svg><input type="range" id="time" min="840" max="1020" step="1" aria-labelledby="h-time"></div>
+      </div>
+      <div>
+        <h2 id="h-day">旧暦の日付</h2>
+        <div class="strip" id="s-day"><svg id="g-day" aria-hidden="true"></svg><input type="range" id="day" min="0" max="10" step="1" aria-labelledby="h-day"></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="two" role="group" aria-label="場所">
+        <button type="button" id="kyoto"></button>
+        <button type="button" id="azuchi"></button>
+      </div>
+      <div class="acts">
+        <button type="button" id="play">日食を再生</button>
+        <button type="button" id="prev">前の日</button>
+        <button type="button" id="next">次の日</button>
+        <button type="button" id="share" class="main">この空をシェア</button>
+      </div>
+    </div>
+    <div class="card" id="card" hidden>
+      <img id="card-img" width="1200" height="630" alt="">
+      <div class="acts"><a id="card-save" download>画像を保存</a><button type="button" id="card-copy">リンクをコピー</button></div>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
+  <section class="kurabe">
+    <div>
+      <h2>前後の日の太陽と月の位置</h2>
+      <div class="ichi"><svg id="ichi" role="img"></svg></div>
+      <p class="cap">京都の午後3時半。太陽と月の大きさと間隔は同じ縮尺。月は1日に約13°ずつ東へ動く。</p>
+    </div>
+    <div>
+      <h2>京都と安土の比較</h2>
+      <table class="futatsu">
+        <thead><tr><th scope="col">6月1日</th><th scope="col">京都</th><th scope="col">安土</th></tr></thead>
+        <tbody id="futatsu"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>国立天文台の値との比較</h2>
+    <table>
+      <thead><tr><th scope="col">日本標準時</th><th scope="col">このページ</th><th scope="col">国立天文台</th></tr></thead>
+      <tbody id="kurabe"></tbody>
+    </table>
+    <h2>出典と計算</h2>
+    <ul>
+      <li>日付: 国立天文台<a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/caldb.cgi">「日本の暦日データベース」</a>。天正10年6月1日は、ユリウス暦の1582年6月20日、今の暦（グレゴリオ暦）の6月30日。</li>
+      <li>太陽と月の重なり: NASA<a href="https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html">「Five Millennium Catalog of Solar Eclipses」</a>の1582年6月20日の値（ベッセル要素）から計算。Eclipse Predictions by Fred Espenak and Jean Meeus (NASA's GSFC).</li>
+      <li>国立天文台の値: <a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsedb.cgi">「日月食等データベース」</a>の各地予報。京都は北緯35.0167°・東経135.75°、安土は安土城跡の付近の北緯35.156°・東経136.139°。</li>
+      <li>食分は、太陽の直径のうち月に隠れた長さの割合。</li>
+      <li>時刻はその場所の地方時。日本標準時より、京都は3分、安土は約5分進んでいる。</li>
+      <li>昔の地球の自転の遅れ（ΔT）は、NASAの表の127.5秒で計算。国立天文台は140.2秒で、食の時刻の差は30秒以内。</li>
+      <li>この日食は、西アジアから中国を通り日本の南の海に抜ける細い帯の中では皆既日食だった（国立天文台「日月食等データベース」）。</li>
+      <li>絵は上が天頂の方向。太陽と月は実際より大きく描いた。町・湖・山・雲は絵で、天気は計算に入れていない。</li>
+    </ul>
+    <p class="keep">見た日はこの端末のブラウザにだけ保存されます。<br><button type="button" data-reset-storage="hoshizora-sanpo_anohi-honnoji">保存したデータをすべて削除（初期状態に戻す）</button></p>
+    <h2>ほかの句と記録の空</h2>
+    <div class="next">
+      <a href="../nanohana/"><img src="../e/nanohana.webp" width="1000" height="500" alt="" loading="lazy"><span>蕪村『菜の花や』の句の日の空</span></a>
+      <a href="../mochizuki/"><img src="../e/mochizuki.webp" width="1000" height="500" alt="" loading="lazy"><span>藤原道長『望月の歌』の夜の月</span></a>
+      <a href="../meigetsuki/"><img src="../e/meigetsuki.webp" width="1000" height="500" alt="" loading="lazy"><span>1054年の超新星はいつ見えたか</span></a>
+      <a href="../saigyo/"><img src="../e/saigyo.webp" width="1000" height="500" alt="" loading="lazy"><span>西行が亡くなった日の月</span></a>
+      <a href="../sekiheki/"><img src="../e/sekiheki.webp" width="1000" height="500" alt="" loading="lazy"><span>赤壁賦に書かれた月の位置</span></a>
+      <a href="../tosa/"><img src="../e/tosa.webp" width="1000" height="500" alt="" loading="lazy"><span>土佐日記に書かれた月の出入りと地形</span></a>
+    </div>
+    <p class="src">土佐日記の絵: <a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成</p>
+  </section>
+</main>
+<footer><nav><a href="https://yorozu-craft.com/">yorozu-craft トップ</a><a href="../../">プラネタリウム</a><a href="../../tsuki/">月の出入り</a><a href="../../../about.html">運営者情報</a><a href="../../../privacy-policy.html">プライバシーポリシー</a></nav></footer>
+<script src="../../used.js"></script>
+<script src="../../reset-storage.js"></script>
+<script src="../../astro.js"></script>
+<script src="./ku.js"></script>
+<script src="./sora.js"></script>
+<script src="./app.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
