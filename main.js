@@ -595,6 +595,7 @@ function updHud(simMs){
   $('pWhere').textContent=T('where',placeName(loc),T('dirsLong')[d]);
   $('tpNow').textContent=fmt(simMs);
   if(radiant) radiant.el.textContent=radiantNote(simMs);
+  if($('toast').classList.contains('show')) placeToast();   // 上の行の字が替わると高さも変わる
 }
 
 /* ---------------- タップ判定 ---------------- */
@@ -975,8 +976,18 @@ dock.addEventListener('scroll',dockFade,{passive:true}); addEventListener('resiz
 
 /* toast */
 let toastTimer=0;
+/** 知らせを、左上の日時・場所と放射点の行に重ならない高さに置く。重ならない幅では style.css の位置のまま */
+function placeToast(){
+  const t=$('toast'); t.style.top='';
+  const a=t.getBoundingClientRect(); let top=a.top;
+  for(const el of document.querySelectorAll('#plate .sub,#pRadiant')){
+    const p=el.getBoundingClientRect();
+    if(p.height&&p.right>a.left&&p.left<a.right&&p.top<top+a.height&&p.bottom+8>top) top=p.bottom+8;
+  }
+  if(top>a.top) t.style.top=`${t.offsetTop+top-a.top}px`;
+}
 function toast(msg){
-  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  const t=$('toast'); t.textContent=msg; t.classList.add('show'); placeToast();
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),4200);
 }
 
