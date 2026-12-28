@@ -503,7 +503,7 @@ function radiantRise(ms){
 /** 昇る時刻の字と、日が替わるか。分は切り上げる（その時刻に合わせると、もう昇っている） */
 function radiantRiseText(ms){
   const at=Math.ceil(radiantRise(ms)/60000)*60000, a=localParts(at,loc.tz);
-  return [`${+a.hour}:${a.minute}`,a.day!==localParts(ms,loc.tz).day];
+  return [EN?`${+a.hour%12||12}:${a.minute} ${+a.hour<12?'AM':'PM'}`:`${+a.hour}:${a.minute}`,a.day!==localParts(ms,loc.tz).day];
 }
 /** 地平線の下にあるときの 1 行。地平線の上なら空 */
 function radiantNote(ms){
