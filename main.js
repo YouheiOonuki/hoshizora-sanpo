@@ -486,8 +486,8 @@ function drawDirections(f,sinA0,cosA0){
 function setRadiant(ra,dec){
   const [r,d]=prec(ra*DEG,dec*DEG), near=(a,b)=>Math.abs(a-b)<0.01;
   const shower=Object.values(METEOR_SHOWERS).find(s=>near(s.radiant[0],ra)&&near(s.radiant[1],dec))||null;
-  const el=document.createElement('span'); el.id='pRadiant';
-  $('pWhere').after(el);
+  const el=document.createElement('div'); el.id='pRadiant';
+  document.querySelector('#plate .sub').after(el);
   radiant={raRad:r,sinD:Math.sin(d),cosD:Math.cos(d),shower,el,boxes:[],side:0};
 }
 const radiantLabel=()=>T('radiant',radiant.shower&&(EN?radiant.shower.en:kids?radiant.shower.kana:radiant.shower.name));
