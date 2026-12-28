@@ -276,7 +276,7 @@ ${sourceList(O.MOON_PHASES.map(r => r.src), esc)}`;
 <tbody><tr><th>放射点の高さ</th>${cells.join('')}</tr></tbody></table></div>
 <p class="lead">東京で ${p.y}年${p.m}月${p.d}日の0時前後に見たときの計算値（ほしぞらさんぽの計算によるめやす）。放射点が高いほど、たくさんの流星が見えます。</p>`;
   }
-  /** 各地の夜の帯（18 時〜翌 6 時。yorozu-plans Q-2697）。過ぎた年の図は data-date で隠れる */
+  /** 各地の夜の帯（18 時〜翌 6 時。yorozu-plans Q-2697）。見ごろの日を過ぎた図は data-date で隠れる */
   function bandChart(s, e) {
     const all = Y.PLACES.map(p => ({ p, b: Y.nightBands(e.rec, s.radiant, p) })), { from, to } = all[0].b;
     const hm = ms => { const t = Y.jst(Math.ceil(ms / 60000) * 60000);   // 分は切り上げ（プラネタリウムの「昇る」時刻と同じ）
@@ -285,7 +285,7 @@ ${sourceList(O.MOON_PHASES.map(r => r.src), esc)}`;
     const bar = (cls, x, label = '') => `<i class="${cls}" style="left:${pct(x.from)}%;width:${+(pct(x.to) - pct(x.from)).toFixed(2)}%">${label}</i>`;
     const say = (name, xs) => xs.length ? `${name} ${xs.map(x => `${hm(x.from)}〜${hm(x.to)}`).join('と')}` : `${name} なし`;
     const a = Y.jst(from), z = Y.jst(to);
-    return `<div data-date="${e.date}"><h3>${a.y}年${a.m}月${a.d}日の夜〜${z.m === a.m ? '' : z.m + '月'}${z.d}日の明け方</h3>
+    return `<div data-date="${parts(e.rec.view).date}"><h3>${a.y}年${a.m}月${a.d}日の夜〜${z.m === a.m ? '' : z.m + '月'}${z.d}日の明け方</h3>
 <div class="nb">
 <p class="nb-key"><span><i class="nb-dark"></i>空が暗い</span><span><i class="nb-rad"></i>放射点が出ている</span><span><i class="nb-moon"></i>月が出ている</span></p>
 <ul>${all.map(({ p, b }) => `<li><b>${p.name}</b><span class="visually-hidden">${say('空が暗い', b.dark)}、${say('放射点', b.radiant)}、${say('月', b.moon)}</span><span class="nb-t" aria-hidden="true">${b.dark.map(x => bar('nb-dark', x)).join('')}${b.radiant.map(x => bar('nb-rad', x, x.from > from ? hm(x.from) : '')).join('')}${b.moon.map(x => bar('nb-moon', x)).join('')}</span></li>`).join('')}</ul>

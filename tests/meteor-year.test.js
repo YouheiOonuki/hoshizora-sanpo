@@ -116,6 +116,6 @@ test('頁の帯: 年ごとに 6 か所が並び、過ぎた年は日付で隠れ
     const rows = big.filter(m => m.shower === id);
     assert.equal(charts.length, rows.length, id);
     for (const c of charts) assert.deepEqual([...c.matchAll(/<li><b>([^<]+)</g)].map(x => x[1]), ['札幌', '仙台', '東京', '大阪', '福岡', '那覇']);
-    for (const m of rows) assert.ok(html.includes(`<div data-date="${m.peak.slice(0, 10)}"><h3>`), m.peak);
+    for (const m of rows) assert.ok(html.includes(`<div data-date="${m.view.slice(0, 10)}"><h3>`), m.view);
   }
 });
