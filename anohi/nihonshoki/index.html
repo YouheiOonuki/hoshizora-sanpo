@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja" data-skin="base">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>日本書紀の日食の記事11件と、飛鳥の空での見え方｜ほしぞらさんぽ</title>
+<meta name="description" content="日本書紀に日食と書かれた11の日を計算し、飛鳥の空で太陽がどれだけ欠けたかを巻ごとに並べた表。日を選ぶと、その日の空と、日食が見えた地域の地図が開きます。">
+<link rel="canonical" href="https://yorozu-craft.com/hoshizora-sanpo/anohi/nihonshoki/">
+<meta name="theme-color" content="#edf1ea">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/hoshizora-sanpo/manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<!-- Google AdSense: サイト所有確認の meta だけ -->
+<meta name="google-adsense-account" content="ca-pub-5375267956079717">
+<link rel="stylesheet" href="./nihonshoki.css">
+<link rel="stylesheet" href="../next.css">
+</head>
+<body>
+<header><nav class="bar" aria-label="上の階層"><a href="../../">ほしぞらさんぽ</a><a href="../">古典に書かれた空の再現</a></nav></header>
+<main>
+  <div class="ttl"><h1>日本書紀の日食の記事と、飛鳥の空</h1></div>
+  <div class="lead">
+    <p>日本書紀には、日食の記事が<span class="nw">11件ある。</span><b>計算すると、飛鳥の空で太陽が欠けたのは、<span class="nw">そのうち5件。</span></b></p>
+  </div>
+
+  <section class="hyo" aria-label="日食の記事11件">
+    <div class="jiku" aria-hidden="true"><span class="j-ten">飛鳥で<br>欠けた<b id="n-ten"></b></span><span class="j-chi">飛鳥では<br>欠けない<b id="n-chi"></b></span></div>
+    <div class="makis" id="makis"></div>
+  </section>
+
+  <section class="sora" id="sora" aria-label="選んだ日の空">
+    <div class="scene" id="scene"><canvas id="paint" role="img"></canvas></div>
+    <div class="panel">
+      <div class="read" id="live" aria-live="polite">
+        <p class="date"><b id="date"></b><span id="west"></span></p>
+        <p class="shoku" id="shoku"></p>
+        <p class="sub" id="sub"></p>
+      </div>
+      <h2 id="h-time">時刻</h2>
+      <div class="strip" id="s-time"><svg id="g-time" aria-hidden="true"></svg><input type="range" id="time" step="1" aria-labelledby="h-time"></div>
+      <div class="acts">
+        <button type="button" id="prev">前の記事</button>
+        <button type="button" id="next">次の記事</button>
+        <button type="button" id="copy" class="main">この空のリンクをコピー</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+    <div class="chizu" id="chizu">
+      <h2 id="h-chizu"></h2>
+      <canvas id="map" role="img"></canvas>
+      <ul class="hanrei" id="hanrei"><li><i class="k1"></i>一部が欠けた</li><li><i class="k2"></i>直径の半分より多く欠けた</li><li><i class="k3"></i>食が最大の時に夜の地域</li></ul>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>国立天文台の値との比較</h2>
+    <table>
+      <thead><tr><th scope="col">ユリウス暦</th><th scope="col">このページ</th><th scope="col">国立天文台</th></tr></thead>
+      <tbody id="kurabe"></tbody>
+    </table>
+    <p class="cap">飛鳥で最も大きく欠けた時刻（日本標準時）と食分。食分は、太陽の直径のうち月に隠れた長さの割合。</p>
+    <h2>出典と計算</h2>
+    <ul>
+      <li>記事の件数、巻、年月日: 谷川清隆・相馬充<a href="https://www.nao.ac.jp/contents/about/reports/report-naoj/11-34-1.pdf">「七世紀の日本天文学」</a>（国立天文台報 第11巻、2008年、31〜55ページ）の表2。</li>
+      <li>西暦の日付: 国立天文台<a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/caldb.cgi">「日本の暦日データベース」</a>。ユリウス暦で書いた。持統8年9月1日は、論文の表では694年9月24日、データベースでは9月25日で、データベースの日を使った。</li>
+      <li>太陽と月の重なり: NASA<a href="https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html">「Five Millennium Catalog of Solar Eclipses」</a>の値（ベッセル要素）から計算。Eclipse Predictions by Fred Espenak and Jean Meeus (NASA's GSFC).</li>
+      <li>国立天文台の値と、636年の前後の日食: <a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsedb.cgi">「日月食等データベース」</a>。</li>
+      <li>昔の地球の自転の遅れ（ΔT）は、NASAの表の3823〜4449秒で計算。国立天文台は3812〜4415秒。ΔTを3000〜5000秒の間で変えても、飛鳥で欠けたかどうかは11件とも変わらない。693年10月5日は、2900秒より短いと、日の入りの後に欠け始める。</li>
+      <li>場所は、飛鳥宮跡の付近の北緯34.4736°・東経135.8206°。時刻は飛鳥の地方時で、日本標準時より3分進んでいる。</li>
+      <li>日の出と日の入りは、山のない平らな地平線で計算した。飛鳥の西には葛城の山並みがあり、実際に太陽が隠れるのは計算より早い。</li>
+      <li>絵は上が天頂の方向。太陽と月は実際より大きく描いた。建物と山は絵で、天気は計算に入れていない。</li>
+      <li>地図の陸の形: Natural Earth。</li>
+    </ul>
+    <h2>ほかの句と記録の空</h2>
+    <div class="next">
+      <a href="../honnoji/"><img src="../e/honnoji.webp" width="1000" height="500" alt="" loading="lazy"><span>本能寺の変の前日の日食</span></a>
+      <a href="../meigetsuki/"><img src="../e/meigetsuki.webp" width="1000" height="500" alt="" loading="lazy"><span>1054年の超新星はいつ見えたか</span></a>
+      <a href="../mochizuki/"><img src="../e/mochizuki.webp" width="1000" height="500" alt="" loading="lazy"><span>藤原道長『望月の歌』の夜の月</span></a>
+      <a href="../saigyo/"><img src="../e/saigyo.webp" width="1000" height="500" alt="" loading="lazy"><span>西行が亡くなった日の月</span></a>
+      <a href="../nanohana/"><img src="../e/nanohana.webp" width="1000" height="500" alt="" loading="lazy"><span>蕪村『菜の花や』の句の日の空</span></a>
+      <a href="../sekiheki/"><img src="../e/sekiheki.webp" width="1000" height="500" alt="" loading="lazy"><span>赤壁賦に書かれた月の位置</span></a>
+      <a href="../tosa/"><img src="../e/tosa.webp" width="1000" height="500" alt="" loading="lazy"><span>土佐日記に書かれた月の出入りと地形</span></a>
+    </div>
+    <p class="src">土佐日記の絵: <a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成</p>
+  </section>
+</main>
+<footer><nav><a href="https://yorozu-craft.com/">yorozu-craft トップ</a><a href="../../">プラネタリウム</a><a href="../../tsuki/">月の出入り</a><a href="../../../about.html">運営者情報</a><a href="../../../privacy-policy.html">プライバシーポリシー</a></nav></footer>
+<script src="../../used.js"></script>
+<script src="../../astro.js"></script>
+<script src="../shoku.js"></script>
+<script src="../shoku-e.js"></script>
+<script src="./chizu.js"></script>
+<script src="./sora.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -62,6 +62,9 @@
 | `anohi/tosa/`（`sora.js`・`haichi.js`・`ten.js`・`ku.js`・`app.js`・`tosa.css`・`index.html`） | 土佐日記に書かれた月の出入りと地形。旧暦 1 月 8 日は土佐湾の浜と大湊の説の 24 点、20 日は室戸岬の 29 点。`?d=20&p=shirahama` で日と点を渡す。`ten.js` は `python tools/build-tosa.py <標高タイル> <点の表> <出す先>` の生成物で、点ごとの稜線の表と地図の線（地理院タイルの標高タイルを加工。出典を絵と地図の下にいつも置く）。1 月 20 日の、山から出る点と海から出る点の両方を見ると記録に残る（`hoshizora-sanpo_anohi-tosa`）。`ku.js` は `tools/build-ku.py` の生成物 |
 | `anohi/honnoji/`（`sora.js`・`ku.js`・`app.js`・`honnoji.css`・`index.html`） | 本能寺の変の前日の日食。1582-06-20（ユリウス暦。天正 10 年 6 月 1 日）の京都と安土の太陽の欠け方を、午後 2〜5 時（地方時）で動かす。日付は旧暦 5 月 25 日〜6 月 6 日。6 月 1 日の重なりは NASA の日食の表のベッセル要素、ほかの日は `astro.js`。`?d=1582-06-20&t=1531&p=azuchi`。6 月 1 日の欠けた太陽と、食のない日の両方を見ると記録に残る（`hoshizora-sanpo_anohi-honnoji`）。`ku.js` は `tools/build-ku.py` の生成物 |
 | `tests/anohi-honnoji.test.js` | 食の時刻・食分・面積・月の向き・太陽の高さと方位を国立天文台の値と、ベッセル要素を NASA の表の食の最大と照合、前後の日に食がない事、旧暦、URL の日付・時刻・場所 |
+| `anohi/shoku.js`・`anohi/shoku-e.js` | 日食の計算（ベッセル要素、地面から見た太陽と月、面積）と、絵の部品（欠けた太陽、月、山並み、時刻の帯の小さい太陽）。`honnoji/` と `nihonshoki/` が使う |
+| `anohi/nihonshoki/`（`sora.js`・`app.js`・`chizu.js`・`nihonshoki.css`・`index.html`） | 日本書紀の日食の記事 11 件と、飛鳥の空（noindex。一覧とサイトマップには載せていない）。飛鳥で欠けた日・欠けない日を巻ごとに分けて出し、選んだ日の空と、日食が見えた地域の地図を開く。記事の巻と年月日は谷川・相馬 2008 の表 2、食の要素と ΔT は NASA の日食の表。`?d=693-10-05&t=1733`。`chizu.js` は `tools/build-chizu.py` の生成物（Natural Earth） |
+| `tests/anohi-nihonshoki.test.js` | 記事の件数と日付、食の時刻・食分・面積を国立天文台の値と、ベッセル要素を NASA の表の食の最大と照合、ΔT を 3000〜5000 秒で変えた時の分け方、noindex |
 | `tests/anohi-tosa.test.js` | 月の位置を JPL Horizons の値と、稜線の高さを別の式と照合、海か山かの答え、点の表、絵の字と拡大図の重なり、説の日付と人、出典の字、URL の日と点 |
 | `tests/anohi-saigyo.test.js` | 光っている面・高さ・方位を JPL Horizons の値と照合、満月の瞬間、亡くなった時刻と月の出、旧暦と今の暦、URL の日付 |
 | `tests/anohi-sekiheki.test.js` | 月の位置を JPL Horizons の値と、月の出と高さを簡錦松の論文の値と照合、斗・牛からの角度、斗と牛の間に在る日、画面の字の値、空の字の重なりと切れ（全部の日と時刻）、URL の日付と時刻 |
