@@ -113,7 +113,7 @@ body:not(.kids) .kd,body.kids .ad{display:none !important;}
 #plate{position:absolute;top:var(--top);left:14px;right:136px;pointer-events:none;z-index:5;
        text-shadow:0 1px 8px rgba(0,0,0,.8);}
 #plate h1{font-family:var(--serif);font-weight:600;font-size:20px;letter-spacing:.14em;
-          color:var(--gold);margin:0;}
+          color:var(--gold);margin:0;width:max-content;max-width:100%;}
 /* 日時と場所・向き（.sub）と、流星群の放射点が地平線の下にあるときの 1 行（#pRadiant。look=radiant:）。星や星座の名前の上でも読めるように地を敷く */
 #plate .sub,#pRadiant{width:max-content;box-sizing:border-box;margin:3px 0 0 -8px;padding:2px 8px;border-radius:8px;background:var(--panel);
             font-size:12px;letter-spacing:.05em;font-variant-numeric:tabular-nums;line-height:1.55;}

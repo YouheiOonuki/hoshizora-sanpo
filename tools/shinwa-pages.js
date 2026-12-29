@@ -150,7 +150,7 @@ ${srcDetails(['hes', 'hh', 'apo', 'ovm', 'ovf', 'gaz', 'nasa', 'ciaaw'])}`;
 ${subnav('./', 'namae.html')}
 <h2 id="planet">惑星の名前の由来</h2>
 <p>惑星の英語名は IAU（国際天文学連合）が決めた名で、2006 年の決議は惑星を Mercury から Neptune までの 8 つとし、Pluto を準惑星としました。由来は NASA と IAU の惑星系命名作業部会の説明によります。</p>
-<div class="scroll" tabindex="0"><table><thead><tr><th>惑星</th><th>ローマの神</th><th>ギリシャの神</th><th>由来の出典</th></tr></thead><tbody>
+<div class="scroll" tabindex="0"><table class="wakusei"><thead><tr><th>惑星</th><th>ローマの神</th><th>ギリシャの神</th><th>由来の出典</th></tr></thead><tbody>
 ${planets}
 </tbody></table></div>
 <h2>衛星の名前の由来</h2>

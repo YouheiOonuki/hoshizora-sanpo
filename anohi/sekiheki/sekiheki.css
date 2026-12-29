@@ -55,6 +55,7 @@ p{margin:0;}
 .yomi p{margin-bottom:6px;}
 .yomi table,.notes table{border-collapse:collapse;width:100%;}
 .yomi td b{font-size:17px;}
+.yomi td a{display:inline-flex;align-items:center;min-height:28px;}
 .yomi th,.yomi td{text-align:left;padding:10px 20px 10px 0;border-top:1px solid var(--sen);vertical-align:top;font-weight:400;}
 .yomi thead th{border:0;padding-bottom:4px;font-size:15px;color:var(--usu);}
 .notes{padding:20px var(--x) 32px;max-width:1080px;}

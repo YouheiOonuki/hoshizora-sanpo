@@ -8,6 +8,7 @@ const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
 const lerp  = (a,b,t)=>a+(b-a)*t;
 const smooth= (a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const $ = id=>document.getElementById(id);
+const plateTitle = document.querySelector('#plate h1');
 const EN = document.documentElement.lang==='en';
 const ROOT = EN?'../':'./';            // 英語版は en/ に置くので、図鑑・sw.js はひとつ上
 const PLACES = EN?LOCS_WORLD:LOCS;     // 選べる場所
@@ -364,6 +365,9 @@ function render(now){
 
   // 名前
   if(radiant) radiant.boxes=[];
+  const title=plateTitle.getBoundingClientRect();
+  // 左上の題の字に掛かる名前は描かない。left は名前の左の端、y は字の下の線
+  const onTitle=(label,left,y)=>left<title.right+4&&left+ctx.measureText(label).width>title.left-4&&y>title.top&&y-14<title.bottom;
   if(showNames && !quiz){
     if(starF>0.05){
       ctx.font=(kids?'15px ':'13px ')+FONT_M; ctx.textAlign='center';
@@ -371,6 +375,7 @@ function render(now){
         let sx=0,sy=0,n=0;
         for(const i of c.idx){ const s=stars[i]; if(s.vis){sx+=s.sx;sy+=s.sy;n++;} }
         if(n<Math.max(2,c.idx.length*0.4)) continue;
+        if(onTitle(conLabel(c), sx/n-ctx.measureText(conLabel(c)).width/2, sy/n-10)) continue;
         const hot=selected===c;
         ctx.fillStyle=hot?`rgba(240,200,110,${0.95*starF})`:`rgba(240,200,110,${0.62*starF})`;
         ctx.fillText(conLabel(c), sx/n, sy/n - 10);
@@ -382,6 +387,7 @@ function render(now){
         for(const s of stars){
           if(!s.vis||!s.name||s.mag>2.3) continue;
           const label=EN?starLabel(s).split(' (')[0]:s.name.split('（')[0];
+          if(onTitle(label, s.sx+7, s.sy+3)) continue;
           ctx.fillText(label, s.sx+7, s.sy+3);
           if(radiant) keepClear(label, s.sx+7, s.sy+3);
         }
