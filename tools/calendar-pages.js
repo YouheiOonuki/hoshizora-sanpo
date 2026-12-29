@@ -53,7 +53,7 @@ const timeLabel = iso => { const p = parts(iso); return p.hasTime ? `${p.hh}時$
 const isoJst = ms => new Date(ms + JST).toISOString().slice(0, 16) + '+09:00';
 const midnightJst = date => Date.parse(date + 'T00:00:00+09:00');
 /** プラネタリウムへのリンク（calendar/ から見た相対パス） */
-const skyLink = (t, look) => `../?t=${encodeURIComponent(t)}&amp;loc=tokyo${look ? '&amp;look=' + encodeURIComponent(look) : ''}`;
+const skyLink = (t, look, loc = 'tokyo') => `../?t=${encodeURIComponent(t)}&amp;loc=${loc}${look ? '&amp;look=' + encodeURIComponent(look) : ''}`;
 const srcOf = key => O.SRC[key];
 
 /** 満月を見るのによい時刻: 満月の瞬間が夜ならその時刻、昼なら近いほうの夜21時 */
@@ -299,19 +299,31 @@ ${sourceList(O.MOON_PHASES.map(r => r.src), esc)}`;
 <tbody><tr><th>放射点の高さ</th>${cells.join('')}</tr></tbody></table></div>
 <p class="lead">東京で ${p.y}年${p.m}月${p.d}日の0時前後に見たときの計算値（ほしぞらさんぽの計算によるめやす）。放射点が高いほど、たくさんの流星が見えます。</p>`;
   }
-  /** 各地の夜の帯（18 時〜翌 6 時。yorozu-plans Q-2697）。過ぎた年の図は when（data-date）で隠れる */
+  /** 各地の夜の帯（18 時〜翌 6 時。yorozu-plans Q-2697）。過ぎた年の図は when（data-date）で隠れる。
+   * 帯の下は見やすい時間（東京の文と同じ yearCondition の radHigh を、同じ 10 分の丸めで）、場所の名前はその場所の空へのリンク（Q-2704） */
   function bandChart(s, e, when) {
-    const all = Y.PLACES.map(p => ({ p, b: Y.nightBands(e.rec, s.radiant, p) })), { from, to } = all[0].b;
+    const all = Y.PLACES.map(p => ({ p, b: Y.nightBands(e.rec, s.radiant, p), best: Y.yearCondition(e.rec, s.radiant, p).radHigh })), { from, to } = all[0].b;
     const hm = ms => { const t = Y.jst(Math.ceil(ms / 60000) * 60000);   // 分は切り上げ（プラネタリウムの「昇る」時刻と同じ）
       return `${t.h}:${String(t.min).padStart(2, '0')}`; };
     const pct = ms => +((ms - from) / (to - from) * 100).toFixed(2);
     const bar = (cls, x, label = '') => `<i class="${cls}" style="left:${pct(x.from)}%;width:${+(pct(x.to) - pct(x.from)).toFixed(2)}%">${label}</i>`;
     const say = (name, xs) => xs.length ? `${name} ${xs.map(x => `${hm(x.from)}〜${hm(x.to)}`).join('と')}` : `${name} なし`;
+    const hm10 = ms => hm(Math.round(ms / 600000) * 600000);
+    const bestText = xs => xs.map(x => `${hm10(x.from)}〜${hm10(x.to)}`).join('と');
+    /** 見やすい時間の行: 時刻の字は線の始まりの下（右の端では、はみ出さない所まで左へ） */
+    const best = xs => xs.length
+      ? `<span class="nb-b" aria-hidden="true">${xs.map(x => bar('nb-best', x)).join('')}<span style="left:min(${pct(xs[0].from)}%,100% - ${xs.length * 6}em)">${bestText(xs)}</span></span>`
+      : '<span class="nb-b nb-none" aria-hidden="true">見やすい時間なし</span>';
+    /** その場所で見る時刻: 国立天文台の見ごろの時刻。その場所の見やすい時間から外れるときは、いちばん近い端 */
+    const viewAt = xs => {
+      const t = Date.parse(e.view); if (!xs.length || xs.some(x => t >= x.from && t <= x.to)) return e.view;
+      return isoJst(xs.flatMap(x => [x.from, x.to]).sort((p, q) => Math.abs(p - t) - Math.abs(q - t))[0]);
+    };
     const a = Y.jst(from), z = Y.jst(to);
     return `<div${when}><h3>${a.y}年${a.m}月${a.d}日の夜〜${z.m === a.m ? '' : z.m + '月'}${z.d}日の明け方</h3>
 <div class="nb">
-<p class="nb-key"><span><i class="nb-dark"></i>空が暗い</span><span><i class="nb-rad"></i>放射点が出ている</span><span><i class="nb-moon"></i>月が出ている</span></p>
-<ul>${all.map(({ p, b }) => `<li><b>${p.name}</b><span class="visually-hidden">${say('空が暗い', b.dark)}、${say('放射点', b.radiant)}、${say('月', b.moon)}</span><span class="nb-t" aria-hidden="true">${b.dark.map(x => bar('nb-dark', x)).join('')}${b.radiant.map(x => bar('nb-rad', x, x.from > from ? hm(x.from) : '')).join('')}${b.moon.map(x => bar('nb-moon', x)).join('')}</span></li>`).join('')}</ul>
+<p class="nb-key"><span><i class="nb-dark"></i>空が暗い</span><span><i class="nb-rad"></i>放射点が出ている</span><span><i class="nb-moon"></i>月が出ている</span><span><i class="nb-best"></i>見やすい時間</span></p>
+<ul>${all.map(({ p, b, best: xs }) => `<li><a href="${skyLink(viewAt(xs), e.look, p.id)}">${p.name}<span class="visually-hidden">の星空をプラネタリウムで見る</span></a><span class="visually-hidden">${say('空が暗い', b.dark)}、${say('放射点', b.radiant)}、${say('月', b.moon)}、見やすい時間 ${bestText(xs) || 'なし'}</span><span class="nb-t" aria-hidden="true">${b.dark.map(x => bar('nb-dark', x)).join('')}${b.radiant.map(x => bar('nb-rad', x, x.from > from ? hm(x.from) : '')).join('')}${b.moon.map(x => bar('nb-moon', x)).join('')}</span>${best(xs)}</li>`).join('')}</ul>
 <p class="nb-ax" aria-hidden="true">${[18, 20, 22, 0, 2, 4, 6].map(h => `<span>${h}時</span>`).join('')}</p>
 </div></div>`;
   }

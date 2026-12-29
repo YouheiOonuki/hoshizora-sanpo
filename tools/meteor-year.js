@@ -13,9 +13,8 @@ const { LOCS } = require('../data.js');
 
 const DEG = A.DEG, MIN = 60000, HOUR = 3600000, DAY = 86400000, JST = 9 * HOUR;
 const TOKYO = E.TOKYO;
-/* 帯の図の 6 か所。仙台は hoshizora-night の render/prefectures.js の宮城県（県庁）と同じ値、ほかは data.js の LOCS */
-const LOC = id => { const { name, lat, lon } = LOCS.find(l => l.id === id); return { id, name, lat, lon }; };
-const PLACES = [LOC('sapporo'), { id: 'sendai', name: '仙台', lat: 38.27, lon: 140.87 }, LOC('tokyo'), LOC('osaka'), LOC('fukuoka'), LOC('naha')];
+/* 帯の図の 6 か所。プラネタリウムで選べる場所（data.js の LOCS）から */
+const PLACES = ['sapporo', 'sendai', 'tokyo', 'osaka', 'fukuoka', 'naha'].map(id => LOCS.find(l => l.id === id));
 const DARK_SUN = -18, STEP = 5 * MIN;
 
 const jst = ms => { const t = new Date(ms + JST); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), h: t.getUTCHours(), min: t.getUTCMinutes() }; };
