@@ -57,3 +57,14 @@ test('noindex。一覧・サイトマップ・ほかのページからのリン�
   for (const [, u] of html.matchAll(/(?:href|src)="(\.[^"]+)"/g)) { const t = path.resolve(DIR, u); if (path.relative(ROOT, t).startsWith('..')) continue; assert.ok(fs.existsSync(u.endsWith('/') ? path.join(t, 'index.html') : t), u); } assert.ok(fs.existsSync(path.join(ROOT, 'anohi/og/shokunihongi.jpg')));
 });
 test('外へ送らない・保存しない', () => { assert.doesNotMatch(fs.readdirSync(DIR).map(read).join('\n'), /localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon|innerHTML/); });
+test('件数の欄: 72 = 22 + 48 + 2。48 の内訳は 35 と 13 だけで、2 と 14 は別に置く', () => {
+  const K = S.KAZU; assert.equal(K.kaketa + (K.yoru + K.hiru) + K.nashi, 72); assert.match(html, />72件 = 22 \+ 48 \+ 2</); const ul = /<div class="k-shita">[^]*?<ul>([^]*?)<\/ul>/.exec(html)[1];
+  assert.deepEqual([...ul.matchAll(/data-n="(\w+)"/g)].map((m) => m[1]), ['yoru', 'hiru']); assert.match(html, /ほかに、記事なし <b data-n="nai">/);
+});
+test('都の絵の寺は、その年と都に在った物だけ。絵に出る 86 件の全部で確かめる', () => {
+  const w = {}; new Function('window', read('miyako.js'))(w); const M = w.AnohiMiyako, out = {};
+  for (const r of S.L) { const d = M.dirOf(S.sky(r, r.j.at)); for (const id of Object.keys(M.TERA)) if (M.aru(id, r.m0.id, d, r.y)) (out[id] ??= []).push(r.y); }
+  const HAJIME = { motoyakushiji: 698, daikandaiji: 707, yakushiji: 718, yakushijiTo: 730, daianji: 749, daianjiTo: 766, kofukuji: 721, kofukujiTo: 730, daibutsuden: 751, todaijiTo: 764 };
+  assert.deepEqual(Object.keys(M.TERA).sort(), Object.keys(HAJIME).sort()); for (const [id, y] of Object.entries(HAJIME)) { assert.ok(out[id].length, id); assert.ok(Math.min(...out[id]) > y, id); }
+  assert.ok(Math.max(...out.daikandaiji) < 711); for (const r of S.L) if (['kuni', 'nagaoka'].includes(r.m0.id)) for (const d of 'esw') for (const id of Object.keys(M.TERA)) assert.ok(!M.aru(id, r.m0.id, d, r.y));
+});
