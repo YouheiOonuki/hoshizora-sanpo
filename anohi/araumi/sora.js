@@ -68,7 +68,7 @@ function araumiAstro() { return { DEG, norm, sun, moon, lstRad, altAz, precessor
     return {
       day: `1689年${o.m}月${o.d}日`, lunar: o.lunar ? `旧暦7月${o.lunar}日` : '', time: clock(t),
       ans: `この場所・この時刻の計算では、天の川は${dir(s.north)}の地平線から${way}を通り、${dir(s.south)}へ。`,
-      sado: s.over ? (s.over.all ? `佐渡の方位（${w}）では、高さ${span(s.over.lo, s.over.hi)}を通る。` : `佐渡の方位（${w}）の一部で、高さ${Math.max(1, r(s.over.hi))}°までを通る。`) : `佐渡の方位（${w}）には無く、いちばん近い所で${r(s.gap)}°離れている。`,
+      sado: s.over ? (s.over.all ? `佐渡の方向（${w}）では、高さ${span(s.over.lo, s.over.hi)}の所を通る。` : `佐渡の方向（${w}）の一部で、高さ${Math.max(1, r(s.over.hi))}°までの所を通る。`) : `佐渡の方向（${w}）からは、いちばん近い所でも${r(s.gap)}°離れている。`,
       foot: `${r(s.north) % 360}°と${r(s.south) % 360}°`, top: `${r(T)}°（${dir(s.top.az)}）`,
       moon: m.alt > -.833 ? `${dir(m.az)}、高さ${Math.max(0, r(m.alt))}°` : '地平線の下' + (rise ? `（${clock(e.moonrise)}に出る）` : set ? `（${clock(e.moonset)}に沈んだ）` : ''),
     };

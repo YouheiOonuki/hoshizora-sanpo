@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>芭蕉『荒海や』の句の夜の天の川（荒海や佐渡によこたふ天河）｜ほしぞらさんぽ</title>
-<meta name="description" content="芭蕉『おくのほそ道』の「荒海や佐渡によこたふ天河」。詠んだとされる出雲崎・直江津・高田の、1689年の夜の天の川の向きと高さを計算。時刻と日付を動かして、佐渡の方位と比べる。曾良の旅日記の天気も。">
+<meta name="description" content="芭蕉『おくのほそ道』の「荒海や佐渡によこたふ天河」。詠んだとされる出雲崎・直江津・高田の、1689年の夜の天の川の向きと高さを計算。時刻と日付を動かして、佐渡の方向と比べる。曾良の旅日記の天気も。">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://yorozu-craft.com/hoshizora-sanpo/anohi/araumi/">
 <meta property="og:title" content="芭蕉『荒海や』の句の夜の天の川">
-<meta property="og:description" content="「荒海や佐渡によこたふ天河」を詠んだとされる3つの場所と日の、天の川の向きと高さ。時刻と日付を動かして、佐渡の方位と比べる。">
+<meta property="og:description" content="「荒海や佐渡によこたふ天河」を詠んだとされる3つの場所と日の、天の川の向きと高さ。時刻と日付を動かして、佐渡の方向と比べる。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/araumi/">
 <meta property="og:locale" content="ja_JP">
@@ -26,7 +26,7 @@
  "@context": "https://schema.org",
  "@type": "WebApplication",
  "name": "芭蕉『荒海や』の句の夜の天の川",
- "description": "「荒海や佐渡によこたふ天河」を詠んだとされる3つの場所と日の、天の川の向きと高さ。時刻と日付を動かして、佐渡の方位と比べる。",
+ "description": "「荒海や佐渡によこたふ天河」を詠んだとされる3つの場所と日の、天の川の向きと高さ。時刻と日付を動かして、佐渡の方向と比べる。",
  "url": "https://yorozu-craft.com/hoshizora-sanpo/anohi/araumi/",
  "image": "https://yorozu-craft.com/hoshizora-sanpo/anohi/og/araumi.jpg",
  "applicationCategory": "EducationalApplication",
@@ -50,12 +50,11 @@
     <div class="basho" role="group" aria-label="場所と日">
       <button type="button" data-place="izumozaki"><b>出雲崎</b>旧暦7月4日<small>泊まった夜の説</small></button>
       <button type="button" data-place="naoetsu"><b>直江津</b>旧暦7月7日<small>七夕の夜の説</small></button>
-      <button type="button" data-place="takada"><b>高田</b>旧暦7月8日<small>小島1952だけの説</small></button>
+      <button type="button" data-place="takada"><b>高田</b>旧暦7月8日<small>小島吉雄の説</small></button>
     </div>
-    <figure class="e">
+    <div class="e">
       <div class="scene" id="scene"><canvas id="paint" role="img"></canvas></div>
-      <figcaption>佐渡と陸の形: <a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成</figcaption>
-    </figure>
+    </div>
     <div class="read" id="live" aria-live="polite">
       <p class="date"><b id="date"></b><span id="west"></span></p>
       <p class="ans" id="ans"></p>
@@ -72,13 +71,14 @@
     <div class="zu">
       <svg id="zen" viewBox="-106 -106 212 212" role="img"></svg>
       <dl>
-        <dt>天の川が地平線と交わる方位</dt><dd id="foot"></dd>
+        <dt>天の川が地平線と交わる方向</dt><dd id="foot"></dd>
         <dt>天の川のいちばん高い所</dt><dd id="top"></dd>
         <dt>月</dt><dd id="tsuki"></dd>
       </dl>
     </div>
   </div>
   <div class="shita">
+    <p class="moto">佐渡と陸の形: <a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成</p>
     <div class="acts"><button type="button" id="share" class="main">この空をシェア</button></div>
     <div class="card" id="card" hidden>
       <img id="card-img" width="1200" height="630" alt="">
@@ -118,7 +118,7 @@
     <h2>出典と計算</h2>
     <ul>
       <li>天の川は、中心の線（銀河座標の銀緯0°）の向きと高さを計算した。絵の点線がその線。幅・濃淡・暗い筋・帯の中の細かい星は絵で、計算していない。</li>
-      <li>佐渡の方位の幅は、沢崎鼻・弾埼・姫埼の3つの灯台の方位。</li>
+      <li>佐渡の方向の幅は、沢崎鼻・弾埼・姫埼の3つの灯台の方向。</li>
       <li>佐渡と陸の形: 国土地理院の<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成。佐渡の山の高さは、出雲崎では8倍、直江津と高田では約20倍に描いた。出雲崎から見た佐渡の山は、水平線から0.7°の高さ。ほかの陸も実際より高く描いた。</li>
       <li>夜に島影が見えるか、天の川が空の明るさや雲の中で見えるかは計算していない。高田の手前の建物と木も入れていない。</li>
       <li>月は実際より大きく描いた。海・波・町・空の明るさは絵。</li>

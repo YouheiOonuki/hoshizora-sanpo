@@ -105,7 +105,7 @@
     const w = 'M' + L.join('L'); el('path', { d: w, class: 'obi' }); el('path', { d: w, class: 'sen' });
     if (s.moon.alt > 0) { const [cx, cy] = at(s.moon.alt, s.moon.az); el('circle', { cx, cy, r: 4.5, class: 'tsuki' }); el('text', { x: +cx + 7, y: +cy + 5 }, '月'); }
     for (const [n, az] of [['北', 0], ['東', 90], ['南', 180], ['西', 270]]) { const [x, y] = on(R + 14, az); el('text', { x, y: +y + 5, 'text-anchor': 'middle', class: 'hou' }, n); } const mid = (a + b) / 2, [sx, sy] = on(R * .66, mid); el('text', { x: sx, y: +sy + 5, 'text-anchor': 'middle', class: 'ji' }, '佐渡');
-    disc.setAttribute('aria-label', `真上から見た空。天の川は方位${Math.round(s.north) % 360}°から${Math.round(s.south) % 360}°へ`);
+    disc.setAttribute('aria-label', `真上から見た空。天の川は方向${Math.round(s.north) % 360}°から${Math.round(s.south) % 360}°へ`);
   }
 
   /* ---- 画面 ---- */

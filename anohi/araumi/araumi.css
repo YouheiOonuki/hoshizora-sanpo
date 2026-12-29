@@ -8,7 +8,7 @@
 *{box-sizing:border-box;}
 html,body{margin:0;background:var(--kami);color:var(--ji);font:400 16px/1.65 var(--f);}
 a{color:inherit;text-underline-offset:3px;}
-p,figure{margin:0;}
+p{margin:0;}
 [hidden]{display:none !important;}
 :focus-visible{outline:3px solid var(--ji);outline-offset:3px;}
 .bar{padding:0 var(--x);}
@@ -20,7 +20,7 @@ h1{margin:0;padding:0 var(--x) 2px;font-size:22px;line-height:1.4;}
 .scene{position:relative;height:clamp(480px,calc(100vh - 150px),760px);overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;}
 .scene:active{cursor:grabbing;}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
-figcaption{padding:4px 0 0 var(--x);font-size:13px;line-height:1.5;color:var(--usu);}
+.moto{padding-top:10px;font-size:13px;line-height:1.5;color:var(--usu);}
 button{font-family:var(--f);color:var(--ji);cursor:pointer;}
 .basho{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
 .basho button{display:flex;flex-direction:column;align-items:flex-start;min-height:46px;padding:7px 8px;border:1px solid #6d8297;border-radius:4px;background:transparent;font-size:14px;line-height:1.4;text-align:left;}
@@ -97,7 +97,6 @@ footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
   .basho button{padding:5px 8px;font-size:13px;}
   .basho b{font-size:16px;}
   .scene{height:clamp(300px,43vh,460px);}
-  figcaption{line-height:1.35;}
   .read{padding-top:6px;}
   .ans{font-size:18px;line-height:1.45;}
   .date b{display:inline;font-size:17px;margin-right:8px;}

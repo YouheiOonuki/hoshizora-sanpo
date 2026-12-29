@@ -38,8 +38,8 @@ test('旧暦と西暦: 7 月 1 日 = 1689-08-15。4・7・8 日の説の日。�
   assert.equal(S.date(S.L1).iso, '1689-08-15'); assert.deepEqual(Object.values(P).map((p) => [S.date(p.day).iso, S.date(p.day).lunar]), [['1689-08-18', 4], ['1689-08-21', 7], ['1689-08-22', 8]]); assert.equal(S.date(S.L1 - 1).lunar, null); assert.equal(S.date(S.L1 + 12).lunar, null);
 });
 test('答えの字: 開いた時・直江津の午後 8 時・5 月 1 日。どの日と時刻でも「この場所・この時刻の計算では」で始まり、断定の字が無い', () => {
-  const w = (id, d, t) => S.words(P[id], d, t), o = w('izumozaki', P.izumozaki.day, 1260); assert.equal(o.ans, 'この場所・この時刻の計算では、天の川は北北東の地平線から頭の上の近くを通り、南南西へ。'); assert.match(o.sado, /には無く、いちばん近い所で34°/); assert.equal(o.moon, '地平線の下（午後8時25分に沈んだ）');
-  assert.match(w('naoetsu', P.naoetsu.day, 1200).sado, /357〜15°）には無く、いちばん近い所で4°/); assert.match(w('izumozaki', day(5, 1), 1260).sado, /では、高さ10〜15°を通る/);
+  const w = (id, d, t) => S.words(P[id], d, t), o = w('izumozaki', P.izumozaki.day, 1260); assert.equal(o.ans, 'この場所・この時刻の計算では、天の川は北北東の地平線から頭の上の近くを通り、南南西へ。'); assert.match(o.sado, /^佐渡の方向（307〜350°）からは、いちばん近い所でも34°離れている。$/); assert.equal(o.moon, '地平線の下（午後8時25分に沈んだ）');
+  assert.match(w('naoetsu', P.naoetsu.day, 1200).sado, /357〜15°）からは、いちばん近い所でも4°/); assert.match(w('izumozaki', day(5, 1), 1260).sado, /^佐渡の方向（307〜350°）では、高さ10〜15°の所を通る。$/);
   for (const p of Object.values(P)) for (let d = 0; d < S.N; d += 13) { const [a, b] = S.range(p, d); assert.ok(a > 960 && a < 1200 && b > 1680 && b < 1900); for (let t = a; t <= b; t += 47) { const q = S.words(p, d, t); assert.match(q.ans, /^この場所・この時刻の計算では、天の川は/); assert.doesNotMatch(Object.values(q).join(), /NaN|undefined|横たわ|null|見えた|見えない/); } }
 });
 test('URL: 開いた時は出雲崎・7 月 4 日・午後 9 時。壊れた値は開いた時の値、昼の時刻は日の入りへ寄せる', () => {
@@ -49,7 +49,7 @@ test('URL: 開いた時は出雲崎・7 月 4 日・午後 9 時。壊れた値�
 test('ページの字: 論文の題とページ、日記の出どころ、出典。こちらの結論の形・使わないと決めた字が無い', () => {
   assert.match(html, /小島吉雄「奥の細道ところどころ（三）」『語文』4、1951年、26〜31ページ/); assert.match(html, /小島吉雄「奥の細道ところどころ（四）」『語文』6、1952年、42〜48ページ[\s\S]*?見つけた出典はこの1つだけ/); assert.match(html, /『曾良旅日記』（「奥の細道随行日記」）[\s\S]*?山梨県立大学「芭蕉DB」の翻刻/);
   assert.equal((html.match(/横たわら/g) || []).length, 1, '「横たわらない」は、論文の読みとして 1 回だけ'); assert.doesNotMatch(html.replace(/<title>.*/, ''), /発見|初めて|誤り|間違|句会|発句/);
-  assert.match(html, /<\/div>\s*<figcaption>[^\n]*地理院タイル<\/a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成/); assert.match(fs.readFileSync(path.join(DIR, 'app.js'), 'utf8'), /put\(CREDIT/);
+  assert.match(html, /<p class=\"moto\">[^\n]*地理院タイル<\/a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成/); assert.match(fs.readFileSync(path.join(DIR, 'app.js'), 'utf8'), /put\(CREDIT/);
   assert.deepEqual([...html.slice(html.indexOf('class="tenki"')).matchAll(/7月(\d+)日<\/th><td>/g)].map((m) => +m[1]), [3, 4, 5, 6, 7, 8, 9, 10, 11]);
 });
 test('noindex。一覧・サイトマップ・ほかのページからのリンクが無い。リンクと絵の先が在る', () => {
