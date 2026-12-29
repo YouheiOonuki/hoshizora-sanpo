@@ -109,13 +109,65 @@ test('帯の端は、条件の変わる時刻か、18 時・翌 6 時', () => {
   assert.ok(n >= 8, `${n}`);
 });
 
-test('頁の帯: 年ごとに 6 か所が並び、過ぎた年は日付で隠れる', () => {
+test('頁の帯: 過ぎていない年ごとに 6 か所が並び、見ごろの日を持つ', () => {
   for (const id of ['perseids', 'geminids', 'quadrantids']) {
     const html = fs.readFileSync(path.join(ROOT, `calendar/${id}.html`), 'utf8');
     const charts = html.split('<div class="nb">').slice(1).map(x => x.split('</ul>')[0]);
-    const rows = big.filter(m => m.shower === id);
+    const modified = html.match(/"dateModified": "([0-9-]+)"/)[1];
+    const all = big.filter(m => m.shower === id), ahead = all.filter(m => m.view.slice(0, 10) >= modified), rows = ahead.length ? ahead : all.slice(-1);
     assert.equal(charts.length, rows.length, id);
     for (const c of charts) assert.deepEqual([...c.matchAll(/<li><b>([^<]+)</g)].map(x => x[1]), ['札幌', '仙台', '東京', '大阪', '福岡', '那覇']);
-    for (const m of rows) assert.ok(html.includes(`<div data-date="${m.view.slice(0, 10)}"><h3>`), m.view);
+    for (const m of rows) assert.ok(html.includes(`<div data-date="${m.view.slice(0, 10)}"${m === rows.at(-1) ? ' data-last' : ''}><h3>`), m.view);
+  }
+});
+
+/* ---- 見ごろの夜が過ぎた年（Q-2701） ---- */
+const build = BUILT => {
+  const got = {};
+  const { files } = C({ page: o => { got[o.file] = o; return ''; }, esc: String, BASE: '', UPDATED: O.CHECKED, BUILT });
+  assert.ok(files.length > 0);
+  return id => got[`calendar/${id}.html`];
+};
+/** 年を書いてある所ごとの年（「年ごとの月明かりと見ごろ」の表と出典を除く） */
+function years(p) {
+  const all = re => [...p.body.matchAll(re)].map(m => +m[1]);
+  return {
+    title: +p.title.match(/(\d{4})は/)[1], description: +p.description.match(/(\d{4})年/)[1],
+    極大: all(/<b>(\d{4})年[^<]*<\/b> に極大/g), 送り: all(/>(\d{4})年の見ごろの星空をプラネタリウムで見る/g), 送りの先: all(/class="cta"[^>]*href="[^"]*?(\d{4})-/g),
+    方角: all(/>(\d{4})年の見ごろには/g), 帯: all(/<h3>(\d{4})年\d+月\d+日の夜/g), 東京の表: all(/東京で (\d{4})年/g),
+  };
+}
+const same = y => ({ title: y, description: y, 極大: [y], 送り: [y], 送りの先: [y], 方角: [y], 帯: [y], 東京の表: [y] });
+const tipsOf = p => p.body.split('<h2>観察のこつ</h2>')[1].split('<h2>')[0];
+
+test('作る日が 2026-12-29: ふたご座の頁は 2027 年、過ぎた 2026 年は年ごとの表にだけ残る', () => {
+  const at = build('2026-12-29');
+  for (const id of ['geminids', 'quadrantids', 'perseids']) assert.deepEqual(years(at(id)), same(2027), id);
+  const g = at('geminids');
+  assert.equal((tipsOf(g).match(/<ul>/g) || []).length, 1);
+  assert.ok(tipsOf(g).includes('見ごろの時刻にも月が'), '2027 年は月明かりの注意が付く');
+  assert.ok(g.body.includes('<h3>2026年（12月14日') && g.body.includes('<h3>2027年（12月15日'));
+  assert.ok(!g.body.replace(/<h3>2026年（[\s\S]*?<\/p>/, '').replace(/<h2>出典<\/h2>[\s\S]*/, '').includes('2026年'));
+});
+
+test('作る日が 2027-01-05: 次の値がまだ無いしぶんぎ座の頁は、どこも 2027 年のまま', () => {
+  const q = build('2027-01-05')('quadrantids');
+  assert.deepEqual(years(q), same(2027));
+  // 6 か所すべてが data-last（過ぎても隠れない）
+  assert.equal((q.body.match(/data-date="2027-01-04" data-last/g) || []).length, 6);
+});
+
+test('過ぎたかどうかの境目は見ごろの夜の日: 当日は残り、翌日に次の年へ', () => {
+  assert.deepEqual(years(build('2026-12-15')('geminids')).東京の表, [2026, 2027]);
+  assert.equal(years(build('2026-12-15')('geminids')).title, 2026);
+  assert.deepEqual(years(build('2026-12-16')('geminids')), same(2027));
+});
+
+test('一覧の頁も同じ夜を境目にする（「次の流星群」と、隠す日）', () => {
+  for (const id of ['index', 'meteor-showers']) {
+    const next = d => build(d)(id).body.match(/data-next="meteor">([^<]*)</)[1];
+    assert.match(next('2026-12-15'), /ふたご座流星群/, id);
+    assert.match(next('2026-12-29'), /2027年1月4日.*しぶんぎ座流星群/, id);
+    assert.match(build('2026-12-29')(id).body, /data-date="2026-12-15" data-kind="meteor"/, id);
   }
 });

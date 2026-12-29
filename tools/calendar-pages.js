@@ -94,7 +94,7 @@ function allEvents() {
   }
   for (const m of O.METEOR_PEAKS) {
     const s = SHOWERS[m.shower];
-    ev.push({ date: parts(m.peak).date, at: m.peak.length > 10 ? m.peak : null, kind: 'meteor', chip: '流星群', shower: m.shower,
+    ev.push({ date: parts(m.peak).date, until: parts(m.view).date, at: m.peak.length > 10 ? m.peak : null, kind: 'meteor', chip: '流星群', shower: m.shower,
       title: `${s.name}が極大`, sub: `見ごろは${m.best}。${m.rate}。${m.moon}`,
       view: m.view, look: s.radiant ? `radiant:${s.radiant.join(',')}` : `con:${s.cons[0]}`,
       more: s.page ? `${s.page}.html` : `meteor-showers.html#${m.shower}`, src: [m.src], rec: m });
@@ -119,6 +119,8 @@ function allEvents() {
 }
 
 /* ---------------- 部品 ---------------- */
+/** 過ぎたかどうかを見る日（data-date）。流星群は見ごろの夜の日（極大が夕方の年は、見ごろが翌日の未明になる）。この日が今日より前なら過ぎた */
+const endOf = e => e.until || e.date;
 const PAST_SCRIPT = `<script>
 /* 過ぎた日付を隠す（日本時間の今日より前）。すべて隠れた表には data-empty の案内を出し、案内が空なら（月の見出しなど）まるごと隠す */
 (function(){var t=new Date(Date.now()+324e5).toISOString().slice(0,10);
@@ -128,6 +130,10 @@ if(!m){b.classList.add('past');return;}var p=document.createElement('p');p.class
 document.querySelectorAll('[data-next]').forEach(function(s){var k=s.getAttribute('data-next'),e=document.querySelector('[data-kind="'+k+'"]:not(.past)');if(e)s.textContent=e.getAttribute('data-summary');});
 })();
 </script>`;
+/* 三大流星群のページに、これからの年が 2 つ以上並ぶときだけ付ける: 前の年が隠れたら、題の年も次の年にする */
+const TITLE_SCRIPT = `<script>
+(function(){var c=document.querySelector('.mcard:not(.past),.mcard[data-last]');if(c)document.title=document.title.replace(/\\d{4}/,c.getAttribute('data-date').slice(0,4));})();
+</script>`;
 
 function sourceList(keys, esc) {
   const uniq = [...new Set(keys)].filter(Boolean);
@@ -136,7 +142,7 @@ function sourceList(keys, esc) {
 }
 function eventItem(e, esc, { withYear = false } = {}) {
   const summary = `${dayLabel(e.at || e.date, true)}${e.at ? ' ' + timeLabel(e.at) : ''}　${e.title}`;
-  return `<li class="ev ev-${e.kind}" data-date="${e.date}" data-kind="${e.kind}" data-summary="${esc(summary)}">
+  return `<li class="ev ev-${e.kind}" data-date="${endOf(e)}" data-kind="${e.kind}" data-summary="${esc(summary)}">
   <div class="ev-date">${e.dateLabel ? esc(e.dateLabel.replace(/^\d+年/, '')) : dayLabel(e.date, withYear)}${e.at ? `<small>${timeLabel(e.at)}${e.kind === 'meteor' ? 'ごろ' : ''}</small>` : ''}</div>
   <div class="ev-body"><span class="chip">${e.chip}</span> <b>${esc(e.title)}</b>${e.sub ? `<span class="ev-sub">${esc(e.sub)}</span>` : ''}
     <span class="ev-links">${e.view ? `<a href="${skyLink(e.view, e.look)}">この日の星空を見る →</a>` : ''}<a href="./${e.more}">くわしく</a></span></div>
@@ -157,19 +163,20 @@ function subscribeBox() {
 }
 
 /* ---------------- ページ ---------------- */
-/** 三大流星群のページに「年ごとの条件」と「観察のこつ」を足した日（構造化データの dateModified） */
+/** 流星群のページを最後に作り直した日。確認日（UPDATED）と遅いほうを、「次の〜」を選ぶ基準と三大流星群の dateModified に使う */
 const MODIFIED_SHOWERS = '2026-12-29';
-module.exports = function buildCalendar({ page, esc, BASE, UPDATED }) {
+module.exports = function buildCalendar({ page, esc, BASE, UPDATED, BUILT = MODIFIED_SHOWERS }) {
+  const today = [UPDATED, BUILT].sort().at(-1);
   const events = allEvents();
   const files = [];
   // 天文カレンダーは全ページに英語版（en/calendar/、tools/calendar-pages-en.js）がある
-  const add = (file, title, description, body, jsonld, paper) => files.push({ file, html: page({ rel: '../', file, title, description, current: 'calendar/', body: body + PAST_SCRIPT, jsonld, alt: 'en/' + file, paper, src: 'tools/calendar-pages.js' }) });
+  const add = (file, title, description, body, jsonld, { paper, script = '' } = {}) => files.push({ file, html: page({ rel: '../', file, title, description, current: 'calendar/', body: body + PAST_SCRIPT + script, jsonld, alt: 'en/' + file, paper, src: 'tools/calendar-pages.js' }) });
   const crumbs = (label) => `<div class="crumbs"><a href="../">ほしぞらさんぽ</a> ／ <a href="./">天文カレンダー</a> ／ ${esc(label)}</div>`;
   const breadcrumb = (name, file) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'ほしぞらさんぽ', item: BASE },
     { '@type': 'ListItem', position: 2, name: '天文カレンダー', item: BASE + 'calendar/' },
     { '@type': 'ListItem', position: 3, name, item: BASE + file }] });
-  const upcoming = e => e.date >= UPDATED;
+  const upcoming = e => endOf(e) >= today;
   const nextOf = kind => events.find(e => e.kind === kind && upcoming(e));
   const summaryOf = e => e ? `${dayLabel(e.at || e.date)}${e.at ? ' ' + timeLabel(e.at) : ''}　${e.title}` : '';
   const yFrom = O.COVERAGE.from.slice(0, 4), yTo = O.COVERAGE.to.slice(0, 4);
@@ -199,7 +206,7 @@ ${subscribeBox()}
 ${sourceList(inRange.flatMap(e => e.src), esc)}`;
     add('calendar/index.html', `天文カレンダー${yFrom}-${yTo}｜流星群・満月・日食月食・惑星の見ごろ｜ほしぞらさんぽ`,
       `${yFrom}〜${yTo}年の主な天文現象を日付順に。流星群の極大、満月・新月、日食・月食、惑星の見ごろを国立天文台の発表にもとづいて掲載。その日時の星空をプラネタリウムで見られます。`, body,
-      { '@context': 'https://schema.org', '@type': 'CollectionPage', name: '天文カレンダー', url: BASE + 'calendar/', inLanguage: 'ja' }, true);
+      { '@context': 'https://schema.org', '@type': 'CollectionPage', name: '天文カレンダー', url: BASE + 'calendar/', inLanguage: 'ja' }, { paper: true });
   }
 
   /* ---- 満月・新月 ---- */
@@ -251,10 +258,10 @@ ${sourceList(O.MOON_PHASES.map(r => r.src), esc)}`;
   /* ---- 流星群 ---- */
   const meteorRows = (id) => events.filter(e => e.kind === 'meteor' && (!id || e.shower === id));
   /** 流星群の予報（スマホでも読めるよう、表ではなくカードで並べる） */
-  const meteorTable = (rows, withName) => `<div class="mcards" data-empty="次の極大の予報は、国立天文台の発表を確認してから掲載します。">${rows.map(e => {
+  const meteorTable = (rows, withName, when = e => ` data-date="${endOf(e)}"`) => `<div class="mcards" data-empty="次の極大の予報は、国立天文台の発表を確認してから掲載します。">${rows.map(e => {
     const r = e.rec, s = SHOWERS[e.shower];
     const peak = `${dayLabel(r.peak)}${r.peak.length > 10 ? ' ' + timeLabel(r.peak) + 'ごろ' : 'ごろ'}`;
-    return `<div class="box mcard" data-date="${e.date}" data-kind="meteor" data-summary="${esc(summaryOf(e))}">
+    return `<div class="box mcard"${when(e)} data-kind="meteor" data-summary="${esc(summaryOf(e))}">
   <div class="mcard-h">${withName ? `<a href="./${s.page ? s.page + '.html' : '#' + e.shower}">${esc(s.name)}</a>　` : ''}<b>${peak}</b> に極大</div>
   <dl class="info"><dt>見ごろ</dt><dd>${esc(r.best)}</dd><dt>流星数のめやす</dt><dd>${esc(r.rate)}</dd><dt>月の条件</dt><dd>${esc(r.moon)}</dd></dl>
   <a href="${skyLink(e.view, e.look)}">見ごろの星空をプラネタリウムで見る →</a>
@@ -276,8 +283,8 @@ ${sourceList(O.MOON_PHASES.map(r => r.src), esc)}`;
 <tbody><tr><th>放射点の高さ</th>${cells.join('')}</tr></tbody></table></div>
 <p class="lead">東京で ${p.y}年${p.m}月${p.d}日の0時前後に見たときの計算値（ほしぞらさんぽの計算によるめやす）。放射点が高いほど、たくさんの流星が見えます。</p>`;
   }
-  /** 各地の夜の帯（18 時〜翌 6 時。yorozu-plans Q-2697）。見ごろの日を過ぎた図は data-date で隠れる */
-  function bandChart(s, e) {
+  /** 各地の夜の帯（18 時〜翌 6 時。yorozu-plans Q-2697）。過ぎた年の図は when（data-date）で隠れる */
+  function bandChart(s, e, when) {
     const all = Y.PLACES.map(p => ({ p, b: Y.nightBands(e.rec, s.radiant, p) })), { from, to } = all[0].b;
     const hm = ms => { const t = Y.jst(Math.ceil(ms / 60000) * 60000);   // 分は切り上げ（プラネタリウムの「昇る」時刻と同じ）
       return `${t.h}:${String(t.min).padStart(2, '0')}`; };
@@ -285,7 +292,7 @@ ${sourceList(O.MOON_PHASES.map(r => r.src), esc)}`;
     const bar = (cls, x, label = '') => `<i class="${cls}" style="left:${pct(x.from)}%;width:${+(pct(x.to) - pct(x.from)).toFixed(2)}%">${label}</i>`;
     const say = (name, xs) => xs.length ? `${name} ${xs.map(x => `${hm(x.from)}〜${hm(x.to)}`).join('と')}` : `${name} なし`;
     const a = Y.jst(from), z = Y.jst(to);
-    return `<div data-date="${parts(e.rec.view).date}"><h3>${a.y}年${a.m}月${a.d}日の夜〜${z.m === a.m ? '' : z.m + '月'}${z.d}日の明け方</h3>
+    return `<div${when}><h3>${a.y}年${a.m}月${a.d}日の夜〜${z.m === a.m ? '' : z.m + '月'}${z.d}日の明け方</h3>
 <div class="nb">
 <p class="nb-key"><span><i class="nb-dark"></i>空が暗い</span><span><i class="nb-rad"></i>放射点が出ている</span><span><i class="nb-moon"></i>月が出ている</span></p>
 <ul>${all.map(({ p, b }) => `<li><b>${p.name}</b><span class="visually-hidden">${say('空が暗い', b.dark)}、${say('放射点', b.radiant)}、${say('月', b.moon)}</span><span class="nb-t" aria-hidden="true">${b.dark.map(x => bar('nb-dark', x)).join('')}${b.radiant.map(x => bar('nb-rad', x, x.from > from ? hm(x.from) : '')).join('')}${b.moon.map(x => bar('nb-moon', x)).join('')}</span></li>`).join('')}</ul>
@@ -335,36 +342,40 @@ ${sourceList(O.MOON_PHASES.map(r => r.src), esc)}`;
     return `<ul>${items.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
   }
   for (const [id, s] of Object.entries(SHOWERS).filter(([, s]) => s.big)) {
-    const rows = meteorRows(id), next = rows.find(upcoming) || rows.at(-1);
-    const year = next ? parts(next.rec.peak).y : '';
+    // 載せるのは、見ごろの夜がまだ過ぎていない年（全部過ぎていれば直近の年）。過ぎた年は「年ごとの月明かりと見ごろ」にだけ残る。
+    // 開いた日に過ぎた年は PAST_SCRIPT が data-date で隠し、最後の年（data-last）は次の予報が入るまで残す（pages.css の .past）
+    const rows = meteorRows(id), ahead = rows.filter(upcoming), live = ahead.length ? ahead : rows.slice(-1);
+    const when = e => ` data-date="${endOf(e)}"${e === live.at(-1) ? ' data-last' : ''}`;
+    /** 次の 1 つの夜だけを出す所（プラネタリウムへの送り・方角・東京の表・こつ）。年ごとに入れておき、前の年が過ぎると次の年が出る（pages.css の .one） */
+    const one = (tag, f) => `<${tag} class="one">${live.map(f).join('')}</${tag}>`;
+    const year = parts(live[0].rec.peak).y;
     const cons = s.cons.map(c => `<a href="../zukan/${c}.html">${esc(conName(c))}</a>`).join('と');
-    const yv = next ? Y.yearCondition(next.rec, s.radiant) : null;
     const body = `${crumbs(s.name)}
 <h1>${s.name}<small>いつ・どの方角・何時ごろ見える？</small></h1>
 <p class="lead">${esc(s.name)}は三大流星群のひとつで、${esc(s.season)}に活動が最も活発になります（極大）。${esc(s.feature)}</p>
 <h2>いつ見える？（極大の予報）</h2>
-${meteorTable(rows, false)}
+${meteorTable(live, false, when)}
 <h2>年ごとの月明かりと見ごろ（東京）</h2>
 ${rows.map(e => yearBlock(s, e.rec)).join('\n')}
 <p class="lead">月齢・月の出入り・高さは東京での計算値（国立天文台の月の出入りの表と1分以内で一致）。</p>
-${next ? `<a class="cta" href="${skyLink(next.view, next.look)}">${year}年の見ごろの星空をプラネタリウムで見る →</a>` : ''}
+${one('div', e => `<a class="cta"${when(e)} href="${skyLink(e.view, e.look)}">${parts(e.rec.peak).y}年の見ごろの星空をプラネタリウムで見る →</a>`)}
 <h2>どの方角を見ればいい？</h2>
-<p>放射点は${cons}${s.cons.length > 1 ? 'の境界付近' : ''}。${yv ? `${year}年の見ごろには${R.dir16(yv.radiant.az)}の空の高さ約${Math.round(yv.radiant.alt)}°にあります。` : ''}流星は放射点から四方へ飛び、空のどこにでも現れるので、放射点だけでなく空を広く見渡します。</p>
+<p>放射点は${cons}${s.cons.length > 1 ? 'の境界付近' : ''}。${one('span', e => { const { radiant } = Y.yearCondition(e.rec, s.radiant); return `<span${when(e)}>${parts(e.rec.peak).y}年の見ごろには${R.dir16(radiant.az)}の空の高さ約${Math.round(radiant.alt)}°にあります。</span>`; })}流星は放射点から四方へ飛び、空のどこにでも現れるので、放射点だけでなく空を広く見渡します。</p>
 <h2>何時ごろが見ごろ？</h2>
-${rows.map(e => bandChart(s, e)).join('\n')}
-${next ? radiantTable(s, next.rec) : ''}
+${live.map(e => bandChart(s, e, when(e))).join('\n')}
+${one('div', e => `<div${when(e)}>${radiantTable(s, e.rec)}</div>`)}
 <h2>観察のこつ</h2>
-${next ? tips(s, next.rec) : ''}
+${one('div', e => `<div${when(e)}>${tips(s, e.rec)}</div>`)}
 <p>暗い場所の選び方・目の慣らし方・姿勢は<a href="./meteor-showers.html#kansatsu">流星群カレンダー</a>に。夜の外出は安全に気をつけ、お子さんは大人といっしょに。</p>
 <h2>流星のもとになる天体（母天体）</h2>
 <p>${esc(s.name)}の母天体は、${esc(s.parent)}。</p>
 <p>もっと詳しくは、国立天文台の解説ページ「<a href="${s.naoj}">${esc(s.name)}</a>」「<a href="https://www.nao.ac.jp/astro/basic/obs-meteor-shower.html">流星群の観察方法</a>」をご覧ください。</p>
 ${sourceList(rows.map(e => e.src[0]), esc)}`;
     add(`calendar/${s.page}.html`, `${s.name}${year}はいつ？見える方角・時間・見方｜ほしぞらさんぽ`,
-      `${s.name}${year ? year + '年' : ''}の極大はいつ？国立天文台の発表をもとに、極大の日時・見ごろの時間帯・流星数のめやす・月の条件、見る方角と観察のしかたを解説。見ごろの星空をプラネタリウムで確かめられます。`, body,
-      [{ '@context': 'https://schema.org', '@type': 'Article', headline: `${s.name}はいつ？見える方角・時間・見方`, inLanguage: 'ja', dateModified: MODIFIED_SHOWERS,
+      `${s.name}${year}年の極大はいつ？国立天文台の発表をもとに、極大の日時・見ごろの時間帯・流星数のめやす・月の条件、見る方角と観察のしかたを解説。見ごろの星空をプラネタリウムで確かめられます。`, body,
+      [{ '@context': 'https://schema.org', '@type': 'Article', headline: `${s.name}はいつ？見える方角・時間・見方`, inLanguage: 'ja', dateModified: today,
         author: { '@type': 'Organization', name: 'yorozu-craft', url: 'https://yorozu-craft.com/' }, mainEntityOfPage: `${BASE}calendar/${s.page}.html` },
-       breadcrumb(s.name, `calendar/${s.page}.html`)]);
+       breadcrumb(s.name, `calendar/${s.page}.html`)], { script: live.length > 1 ? TITLE_SCRIPT : '' });
   }
   {
     const all = meteorRows();
