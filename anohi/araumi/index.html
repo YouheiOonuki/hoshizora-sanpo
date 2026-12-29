@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja" data-skin="base">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>芭蕉『荒海や』の句の夜の天の川（荒海や佐渡によこたふ天河）｜ほしぞらさんぽ</title>
+<meta name="description" content="芭蕉『おくのほそ道』の「荒海や佐渡によこたふ天河」。詠んだとされる出雲崎・直江津・高田の、1689年の夜の天の川の向きと高さを計算。時刻と日付を動かして、佐渡の方向と比べる。曾良の旅日記の天気も。">
+<link rel="canonical" href="https://yorozu-craft.com/hoshizora-sanpo/anohi/araumi/">
+<meta property="og:title" content="芭蕉『荒海や』の句の夜の天の川">
+<meta property="og:description" content="「荒海や佐渡によこたふ天河」を詠んだとされる3つの場所と日の、天の川の向きと高さ。時刻と日付を動かして、佐渡の方向と比べる。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/araumi/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/og/araumi.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="yorozu-craft">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1626">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/hoshizora-sanpo/manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "芭蕉『荒海や』の句の夜の天の川",
+ "description": "「荒海や佐渡によこたふ天河」を詠んだとされる3つの場所と日の、天の川の向きと高さ。時刻と日付を動かして、佐渡の方向と比べる。",
+ "url": "https://yorozu-craft.com/hoshizora-sanpo/anohi/araumi/",
+ "image": "https://yorozu-craft.com/hoshizora-sanpo/anohi/og/araumi.jpg",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "All",
+ "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+ "inLanguage": "ja",
+ "isPartOf": { "@type": "WebSite", "name": "ほしぞらさんぽ", "url": "https://yorozu-craft.com/hoshizora-sanpo/" }
+}
+</script>
+<!-- Google AdSense: サイト所有確認の meta だけ -->
+<meta name="google-adsense-account" content="ca-pub-5375267956079717">
+<link rel="stylesheet" href="./araumi.css">
+<link rel="stylesheet" href="../next.css">
+</head>
+<body>
+<header><nav class="bar" aria-label="上の階層"><a href="../../">ほしぞらさんぽ</a><a href="../">古典に書かれた空の再現</a></nav></header>
+<main>
+  <h1>芭蕉『荒海や』の句の夜の天の川</h1>
+  <p class="lead">『おくのほそ道』の「荒海や佐渡によこたふ天河」。3つの説の場所と日で、天の川の向きを計算した。</p>
+  <div class="ban">
+    <div class="basho" role="group" aria-label="場所と日">
+      <button type="button" data-place="izumozaki"><b>出雲崎</b>旧暦7月4日<small>泊まった夜の説</small></button>
+      <button type="button" data-place="naoetsu"><b>直江津</b>旧暦7月7日<small>七夕の夜の説</small></button>
+      <button type="button" data-place="takada"><b>高田</b>旧暦7月8日<small>小島吉雄の説</small></button>
+    </div>
+    <div class="e">
+      <div class="scene" id="scene"><canvas id="paint" role="img"></canvas></div>
+    </div>
+    <div class="read" id="live" aria-live="polite">
+      <p class="date"><b id="date"></b><span id="west"></span></p>
+      <p class="ans" id="ans"></p>
+      <p class="sado" id="sado"></p>
+      <p class="nikki" id="nikki"></p>
+    </div>
+    <div class="suji">
+      <div class="tsu"><label for="time">時刻</label><output id="v-time" for="time"></output><button type="button" id="play" class="hen">一晩を再生</button>
+        <input type="range" id="time" step="1"><div class="me" id="hours" aria-hidden="true"></div>
+        <span class="iri" id="sun0"></span><span></span><span class="iri" id="sun1"></span></div>
+      <div class="tsu"><label for="day">日付</label><output id="v-day" for="day"></output><span class="hi"><button type="button" id="prev">前の日</button><button type="button" id="next">次の日</button></span>
+        <input type="range" id="day" min="0" max="364" step="1"><div class="me" id="months" aria-hidden="true"></div></div>
+    </div>
+    <div class="zu">
+      <svg id="zen" viewBox="-106 -106 212 212" role="img"></svg>
+      <dl>
+        <dt>天の川が地平線と交わる方向</dt><dd id="foot"></dd>
+        <dt>天の川のいちばん高い所</dt><dd id="top"></dd>
+        <dt>月</dt><dd id="tsuki"></dd>
+      </dl>
+    </div>
+  </div>
+  <div class="shita">
+    <p class="moto">佐渡と陸の形: <a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成</p>
+    <div class="acts"><button type="button" id="share" class="main">この空をシェア</button></div>
+    <div class="card" id="card" hidden>
+      <img id="card-img" width="1200" height="630" alt="">
+      <div class="acts"><a id="card-save" download>画像を保存</a><button type="button" id="card-copy">リンクをコピー</button></div>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+
+  <section class="notes">
+    <h2>句を詠んだ場所と日の説</h2>
+    <table class="setsu">
+      <thead><tr><th scope="col">場所と日</th><th scope="col">説</th><th scope="col">出典</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">出雲崎<br>旧暦7月4日</th><td>出雲崎に泊まった夜に詠んだとする</td><td class="src"><a href="http://www5e.biglobe.ne.jp/~komichan/tanbou/oku/oku7Echigo.html">「奥の細道を読む」越後</a>、<a href="https://yaenk.sakura.ne.jp/archives/kotenkouza/6757">吉海直人の古典講座178</a>（見方の1つとして）</td></tr>
+        <tr><th scope="row">直江津<br>旧暦7月7日</th><td>七夕の夜に、直江津（今町）の佐藤元仙の家で出したとする</td><td class="src"><a href="https://yaenk.sakura.ne.jp/archives/kotenkouza/6757">吉海直人の古典講座178</a>、<a href="https://www2.yamanashi-ken.ac.jp/~itoyo/basho/okunohosomichi/okuno28.htm">山梨県立大学「芭蕉DB」越後路</a>（構想は4日の出雲崎とする）</td></tr>
+        <tr><th scope="row">高田<br>旧暦7月8日</th><td>直江津から高田への途中か、高田でまとまったとする</td><td class="src">小島吉雄「奥の細道ところどころ（四）」『語文』6、1952年、42〜48ページ（<a href="https://ir.library.osaka-u.ac.jp/repo/ouka/all/68407/gb_06_042.pdf">PDF</a>）。見つけた出典はこの1つだけ</td></tr>
+      </tbody>
+    </table>
+    <h2>天の川と佐渡の位置についての論文</h2>
+    <p class="yomi">小島吉雄「奥の細道ところどころ（三）」『語文』4、1951年、26〜31ページ（<a href="https://ir.library.osaka-u.ac.jp/repo/ouka/all/68388/gb_04_026.pdf">PDF</a>）は、天の川は事実としては佐渡に横たわらず、見たままを詠んだ句ではないとする。</p>
+    <h2>曾良の旅日記の天気</h2>
+    <table class="tenki">
+      <thead><tr><th scope="col">旧暦</th><th scope="col">泊まった所</th><th scope="col">天気の記述</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">7月3日</th><td>弥彦</td><td>快晴</td></tr>
+        <tr><th scope="row">7月4日</th><td>出雲崎</td><td>快晴。夜中、雨強降</td></tr>
+        <tr><th scope="row">7月5日</th><td>鉢崎</td><td>朝迄雨降ル。小雨折々降ル</td></tr>
+        <tr><th scope="row">7月6日</th><td>今町（直江津）</td><td>雨晴。折節雨降出ル</td></tr>
+        <tr><th scope="row">7月7日</th><td>今町（直江津）</td><td>雨不止。昼、少之内、雨止。夜中、風雨甚</td></tr>
+        <tr><th scope="row">7月8日</th><td>高田</td><td>雨止</td></tr>
+        <tr><th scope="row">7月9日</th><td>高田</td><td>折々小雨</td></tr>
+        <tr><th scope="row">7月10日</th><td>高田</td><td>折々小雨。夕方より晴</td></tr>
+        <tr><th scope="row">7月11日</th><td>能生</td><td>快晴。月晴</td></tr>
+      </tbody>
+    </table>
+    <p class="yomi">河合曾良『曾良旅日記』（「奥の細道随行日記」）から、天気の字だけを抜き出した。本文は<a href="https://www2.yamanashi-ken.ac.jp/~itoyo/basho/okunohosomichi/soratabinikki/00soratabinikki.htm">山梨県立大学「芭蕉DB」の翻刻</a>。</p>
+    <h2>出典と計算</h2>
+    <ul>
+      <li>天の川は、中心の線（銀河座標の銀緯0°）の向きと高さを計算した。絵の点線がその線。幅・濃淡・暗い筋・帯の中の細かい星は絵で、計算していない。</li>
+      <li>佐渡の方向の幅は、沢崎鼻・弾埼・姫埼の3つの灯台の方向。</li>
+      <li>佐渡と陸の形: 国土地理院の<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成。佐渡の山の高さは、出雲崎では8倍、直江津と高田では約20倍に描いた。出雲崎から見た佐渡の山は、水平線から0.7°の高さ。ほかの陸も実際より高く描いた。</li>
+      <li>夜に島影が見えるか、天の川が空の明るさや雲の中で見えるかは計算していない。高田の手前の建物と木も入れていない。</li>
+      <li>月は実際より大きく描いた。海・波・町・空の明るさは絵。</li>
+      <li>見る場所は、出雲崎は芭蕉園、直江津は直江津駅、高田は高田城。芭蕉が泊まった宿の位置ではない。</li>
+      <li>時刻はその場所の地方時（地方平均時）で、日本標準時より約13〜15分進んでいる。方位は北が0°、東が90°。高さは、大気による浮き上がりを入れない値。</li>
+      <li>日付: 国立天文台<a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/caldb.cgi">「日本の暦日データベース」</a>。元禄2年7月4日は、今の暦（グレゴリオ暦）の1689年8月18日。つまみの日付も今の暦。</li>
+      <li>星: Yale Bright Star Catalogue, 5th Revised Ed.（5.6等まで）。</li>
+    </ul>
+    <h2>ほかの句と記録の空</h2>
+    <div class="next">
+      <a href="../nanohana/"><img src="../e/nanohana.webp" width="1000" height="500" alt="" loading="lazy"><span>蕪村『菜の花や』の句の日の空</span></a>
+      <a href="../mochizuki/"><img src="../e/mochizuki.webp" width="1000" height="500" alt="" loading="lazy"><span>藤原道長『望月の歌』の夜の月</span></a>
+      <a href="../meigetsuki/"><img src="../e/meigetsuki.webp" width="1000" height="500" alt="" loading="lazy"><span>1054年の超新星はいつ見えたか</span></a>
+      <a href="../saigyo/"><img src="../e/saigyo.webp" width="1000" height="500" alt="" loading="lazy"><span>西行が亡くなった日の月</span></a>
+      <a href="../sekiheki/"><img src="../e/sekiheki.webp" width="1000" height="500" alt="" loading="lazy"><span>赤壁賦に書かれた月の位置</span></a>
+      <a href="../tosa/"><img src="../e/tosa.webp" width="1000" height="500" alt="" loading="lazy"><span>土佐日記に書かれた月の出入りと地形</span></a>
+      <a href="../honnoji/"><img src="../e/honnoji.webp" width="1000" height="500" alt="" loading="lazy"><span>本能寺の変の前日の日食</span></a>
+      <a href="../nihonshoki/"><img src="../e/nihonshoki.webp" width="1000" height="500" alt="" loading="lazy"><span>日本書紀の日食の記事と、飛鳥の空</span></a>
+    </div>
+  </section>
+</main>
+<footer><nav><a href="https://yorozu-craft.com/">yorozu-craft トップ</a><a href="../../">プラネタリウム</a><a href="../../tsuki/">月の出入り</a><a href="../../../about.html">運営者情報</a><a href="../../../privacy-policy.html">プライバシーポリシー</a></nav></footer>
+<script src="../../used.js"></script>
+<script src="../../astro.js"></script>
+<script src="../../catalog.js"></script>
+<script src="../../data.js"></script>
+<script src="../muki.js"></script>
+<script src="./ku.js"></script>
+<script src="./riku.js"></script>
+<script src="./sora.js"></script>
+<script src="./ginga.js"></script>
+<script src="./umi.js"></script>
+<script src="./app.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
