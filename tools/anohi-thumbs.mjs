@@ -16,7 +16,7 @@ const srv = http.createServer((q, r) => {
 }).listen(0, '127.0.0.1');
 await new Promise((ok) => srv.once('listening', ok));
 const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: { width: 1000, height: 1200 } });
-for (const [name, query, h, y] of [['nanohana', '?d=1774-04-25', 500, 0], ['mochizuki', '', 954, 12], ['meigetsuki', '', 500, 0], ['saigyo', '', 500, 0], ['sekiheki', '', 500, 0], ['tosa', '?d=20&p=shirahama', 500, 0], ['honnoji', '', 500, 0], ['nihonshoki', '', 500, 0], ['araumi', '', 500, 0], ['shokunihongi', '', 500, 0]].filter(want)) {
+for (const [name, query, h, y] of [['nanohana', '?d=1774-04-25', 500, 0], ['mochizuki', '', 954, 12], ['meigetsuki', '', 500, 0], ['saigyo', '', 500, 0], ['sekiheki', '', 500, 0], ['tosa', '?d=20&p=shirahama', 500, 0], ['honnoji', '', 500, 0], ['nihonshoki', '', 500, 0], ['araumi', '', 500, 0], ['shokunihongi', '', 500, 0], ['mizushima', '', 500, 0]].filter(want)) {
   await p.goto(`http://127.0.0.1:${srv.address().port}/anohi/${name}/${query}`);
   await p.addStyleTag({ content: `.scene{position:fixed !important;left:0;top:0;width:1000px !important;height:${h}px !important;z-index:9;background:#141d3d;}` });
   if (name === 'tosa' || name === 'araumi') await p.evaluate(() => { const e = document.createElement('div'); e.textContent = document.querySelector('.e figcaption, .moto').textContent; e.style.cssText = 'position:absolute;right:12px;top:8px;font-size:15px;color:#f7f4ea;'; document.getElementById('scene').append(e); });   // 標高タイルの出典は絵の中にも置く
@@ -29,7 +29,7 @@ for (const [name, query, h, y] of [['nanohana', '?d=1774-04-25', 500, 0], ['moch
 fs.mkdirSync(path.join(ROOT, 'anohi/og'), { recursive: true });
 const jpg = (name, url) => fs.writeFileSync(path.join(ROOT, 'anohi/og', name + '.jpg'), Buffer.from(url.split(',')[1], 'base64'));
 const cols = [];
-for (const [name, query, h, y] of [['nanohana', '?d=1774-04-25', 500, 0], ['mochizuki', '', 1000, 187], ['meigetsuki', '', 500, 0], ['saigyo'], ['sekiheki'], ['tosa'], ['honnoji'], ['araumi']].filter(want)) {
+for (const [name, query, h, y] of [['nanohana', '?d=1774-04-25', 500, 0], ['mochizuki', '', 1000, 187], ['meigetsuki', '', 500, 0], ['saigyo'], ['sekiheki'], ['tosa'], ['honnoji'], ['araumi'], ['mizushima']].filter(want)) {
   const c = await b.newContext({ viewport: { width: 1280, height: 900 } }), q = await c.newPage();
   await q.addInitScript(() => { delete Navigator.prototype.canShare; });
   plain = false; await q.goto(`http://127.0.0.1:${srv.address().port}/anohi/${name}/`); await q.waitForTimeout(800); await q.click('#share'); await q.waitForSelector('#card:not([hidden])');
