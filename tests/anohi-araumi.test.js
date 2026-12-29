@@ -52,8 +52,7 @@ test('ページの字: 論文の題とページ、日記の出どころ、出典
   assert.match(html, /<p class=\"moto\">[^\n]*地理院タイル<\/a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成/); assert.match(fs.readFileSync(path.join(DIR, 'app.js'), 'utf8'), /put\(CREDIT/);
   assert.deepEqual([...html.slice(html.indexOf('class="tenki"')).matchAll(/7月(\d+)日<\/th><td>/g)].map((m) => +m[1]), [3, 4, 5, 6, 7, 8, 9, 10, 11]);
 });
-test('noindex。一覧・サイトマップ・ほかのページからのリンクが無い。リンクと絵の先が在る', () => {
-  assert.match(html, /<meta name="robots" content="noindex">/); assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'), /araumi/); for (const f of ['', ...fs.readdirSync(path.join(ROOT, 'anohi')).filter((n) => n !== 'araumi' && fs.existsSync(path.join(ROOT, 'anohi', n, 'index.html')))]) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'anohi', f, 'index.html'), 'utf8'), /araumi/, f);
+test('リンクと絵の先が在る', () => {
   for (const [, u] of html.matchAll(/(?:href|src)="(\.[^"]+)"/g)) { const t = path.resolve(DIR, u); if (path.relative(ROOT, t).startsWith('..')) continue; assert.ok(fs.existsSync(u.endsWith('/') ? path.join(t, 'index.html') : t), u); } assert.ok(fs.existsSync(path.join(ROOT, 'anohi/og/araumi.jpg')));
 });
 test('外へ送らない・保存しない', () => { const all = fs.readdirSync(DIR).map((f) => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n'); assert.doesNotMatch(all, /localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon|innerHTML|cyberjapandata/); });

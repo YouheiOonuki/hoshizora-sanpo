@@ -16,10 +16,10 @@ const srv = http.createServer((q, r) => {
 }).listen(0, '127.0.0.1');
 await new Promise((ok) => srv.once('listening', ok));
 const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: { width: 1000, height: 1200 } });
-for (const [name, query, h, y] of [['nanohana', '?d=1774-04-25', 500, 0], ['mochizuki', '', 954, 12], ['meigetsuki', '', 500, 0], ['saigyo', '', 500, 0], ['sekiheki', '', 500, 0], ['tosa', '?d=20&p=shirahama', 500, 0], ['honnoji', '', 500, 0], ['nihonshoki', '', 500, 0]].filter(want)) {
+for (const [name, query, h, y] of [['nanohana', '?d=1774-04-25', 500, 0], ['mochizuki', '', 954, 12], ['meigetsuki', '', 500, 0], ['saigyo', '', 500, 0], ['sekiheki', '', 500, 0], ['tosa', '?d=20&p=shirahama', 500, 0], ['honnoji', '', 500, 0], ['nihonshoki', '', 500, 0], ['araumi', '', 500, 0]].filter(want)) {
   await p.goto(`http://127.0.0.1:${srv.address().port}/anohi/${name}/${query}`);
   await p.addStyleTag({ content: `.scene{position:fixed !important;left:0;top:0;width:1000px !important;height:${h}px !important;z-index:9;background:#141d3d;}` });
-  if (name === 'tosa') await p.evaluate(() => { const e = document.createElement('div'); e.textContent = document.querySelector('.e figcaption').textContent; e.style.cssText = 'position:absolute;right:12px;top:8px;font-size:15px;color:#f7f4ea;'; document.getElementById('scene').append(e); });   // 標高タイルの出典は絵の中にも置く
+  if (name === 'tosa' || name === 'araumi') await p.evaluate(() => { const e = document.createElement('div'); e.textContent = document.querySelector('.e figcaption, .moto').textContent; e.style.cssText = 'position:absolute;right:12px;top:8px;font-size:15px;color:#f7f4ea;'; document.getElementById('scene').append(e); });   // 標高タイルの出典は絵の中にも置く
   await p.waitForTimeout(1200);
   const png = await p.screenshot({ clip: { x: 0, y, width: 1000, height: 500 } });
   const web = await p.evaluate(async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = 1000; c.height = 500; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/webp', .86).split(',')[1]; }, png.toString('base64'));
