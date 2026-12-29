@@ -121,7 +121,7 @@
     const [a, b] = lowNow.reduce((m, q) => (q[1] - q[0] > m[1] - m[0] ? q : m)), w = lowW || (lowW = lowT.offsetWidth); lowT.style.left = `clamp(0px, calc(${x((a + b) / 2)} - ${w / 2}px), calc(100% - ${w}px))`;
   }
   const isLow = (n) => lowNow.some(([a, b]) => n >= a && n <= b);
-  lowT.textContent = `天の川が佐渡の方向の高さ${S.LOW[0]}〜${S.LOW[1]}°を通る日`;
+  lowT.textContent = '天の川が佐渡の方向の低い空を通る日';
   /** 曾良の旅日記の、その泊まりの日の天気 */
   const TENKI = { izumozaki: '快晴。夜中、雨強降', naoetsu: '雨不止。昼、少之内、雨止。夜中、風雨甚', takada: '雨止' };
   function text() {
