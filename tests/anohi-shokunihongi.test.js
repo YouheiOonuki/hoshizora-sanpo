@@ -52,8 +52,8 @@ test('説は、題・年・ページつきで論文の節にだけ書く。全�
   const setsu = /<section class="setsu">[^]*?<\/section>/.exec(html)[0], t = setsu.replace(/<[^>]+>/g, ''); assert.match(t, /Snellen “A few remarks on the subject of the Shoku Nihongi and the solar eclipses recorded therein”（1933年、151〜158ページ）[^]*（158ページ）/); assert.match(t, /「七世紀の日本天文学」（国立天文台報 第11巻、2008年）[^]*「続日本紀のはじめの部分」[^]*（55ページ）/); assert.match(t, /72件の全部について書いているのは、1933年の1本だけ/);
   const all = html.replace(setsu, '') + read('app.js') + read('sora.js'); assert.doesNotMatch(all, /予報を|発見|定説|誤り|間違|分かった|当たり|外れ/); assert.doesNotMatch(t, /発見|定説|誤り|分かった/); assert.equal((text.match(/天気は分からない/g) || []).length, 1); assert.match(html, /Eclipse Predictions by Fred Espenak and Jean Meeus \(NASA's GSFC\)/);
 });
-test('noindex。一覧・サイトマップ・ほかのページからのリンクが無い。リンクと絵の先が在る', () => {
-  assert.match(html, /<meta name="robots" content="noindex">/); assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'), /shokunihongi/); for (const f of ['', ...fs.readdirSync(path.join(ROOT, 'anohi')).filter((n) => n !== 'shokunihongi' && fs.existsSync(path.join(ROOT, 'anohi', n, 'index.html')))]) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'anohi', f, 'index.html'), 'utf8'), /shokunihongi/, f);
+test('リンクと絵の先が在る。日本書紀のページと、互いに 1 本ずつ文の中のリンクが在る', () => {
+  for (const [a, z] of [['shokunihongi', 'nihonshoki'], ['nihonshoki', 'shokunihongi']]) assert.equal((fs.readFileSync(path.join(ROOT, 'anohi', a, 'index.html'), 'utf8').match(new RegExp(`<a href="\\.\\./${z}/">[^<]`, 'g')) || []).length, 1, a);
   for (const [, u] of html.matchAll(/(?:href|src)="(\.[^"]+)"/g)) { const t = path.resolve(DIR, u); if (path.relative(ROOT, t).startsWith('..')) continue; assert.ok(fs.existsSync(u.endsWith('/') ? path.join(t, 'index.html') : t), u); } assert.ok(fs.existsSync(path.join(ROOT, 'anohi/og/shokunihongi.jpg')));
 });
 test('外へ送らない・保存しない', () => { assert.doesNotMatch(fs.readdirSync(DIR).map(read).join('\n'), /localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon|innerHTML/); });
