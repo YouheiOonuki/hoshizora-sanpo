@@ -17,6 +17,8 @@ p{margin:0;}
 .ttl{padding:0 var(--x) 4px;}
 .ttl h1{margin:0;font-size:22px;line-height:1.4;}
 .lead{padding:0 var(--x) 14px;font-size:16px;line-height:1.6;}
+.lead p{max-width:62em;}
+.lead .ron{margin-top:6px;font-size:14px;line-height:1.55;color:var(--usu);}
 
 /* 記事 11 件 */
 .hyo{padding:0 var(--x);display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 12px;}

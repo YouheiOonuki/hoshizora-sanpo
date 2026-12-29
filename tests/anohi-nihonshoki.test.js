@@ -39,7 +39,11 @@ test('693-10-05 の山: 稜線は方位 260.5° で 3.65°。太陽が隠れる�
 test('欠けた 4 件・山に隠れるころの 1 件・欠けない 6 件。欠けた 4 件は、食の間の太陽の高さが 16° より上', () => {
   const n = (f) => S.L.filter((r) => f(J[r.iso])).length; assert.deepEqual([n((j) => j.kind === 'mieru'), n((j) => j.kind === 'yama'), n((j) => !['mieru', 'yama'].includes(j.kind))], [4, 1, 6]);
   for (const d of Object.keys(NAO)) for (const t of [J[d].start, J[d].top, J[d].end]) assert.ok(S.sky(at(d), t).alt > 16, d);
-  const html = read('index.html').replace(/<[^>]+>/g, ''); assert.ok(html.includes('太陽が欠けたのは4件。1件は太陽が山に隠れるころに欠け始め、6件は欠けない。')); assert.doesNotMatch(html, /11件とも|計算より早い/);
+  const html = read('index.html').replace(/<[^>]+>/g, '');
+  const c = (m, ...k) => S.L.filter((r) => m.includes(r.maki) && (!k.length || k.includes(J[r.iso].kind))).length, A3 = [22, 23, 29], B1 = [30];
+  assert.equal(c([...A3, ...B1]), S.L.length); assert.equal(c(B1, 'mieru', 'nashi'), 0); assert.equal(c(A3, 'mieru', 'nashi'), c(A3));
+  assert.ok(html.includes(`日食の記事が${S.L.length}件ある。計算すると、飛鳥の空で太陽が欠けたのは${n((j) => j.kind === 'mieru')}件。巻${A3.join('・')}は${c(A3)}件のうち${c(A3, 'mieru')}件が欠け、巻30（持統天皇）は${c(B1)}件のうち${c(B1, 'yama')}件が、太陽が山に隠れるころに欠け始めただけ。`));
+  assert.ok(html.includes(`巻30の${c(B1)}件を、観測でなく予報の記録とする（42ページ）`)); assert.deepEqual(S.L.filter((r) => J[r.iso].kind === 'nashi').map((r) => r.y), [636]); assert.doesNotMatch(html, /11件とも|計算より早い/);
 });
 /* NASA の表の「食の最大」の時刻（TD）と場所 */
 test('ベッセル要素: NASA の表の食の最大の場所で、太陽と月の中心が重なる', () => {
@@ -55,6 +59,7 @@ test('画面: NASA の表の出典が在り、リンクの先が在る', () => {
 test('画面の表の国立天文台の値が、照らした値と同じ。前後の日食の日付が在る', () => {
   const app = read('app.js'); for (const [d, v] of Object.entries(NAO)) assert.ok(app.includes(`'${d}': ['${v[1][0]}:${String(v[1][1]).padStart(2, '0')}', '${v[3].toFixed(3)}']`), d); assert.ok(app.includes("'693-10-05': ['17:32', '0.226']"));
 });
-test('記事が観測か計算かを書かない。外へ送らず、端末にも残さない', () => {
-  const all = ['index.html', 'app.js', 'nihonshoki.css'].map(read).join('\n'); assert.doesNotMatch(all.replace(/\/\*[^]*?\*\//g, ''), /観測|推算|予報|当たり|外れ|誤り|間違い/); assert.doesNotMatch(all, /localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon|innerHTML/);
+test('記事が観測か予報かは、論文の読みを書く段落（題と、ページの番号つき）にだけ書く。外へ送らず、端末にも残さない', () => {
+  const all = ['index.html', 'app.js', 'nihonshoki.css'].map(read).join('\n'), ron = /<p class="ron">[^]*?<\/p>/; assert.match(all.match(ron)[0], /論文<a href="[^"]+11-34-1\.pdf">「七世紀の日本天文学」<\/a>（谷川清隆・相馬充、2008年）は、[^]*（42ページ）[^]*（43ページ）[^]*（38ページ）/);
+  assert.doesNotMatch(all.replace(ron, '').replace(/\/\*[^]*?\*\//g, ''), /観測|推算|予報|当たり|外れ|誤り|間違い/); assert.doesNotMatch(all, /localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon|innerHTML/);
 });
