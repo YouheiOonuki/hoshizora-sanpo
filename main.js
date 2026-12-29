@@ -52,7 +52,7 @@ const DSO_PTS = DSO.map(d=>{ const [ra,dec]=prec(d.ra*15*DEG,d.dec*DEG); return 
 const ASTER_PTS = ASTER.map(a=>({...a, pts:a.pts.map(p=>{ const [ra,dec]=prec(p[0]*15*DEG,p[1]*DEG); return {raRad:ra,sinD:Math.sin(dec),cosD:Math.cos(dec)}; })}));
 
 /* ---------------- 状態 ---------------- */
-let loc = EN?defaultPlace():LOCS[1];   // 日本語版は東京
+let loc = EN?defaultPlace():LOCS.find(l=>l.id==='tokyo');   // 日本語版は東京
 let offsetMs=0, scrubBase=0, playing=false, scrubbing=false;
 const SPEEDS=[60,600,3600]; let speedIdx=1;
 let az0=180*DEG, alt0=32*DEG, fov=80;

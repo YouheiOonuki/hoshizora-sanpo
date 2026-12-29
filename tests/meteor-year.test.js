@@ -116,9 +116,60 @@ test('頁の帯: 過ぎていない年ごとに 6 か所が並び、見ごろの
     const modified = html.match(/"dateModified": "([0-9-]+)"/)[1];
     const all = big.filter(m => m.shower === id), ahead = all.filter(m => m.view.slice(0, 10) >= modified), rows = ahead.length ? ahead : all.slice(-1);
     assert.equal(charts.length, rows.length, id);
-    for (const c of charts) assert.deepEqual([...c.matchAll(/<li><b>([^<]+)</g)].map(x => x[1]), ['札幌', '仙台', '東京', '大阪', '福岡', '那覇']);
+    for (const c of charts) assert.deepEqual([...c.matchAll(/<li><a [^>]*>([^<]+)</g)].map(x => x[1]), ['札幌', '仙台', '東京', '大阪', '福岡', '那覇']);
     for (const m of rows) assert.ok(html.includes(`<div data-date="${m.view.slice(0, 10)}"${m === rows.at(-1) ? ' data-last' : ''}><h3>`), m.view);
   }
+});
+
+/* ---- 帯の見やすい時間と、その場所の空へのリンク（Q-2704） ---- */
+const chartsOf = html => html.split('<div class="nb">').slice(1).map(x => x.split('</ul>')[0].split('<li>').slice(1).map(li => ({
+  name: li.match(/<a [^>]*>([^<]+)</)[1], href: li.match(/href="([^"]+)"/)[1].replace(/&amp;/g, '&'),
+  said: li.match(/見やすい時間 ([^<]+)</)[1], shown: li.match(/class="nb-b[^>]*>(?:<i [^>]*><\/i>)*(?:<span [^>]*>)?([^<]+)</)[1] })));
+
+test('見やすい時間: 東京の帯の値が、東京の文の「放射点が30°より高く、空も暗いのは」と同じ', () => {
+  for (const id of ['perseids', 'geminids', 'quadrantids']) {
+    const p = build('2026-12-01')(id), charts = chartsOf(p.body);
+    const text = [...p.body.matchAll(/空も暗いのは([^<]*?)です。/g)].map(m => m[1].replace(/\d+日/g, '').replace(/(\d+)時(?:(\d+)分)?/g, (_, h, m) => `${h}:${m || '00'}`));
+    assert.ok(charts.length > 0 && text.length === charts.length, id);
+    charts.forEach((c, i) => { const t = c.find(x => x.name === '東京'); assert.equal(t.said, text[i], id); });
+    for (const x of charts.flat()) assert.equal(x.shown, x.said, `${id} ${x.name}`);
+  }
+});
+
+test('見やすい時間: 各地の両端で、空の暗さか放射点の高さ 30° が切り替わる。しぶんぎ座は東京より福岡、福岡より那覇が遅い', () => {
+  const E = require('../tools/events.js');
+  for (const m of big) for (const p of Y.PLACES) {
+    const r = C.SHOWERS[m.shower].radiant, ok = t => E.sunAlt(t, p) < -18 && Y.radiantAltAz(r, t, p).alt >= 30, xs = Y.yearCondition(m, r, p).radHigh;
+    assert.ok(xs.length > 0, `${m.peak} ${p.name}`);
+    for (const x of xs) assert.ok(ok(x.from) && ok(x.to) && !ok(x.from - 300000) && !ok(x.to + 300000), `${m.peak} ${p.name}`);
+  }
+  const from = id => Y.yearCondition(q27, C.SHOWERS.quadrantids.radiant, Y.PLACES.find(p => p.id === id)).radHigh[0].from;
+  assert.ok(from('tokyo') < from('fukuoka') && from('fukuoka') < from('naha'));
+});
+
+test('場所の名前の先は、その場所・その場所の見やすい時間の中・放射点の向き', () => {
+  const { LOCS } = require('../data.js');
+  for (const m of big) {
+    const c = chartsOf(build(m.view.slice(0, 10))(m.shower).body)[0];
+    assert.equal(c.length, Y.PLACES.length);
+    for (const x of c) {
+      const q = new URL(x.href, 'https://example.test/calendar/').searchParams, p = LOCS.find(l => l.id === q.get('loc')), t = Date.parse(q.get('t'));
+      assert.equal(p && p.name, x.name);
+      assert.equal(q.get('look'), `radiant:${C.SHOWERS[m.shower].radiant.join(',')}`);
+      assert.ok(Y.yearCondition(m, C.SHOWERS[m.shower].radiant, p).radHigh.some(s => t >= s.from && t <= s.to), `${m.peak} ${x.name} ${q.get('t')}`);
+      assert.ok(Math.abs(t - Date.parse(m.view)) <= 3600000, `${m.peak} ${x.name}`);
+    }
+  }
+});
+
+test('見やすい時間が無い場所は「なし」と出て、リンクは見ごろの時刻のまま', () => {
+  const syd = require('../data.js').LOCS.find(l => l.id === 'sydney');
+  Y.PLACES.push(syd);
+  try {
+    const x = chartsOf(build('2026-12-29')('quadrantids').body)[0].at(-1);
+    assert.deepEqual([x.name, x.said, x.shown], ['シドニー', 'なし', '見やすい時間なし']);
+    assert.ok(x.href.includes(encodeURIComponent(q27.view)));
+  } finally { Y.PLACES.pop(); }
 });
 
 /* ---- 見ごろの夜が過ぎた年（Q-2701） ---- */
