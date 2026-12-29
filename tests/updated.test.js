@@ -36,11 +36,14 @@ test('「次の〜」に確認日より前の日付が無い（日本語版・�
   assert.ok(seen > 0, '「次の〜」が 1 つも見つからない');
 });
 
-test('英語版カレンダーの dateModified が確認日と同じ', () => {
+test('英語版の三大流星群の dateModified が日本語版と同じで、確認日より前でない', () => {
   let seen = 0;
   for (const f of pages(path.join('en', 'calendar'))) {
     const html = fs.readFileSync(path.join(ROOT, f), 'utf8');
-    for (const m of html.matchAll(/"dateModified": "([0-9-]+)"/g)) { assert.strictEqual(m[1], O.CHECKED, f); seen++; }
+    for (const m of html.matchAll(/"dateModified": "([0-9-]+)"/g)) {
+      const ja = fs.readFileSync(path.join(ROOT, 'calendar', path.basename(f)), 'utf8').match(/"dateModified": "([0-9-]+)"/)[1];
+      assert.strictEqual(m[1], ja, f); assert.ok(m[1] >= O.CHECKED, f); seen++;
+    }
   }
   assert.ok(seen > 0);
 });

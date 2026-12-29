@@ -162,7 +162,7 @@ footer.site a{color:var(--ink-dim);}
 }
 
 /* ---- 天文カレンダー ---- */
-.past{display:none !important;}
+.past:not([data-last]),.one>[data-date]:not(.past)~[data-date]{display:none !important;}
 .box.next{display:grid;gap:6px;border-left:3px solid var(--gold);border-radius:0 12px 12px 0;}
 .box.next .chip{margin-right:6px;}
 .box.warn{border-color:rgba(255,140,120,.6);background:rgba(255,120,100,.08);line-height:1.8;}

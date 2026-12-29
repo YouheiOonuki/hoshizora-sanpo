@@ -143,30 +143,26 @@ function eventsEn() {
 }
 
 /* ---------------- 部品 ---------------- */
-/* 過ぎた日付を隠す（UTC の昨日より前）・見る人の時刻を入れる・「次の〜」を入れる */
+/* 過ぎた日付を隠す・「次の〜」を入れる（日本語版と同じ pastJs。西の時差の人にはまだその日なので、UTC の昨日より前を隠す）・見る人の時刻を入れる */
 const PAGE_SCRIPT = `<script>
-(function(){var t=new Date(Date.now()-864e5).toISOString().slice(0,10);
-document.querySelectorAll('[data-date]').forEach(function(e){if(e.getAttribute('data-date')<t)e.classList.add('past');});
-document.querySelectorAll('[data-empty]').forEach(function(b){if(b.querySelector('[data-date]:not(.past)'))return;var m=b.getAttribute('data-empty');
-if(!m){b.classList.add('past');return;}var p=document.createElement('p');p.className='lead';p.textContent=m;b.appendChild(p);});
-document.querySelectorAll('[data-next]').forEach(function(s){var k=s.getAttribute('data-next'),e=document.querySelector('[data-kind="'+k+'"]:not(.past)');if(e)s.textContent=e.getAttribute('data-summary');});
+(function(){${C.pastJs('Date.now()-864e5')}
 try{var f=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
 document.querySelectorAll('time.yt').forEach(function(e){e.textContent=f.format(new Date(e.getAttribute('datetime')));});}catch(err){}
 })();
 </script>`;
 const JST_NOTE = 'Dates marked JST are Japan dates (UTC+9); in the Americas and Europe the same event may fall on the previous day.';
 
-module.exports = function buildEn({ esc, BASE, UPDATED, adFor, BEACON, mark }) {
+module.exports = function buildEn({ esc, BASE, UPDATED, BUILT, adFor, BEACON, mark }) {
+  const { today, upcoming, showing } = C.ahead(UPDATED, BUILT);
   const events = eventsEn();
   const files = [];
   const yFrom = O.COVERAGE.from.slice(0, 4), yTo = O.COVERAGE.to.slice(0, 4);
-  const upcoming = e => e.date >= UPDATED;
   const nextOf = kind => events.find(e => e.kind === kind && upcoming(e));
   const whenOf = e => e.ms ? `${utcLabel(e.ms)}, ${utcTime(e.ms)}` : `${e.dateText || jstDateLabel(e.date)} (JST)`;
   const summaryOf = e => e ? `${whenOf(e)}: ${e.title}` : '';
 
   /* 枠。rel は en/ から見た相対パス（'' か '../'）。paper: 紙に刷る一覧（日本語の page() と同じ。見出しと下の案内を紙に出さない） */
-  function pageEn({ rel, file, jaFile, title, description, current, body, jsonld, script = true, paper }) {
+  function pageEn({ rel, file, jaFile, title, description, current, body, jsonld, script = '', paper }) {
     const np = paper ? ' no-print' : '';
     const url = BASE + file.replace(/index\.html$/, ''), jaUrl = BASE + jaFile.replace(/index\.html$/, '');
     const top = rel + '../../en/';                                   // yorozu-craft の英語のトップ
@@ -214,13 +210,13 @@ ${body}
   <nav><a href="${top}">yorozu-craft</a><a href="${rel || './'}">Planetarium</a><a href="${rel}calendar/">Sky calendar</a><a href="${rel}planisphere/">Planisphere</a><a href="${rel}guide.html">How it works</a><a href="${top}about.html">About</a><a href="${top}privacy-policy.html">Privacy policy</a></nav>
   &copy; 2026 yorozu-craft. All rights reserved.
 </div></footer>
-${script ? PAGE_SCRIPT + '\n' : ''}${BEACON}
+${script === false ? '' : PAGE_SCRIPT + script + '\n'}${BEACON}
 </body>
 </html>
 `;
   }
-  const add = (name, title, description, body, jsonld) => files.push({ file: `en/calendar/${name}`, html: pageEn({ rel: '../', file: `en/calendar/${name}`,
-    jaFile: `calendar/${name}`, title, description, current: 'calendar/', body, jsonld }) });
+  const add = (name, title, description, body, jsonld, script) => files.push({ file: `en/calendar/${name}`, html: pageEn({ rel: '../', file: `en/calendar/${name}`,
+    jaFile: `calendar/${name}`, title, description, current: 'calendar/', body, jsonld, script }) });
   const crumbs = label => `<div class="crumbs"><a href="../">Planetarium</a> / <a href="./">Sky calendar</a> / ${esc(label)}</div>`;
   const breadcrumb = (name, file) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Web Planetarium', item: BASE + 'en/' },
@@ -234,7 +230,7 @@ ${script ? PAGE_SCRIPT + '\n' : ''}${BEACON}
   function eventItem(e) {
     const date = e.ms ? utcLabel(e.ms, false) : (e.dateText ? e.dateText.replace(/, \d{4}$/, '') : jstDateLabel(e.date, false));
     const small = e.ms ? `${utcTime(e.ms)}${e.kind === 'meteor' ? ' (approx.)' : ''}` : 'JST date';
-    return `<li class="ev ev-${e.kind}" data-date="${e.date}" data-kind="${e.kind}" data-summary="${esc(summaryOf(e))}">
+    return `<li class="ev ev-${e.kind}" data-date="${C.endOf(e)}" data-kind="${e.kind}" data-summary="${esc(summaryOf(e))}">
   <div class="ev-date">${esc(date)}<small>${small}</small></div>
   <div class="ev-body"><span class="chip">${e.chip}</span> <b>${esc(e.title)}</b>${e.ms ? `<span class="ev-sub">Your time: ${localTime(e.ms)}</span>` : ''}${e.sub ? `<span class="ev-sub">${esc(e.sub)}</span>` : ''}
     <span class="ev-links">${e.link ? `<a href="${e.link}">See the sky →</a>` : ''}<a href="./${e.more}">Details</a></span></div>
@@ -307,9 +303,9 @@ ${sources(O.MOON_PHASES.map(r => r.src))}`;
   /* ---- 流星群 ---- */
   const meteorRows = id => events.filter(e => e.kind === 'meteor' && (!id || e.shower === id));
   const peakText = e => e.ms ? `${utcLabel(e.ms)}, around ${utcTime(e.ms)}` : `around ${jstDateLabel(e.date)} (JST)`;
-  const meteorCards = (rows, withName) => `<div class="mcards" data-empty="The next peak prediction will be added after checking NAOJ’s announcement.">${rows.map(e => {
+  const meteorCards = (rows, withName, when = e => ` data-date="${C.endOf(e)}"`) => `<div class="mcards" data-empty="The next peak prediction will be added after checking NAOJ’s announcement.">${rows.map(e => {
     const s = e.showerEn;
-    return `<div class="box mcard" data-date="${e.date}" data-kind="meteor" data-summary="${esc(summaryOf(e))}">
+    return `<div class="box mcard"${when(e)} data-kind="meteor" data-summary="${esc(summaryOf(e))}">
   <div class="mcard-h">${withName ? `<a href="./${e.more}">${esc(s.name)}</a>: ` : ''}peak <b>${esc(peakText(e))}</b></div>
   <dl class="info">${e.ms ? `<dt>Your time</dt><dd>${localTime(e.ms)}</dd>` : ''}<dt>Expected rate</dt><dd>Up to ${esc(rateEn(e.rec.rate))} (NAOJ, dark skies in Japan)</dd><dt>Moon at peak</dt><dd>${esc(moonAt(e.rec))}</dd></dl>
   <a href="${e.link}">See the sky at a good hour →</a>
@@ -328,20 +324,20 @@ ${sources(O.MOON_PHASES.map(r => r.src))}`;
 <p class="lead">Height of the radiant above the horizon on the night of ${(d => `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`)(new Date(base - DAY))}–${+date.slice(8)}, ${date.slice(0, 4)}, calculated by this site. Times are local solar time, usually within an hour of standard clock time (add an hour under daylight saving time). The higher the radiant, the more meteors you see.</p>`;
   }
   for (const id of ['perseids', 'geminids', 'quadrantids']) {
-    const s = SHOWERS_EN[id], rows = meteorRows(id), next = rows.find(upcoming) || rows.at(-1);
-    const year = next ? (next.ms ? new Date(next.ms).getUTCFullYear() : next.date.slice(0, 4)) : '';
+    const s = SHOWERS_EN[id], { live, when, one, script } = showing(meteorRows(id));
+    const yearOf = e => e.date.slice(0, 4), year = yearOf(live[0]);
     const radiant = C.SHOWERS[id].cons.map(con).join(' and ');
     const body = `${crumbs(s.name)}
 <h1>${s.long}<small>When to watch, where to look and what time</small></h1>
 <p class="lead">The ${s.name} are one of the three major annual meteor showers, peaking ${s.season}. ${esc(s.feature)}</p>
 <h2>When is the peak?</h2>
-${meteorCards(rows, false)}
+${meteorCards(live, false, when)}
 <p>The peak time shifts a little each year. The prediction above is from NAOJ, based on IMO predictions. Even when the peak falls in your daytime, the nights before and after still bring many meteors.</p>
-${next ? `<a class="cta" href="${next.link}">See the ${year} peak-night sky →</a>` : ''}
+${one('div', e => `<a class="cta"${when(e)} href="${e.link}">See the ${yearOf(e)} peak-night sky →</a>`)}
 <h2>Where should I look?</h2>
 <p>Meteors seem to shoot out from one point in the sky, the radiant. The ${s.name} radiant is ${C.SHOWERS[id].cons.length > 1 ? 'near the border of ' : 'in '}${radiant}. Meteors appear all over the sky, not only near the radiant, so take in as much sky as you can.</p>
 <h2>What time is best?</h2>
-${next ? radiantTable(id, next.rec) : ''}
+${one('div', e => `<div${when(e)}>${radiantTable(id, e.rec)}</div>`)}
 <h2>How to watch</h2>
 <ul>
 <li>Find a dark place with a wide view of the sky, away from city lights.</li>
@@ -352,12 +348,12 @@ ${next ? radiantTable(id, next.rec) : ''}
 </ul>
 <h2>Where the meteors come from</h2>
 <p>A meteor shower happens when Earth runs into dust left along the path of a comet or similar body. The source of the ${s.name} is ${esc(s.parent)}. Other showers are on the <a href="./meteor-showers.html">meteor shower calendar</a>.</p>
-${sources(rows.map(e => e.src[0]))}`;
+${sources(live.map(e => e.src[0]))}`;
     add(`${id}.html`, `${s.long.replace(/^\w| \w/g, c => c.toUpperCase())} ${year}: Peak Date, Time and Where to Look`,
       `When do the ${s.name} peak in ${year}? The peak time from NAOJ in UTC and your time zone, expected rate, moonlight, where to look and the best hours by latitude.`, body,
-      [{ '@context': 'https://schema.org', '@type': 'Article', headline: `${s.long}: peak date, time and where to look`, inLanguage: 'en', dateModified: UPDATED,
+      [{ '@context': 'https://schema.org', '@type': 'Article', headline: `${s.long}: peak date, time and where to look`, inLanguage: 'en', dateModified: today,
         author: { '@type': 'Organization', name: 'yorozu-craft', url: 'https://yorozu-craft.com/en/' }, mainEntityOfPage: `${BASE}en/calendar/${id}.html` },
-       breadcrumb(s.name, `${id}.html`)]);
+       breadcrumb(s.name, `${id}.html`)], script);
   }
   {
     const all = meteorRows();
