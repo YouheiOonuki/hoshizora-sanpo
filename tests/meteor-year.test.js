@@ -171,3 +171,42 @@ test('一覧の頁も同じ夜を境目にする（「次の流星群」と、�
     assert.match(build('2026-12-29')(id).body, /data-date="2026-12-15" data-kind="meteor"/, id);
   }
 });
+
+/* ---- 英語版の三大流星群のページも同じ夜（Q-2701） ---- */
+const buildE = BUILT => {
+  const { files } = require('../tools/calendar-pages-en.js')({ esc: String, BASE: '', UPDATED: O.CHECKED, BUILT, adFor: () => '', BEACON: '', mark: () => '' });
+  return id => files.find(f => f.file === `en/calendar/${id}.html`).html;
+};
+function yearsEn(html) {
+  const all = re => [...html.matchAll(re)].map(m => +m[1]);
+  return {
+    title: all(/<title>[^<]*?(\d{4})/g), og: all(/og:title" content="[^"]*?(\d{4})/g), description: all(/name="description" content="[^"]*?(\d{4})/g),
+    ogDescription: all(/og:description" content="[^"]*?(\d{4})/g), peak: all(/peak <b>[^<]*?(\d{4})/g), cta: all(/>See the (\d{4}) peak-night sky/g),
+    ctaTo: all(/class="cta"[^>]*href="[^"]*?lt=(\d{4})/g), table: all(/on the night of [^,]*, (\d{4})/g),
+  };
+}
+const sameEn = y => Object.fromEntries(['title', 'og', 'description', 'ogDescription', 'peak', 'cta', 'ctaTo', 'table'].map(k => [k, [y]]));
+
+test('英語版、作る日が 2026-12-29: 三大流星群はどこも 2027 年で、ふたご座に 2026 年が残らない', () => {
+  const at = buildE('2026-12-29');
+  for (const id of ['geminids', 'quadrantids', 'perseids']) assert.deepEqual(yearsEn(at(id)), sameEn(2027), id);
+  assert.deepEqual([...at('geminids').matchAll(/.{0,40}2026.{0,20}/g)].map(m => m[0]).filter(x => !/dateModified|checked on|&copy;/.test(x)), []);
+});
+
+test('英語版、作る日が 2027-01-05: 次の値がまだ無いしぶんぎ座は、どこも 2027 年のまま', () => {
+  const q = buildE('2027-01-05')('quadrantids');
+  assert.deepEqual(yearsEn(q), sameEn(2027));
+  assert.equal((q.match(/data-date="2027-01-04" data-last/g) || []).length, 3);   // 極大・送り・放射点の表
+});
+
+test('英語版の境目と一覧も日本語版と同じ夜', () => {
+  assert.deepEqual(yearsEn(buildE('2026-12-15')('geminids')).table, [2026, 2027]);
+  assert.deepEqual(yearsEn(buildE('2026-12-16')('geminids')), sameEn(2027));
+  for (const id of ['index', 'meteor-showers']) {
+    const next = d => buildE(d)(id).match(/data-next="meteor">([^<]*)</)[1];
+    assert.match(next('2026-12-15'), /Geminids/, id);
+    assert.match(next('2026-12-29'), /Jan 4, 2027.*Quadrantids/, id);
+    const nights = h => [...h.matchAll(/data-date="([0-9-]+)" data-kind="meteor"/g)].map(m => m[1]).sort();
+    assert.deepEqual(nights(buildE('2026-12-29')(id)), nights(build('2026-12-29')(id).body), id);
+  }
+});

@@ -121,13 +121,15 @@ function allEvents() {
 /* ---------------- 部品 ---------------- */
 /** 過ぎたかどうかを見る日（data-date）。流星群は見ごろの夜の日（極大が夕方の年は、見ごろが翌日の未明になる）。この日が今日より前なら過ぎた */
 const endOf = e => e.until || e.date;
-const PAST_SCRIPT = `<script>
-/* 過ぎた日付を隠す（日本時間の今日より前）。すべて隠れた表には data-empty の案内を出し、案内が空なら（月の見出しなど）まるごと隠す */
-(function(){var t=new Date(Date.now()+324e5).toISOString().slice(0,10);
+/** 過ぎた日付を隠し、「次の〜」を入れるスクリプトの中身（英語版と共用）。now: 今日とみなす時刻の式。この日（UTC の日付）より前を隠す */
+const pastJs = now => `var t=new Date(${now}).toISOString().slice(0,10);
 document.querySelectorAll('[data-date]').forEach(function(e){if(e.getAttribute('data-date')<t)e.classList.add('past');});
 document.querySelectorAll('[data-empty]').forEach(function(b){if(b.querySelector('[data-date]:not(.past)'))return;var m=b.getAttribute('data-empty');
 if(!m){b.classList.add('past');return;}var p=document.createElement('p');p.className='lead';p.textContent=m;b.appendChild(p);});
-document.querySelectorAll('[data-next]').forEach(function(s){var k=s.getAttribute('data-next'),e=document.querySelector('[data-kind="'+k+'"]:not(.past)');if(e)s.textContent=e.getAttribute('data-summary');});
+document.querySelectorAll('[data-next]').forEach(function(s){var k=s.getAttribute('data-next'),e=document.querySelector('[data-kind="'+k+'"]:not(.past)');if(e)s.textContent=e.getAttribute('data-summary');});`;
+const PAST_SCRIPT = `<script>
+/* 過ぎた日付を隠す（日本時間の今日より前）。すべて隠れた表には data-empty の案内を出し、案内が空なら（月の見出しなど）まるごと隠す */
+(function(){${pastJs('Date.now()+324e5')}
 })();
 </script>`;
 /* 三大流星群のページに、これからの年が 2 つ以上並ぶときだけ付ける: 前の年が隠れたら、題の年も次の年にする */
@@ -162,11 +164,26 @@ function subscribeBox() {
 </section>`;
 }
 
-/* ---------------- ページ ---------------- */
 /** 流星群のページを最後に作り直した日。確認日（UPDATED）と遅いほうを、「次の〜」を選ぶ基準と三大流星群の dateModified に使う */
 const MODIFIED_SHOWERS = '2026-12-29';
-module.exports = function buildCalendar({ page, esc, BASE, UPDATED, BUILT = MODIFIED_SHOWERS }) {
-  const today = [UPDATED, BUILT].sort().at(-1);
+/** 作る日から見た「これから」（英語版と共用） */
+function ahead(UPDATED, BUILT = MODIFIED_SHOWERS) {
+  const today = [UPDATED, BUILT].sort().at(-1), upcoming = e => endOf(e) >= today;
+  /** 三大流星群のページに載せる年。見ごろの夜がまだ過ぎていない年（全部過ぎていれば直近の年）。
+   * 開いた日に過ぎた年は pastJs が data-date で隠し、最後の年（data-last）は次の予報が入るまで残す（pages.css の .past） */
+  function showing(rows) {
+    const next = rows.filter(upcoming), live = next.length ? next : rows.slice(-1);
+    const when = e => ` data-date="${endOf(e)}"${e === live.at(-1) ? ' data-last' : ''}`;
+    /** 次の 1 つの夜だけを出す所（プラネタリウムへの送り・方角・放射点の表・こつ）。年ごとに入れておき、前の年が過ぎると次の年が出る（pages.css の .one） */
+    const one = (tag, f) => `<${tag} class="one">${live.map(f).join('')}</${tag}>`;
+    return { live, when, one, script: live.length > 1 ? TITLE_SCRIPT : '' };
+  }
+  return { today, upcoming, showing };
+}
+
+/* ---------------- ページ ---------------- */
+module.exports = function buildCalendar({ page, esc, BASE, UPDATED, BUILT }) {
+  const { today, upcoming, showing } = ahead(UPDATED, BUILT);
   const events = allEvents();
   const files = [];
   // 天文カレンダーは全ページに英語版（en/calendar/、tools/calendar-pages-en.js）がある
@@ -176,7 +193,6 @@ module.exports = function buildCalendar({ page, esc, BASE, UPDATED, BUILT = MODI
     { '@type': 'ListItem', position: 1, name: 'ほしぞらさんぽ', item: BASE },
     { '@type': 'ListItem', position: 2, name: '天文カレンダー', item: BASE + 'calendar/' },
     { '@type': 'ListItem', position: 3, name, item: BASE + file }] });
-  const upcoming = e => endOf(e) >= today;
   const nextOf = kind => events.find(e => e.kind === kind && upcoming(e));
   const summaryOf = e => e ? `${dayLabel(e.at || e.date)}${e.at ? ' ' + timeLabel(e.at) : ''}　${e.title}` : '';
   const yFrom = O.COVERAGE.from.slice(0, 4), yTo = O.COVERAGE.to.slice(0, 4);
@@ -342,12 +358,7 @@ ${sourceList(O.MOON_PHASES.map(r => r.src), esc)}`;
     return `<ul>${items.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
   }
   for (const [id, s] of Object.entries(SHOWERS).filter(([, s]) => s.big)) {
-    // 載せるのは、見ごろの夜がまだ過ぎていない年（全部過ぎていれば直近の年）。過ぎた年は「年ごとの月明かりと見ごろ」にだけ残る。
-    // 開いた日に過ぎた年は PAST_SCRIPT が data-date で隠し、最後の年（data-last）は次の予報が入るまで残す（pages.css の .past）
-    const rows = meteorRows(id), ahead = rows.filter(upcoming), live = ahead.length ? ahead : rows.slice(-1);
-    const when = e => ` data-date="${endOf(e)}"${e === live.at(-1) ? ' data-last' : ''}`;
-    /** 次の 1 つの夜だけを出す所（プラネタリウムへの送り・方角・東京の表・こつ）。年ごとに入れておき、前の年が過ぎると次の年が出る（pages.css の .one） */
-    const one = (tag, f) => `<${tag} class="one">${live.map(f).join('')}</${tag}>`;
+    const rows = meteorRows(id), { live, when, one, script } = showing(rows);   // 過ぎた年は「年ごとの月明かりと見ごろ」にだけ残る
     const year = parts(live[0].rec.peak).y;
     const cons = s.cons.map(c => `<a href="../zukan/${c}.html">${esc(conName(c))}</a>`).join('と');
     const body = `${crumbs(s.name)}
@@ -375,7 +386,7 @@ ${sourceList(rows.map(e => e.src[0]), esc)}`;
       `${s.name}${year}年の極大はいつ？国立天文台の発表をもとに、極大の日時・見ごろの時間帯・流星数のめやす・月の条件、見る方角と観察のしかたを解説。見ごろの星空をプラネタリウムで確かめられます。`, body,
       [{ '@context': 'https://schema.org', '@type': 'Article', headline: `${s.name}はいつ？見える方角・時間・見方`, inLanguage: 'ja', dateModified: today,
         author: { '@type': 'Organization', name: 'yorozu-craft', url: 'https://yorozu-craft.com/' }, mainEntityOfPage: `${BASE}calendar/${s.page}.html` },
-       breadcrumb(s.name, `calendar/${s.page}.html`)], { script: live.length > 1 ? TITLE_SCRIPT : '' });
+       breadcrumb(s.name, `calendar/${s.page}.html`)], { script });
   }
   {
     const all = meteorRows();
@@ -484,4 +495,4 @@ ${sourceList(rows.map(e => e.src[0]), esc)}`;
   return { files, showerLinks };
 };
 /* 英語版（tools/calendar-pages-en.js）が同じデータ・同じ計算を使うための部品 */
-Object.assign(module.exports, { allEvents, SHOWERS, parts, isoJst, midnightJst, planetView, fullMoonView });
+Object.assign(module.exports, { ahead, endOf, pastJs, allEvents, SHOWERS, parts, isoJst, midnightJst, planetView, fullMoonView });
