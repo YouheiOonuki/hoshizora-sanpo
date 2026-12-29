@@ -1,0 +1,110 @@
+/* 芭蕉「荒海や」の句の夜の天の川。見た目の方針:
+   1. 夜の海の版画。藍のぼかしの空、白い波がしら、黒い佐渡。ページの地も夜の色で、絵とつながる
+   2. 金は佐渡、淡い青は天の川。絵・円の図・字で同じ色を使う
+   3. 空は立体射影。地平線がまっすぐで、頭の上を越える天の川まで 1 枚に入る
+   4. 答えの字とつまみを絵の横に置き、動かした答えがその場で変わる */
+:root{color-scheme:dark;--kami:#0b1626;--ji:#f2f3ec;--usu:#a9b7c4;--sen:#2f4358;--kin:#f0cd86;--ao:#b9d9f7;--on:#1c334b;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif;--x:clamp(16px,4.4vw,56px);}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--kami);color:var(--ji);font:400 16px/1.65 var(--f);}
+a{color:inherit;text-underline-offset:3px;}
+p,figure{margin:0;}
+[hidden]{display:none !important;}
+:focus-visible{outline:3px solid var(--ji);outline-offset:3px;}
+.bar{padding:0 var(--x);}
+.bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;}
+h1{margin:0;padding:0 var(--x) 2px;font-size:22px;line-height:1.4;}
+.lead{padding:0 var(--x) 10px;font-size:15px;line-height:1.55;}
+.ban{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"e basho" "e read" "e suji" "e zu";grid-template-rows:auto auto auto 1fr;gap:0 26px;padding:0 var(--x) 0 0;}
+.e{grid-area:e;}.basho{grid-area:basho;}.read{grid-area:read;}.suji{grid-area:suji;}.zu{grid-area:zu;}
+.scene{position:relative;height:clamp(480px,calc(100vh - 150px),760px);overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;}
+.scene:active{cursor:grabbing;}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+figcaption{padding:4px 0 0 var(--x);font-size:13px;line-height:1.5;color:var(--usu);}
+button{font-family:var(--f);color:var(--ji);cursor:pointer;}
+.basho{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.basho button{display:flex;flex-direction:column;align-items:flex-start;min-height:46px;padding:7px 8px;border:1px solid #6d8297;border-radius:4px;background:transparent;font-size:14px;line-height:1.4;text-align:left;}
+.basho b{font-size:17px;}
+.basho small{font-size:13px;color:var(--usu);}
+.basho button[aria-pressed=true]{background:var(--on);border-color:var(--ji);box-shadow:inset 0 0 0 1px var(--ji);}
+.read{padding-top:10px;}
+.date{font-size:14px;line-height:1.5;color:var(--usu);}
+.date b{display:block;font-size:20px;line-height:1.35;color:var(--ji);font-variant-numeric:tabular-nums;}
+.ans{margin-top:4px;font-size:19px;font-weight:700;line-height:1.5;}
+.sado{margin-top:2px;font-size:16px;line-height:1.5;color:var(--kin);}
+.nikki{margin-top:4px;font-size:14px;line-height:1.5;color:var(--usu);}
+.suji{padding-top:8px;}
+.tsu{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:0 10px;margin-top:4px;}
+.tsu label{font-size:15px;font-weight:700;}
+.tsu output{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;}
+.tsu .iri{font-size:13px;color:var(--usu);}
+.tsu input{grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:ew-resize;touch-action:pan-y;}
+.tsu input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--michi);}
+.tsu input::-moz-range-track{height:8px;border-radius:4px;background:var(--michi);}
+.tsu input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border:0;border-radius:50%;background:#fff6dc;box-shadow:0 0 0 3px #0b1626,0 0 12px rgba(255,246,220,.5);}
+.tsu input::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff6dc;box-shadow:0 0 0 3px #0b1626,0 0 12px rgba(255,246,220,.5);}
+#time{--michi:linear-gradient(90deg,#d88a58,#4d6a92 calc(var(--dusk)*.6),#24466b var(--dusk),#24466b var(--dawn),#4d6a92 calc(100% - (100% - var(--dawn))*.6),#d88a58);}
+#day{--michi:#3c5a78;}
+.me{position:relative;grid-column:1/-1;height:22px;margin-top:-8px;font-size:13px;line-height:1;color:var(--usu);}
+.me i{position:absolute;top:0;padding-top:7px;font-style:normal;white-space:nowrap;transform:translateX(-50%);}
+.me i::before{content:"";position:absolute;left:50%;top:0;width:1px;height:5px;background:#6d8297;}
+.hi{display:flex;gap:8px;}
+.hen,.hi button,.acts button,.acts a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border:1px solid #6d8297;border-radius:4px;background:transparent;font:700 15px/1.3 var(--f);text-decoration:none;}
+.hi button:disabled{opacity:.4;cursor:default;}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.acts .main{background:var(--ji);border-color:var(--ji);color:#0b1626;}
+.zu{display:grid;grid-template-columns:154px minmax(0,1fr);gap:0 18px;align-items:center;align-content:start;padding-top:12px;}
+#zen{display:block;width:100%;height:auto;}
+#zen .ten{fill:#0f2138;stroke:#8fa6bb;stroke-width:1.2;}
+#zen .taka{fill:none;stroke:#33495f;stroke-width:.8;}
+#zen .ougi{fill:#f0cd86;opacity:.16;}
+#zen .sado{fill:none;stroke:var(--kin);stroke-width:5;}
+#zen .obi{fill:none;stroke:#b9d9f7;stroke-width:13;opacity:.3;stroke-linejoin:round;}
+#zen .sen{fill:none;stroke:#dcedfc;stroke-width:1.6;stroke-dasharray:1.5 4;stroke-linecap:round;}
+#zen .tsuki{fill:#fff6dc;}
+#zen text{font:700 14px var(--f);fill:var(--ji);}
+#zen .ji{fill:var(--kin);stroke:#0f2138;stroke-width:3;paint-order:stroke;}
+dl{margin:0;font-size:15px;line-height:1.45;}
+dt{font-size:13px;color:var(--usu);}
+dd{margin:0 0 6px;font-weight:700;font-variant-numeric:tabular-nums;}
+.shita{padding:0 var(--x);}
+.card{margin-top:12px;}
+.card img{display:block;width:100%;max-width:640px;height:auto;border:1px solid var(--sen);}
+.card .acts{max-width:640px;}
+.msg:empty{display:none;}
+.msg{margin-top:4px;font-size:15px;}
+.notes{padding:14px var(--x) 32px;max-width:1080px;}
+h2{font-size:20px;margin:26px 0 8px;line-height:1.4;}
+table{border-collapse:collapse;width:100%;}
+th,td{text-align:left;padding:9px 20px 9px 0;border-top:1px solid var(--sen);vertical-align:top;font-weight:400;font-size:15px;}
+tbody th{font-weight:700;white-space:nowrap;}
+thead th{border:0;padding-bottom:4px;font-size:14px;color:var(--usu);}
+.tenki{max-width:680px;}
+.src{color:var(--usu);}
+.yomi{font-size:15px;}
+.notes ul{margin:0;padding-left:1.2em;font-size:15px;}
+.notes li{margin:0 0 6px;overflow-wrap:anywhere;}
+footer{padding:12px var(--x) 28px;border-top:1px solid var(--sen);}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
+footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
+@media (max-width:900px){
+  h1{font-size:19px;}
+  .lead{padding-bottom:8px;font-size:14px;line-height:1.5;}
+  .ban{grid-template-columns:minmax(0,1fr);grid-template-areas:"e" "read" "basho" "suji" "zu";grid-template-rows:none;padding:0;}
+  .basho,.read,.suji,.zu{padding-left:var(--x);padding-right:var(--x);}
+  .basho{padding-top:10px;gap:6px;}
+  .acts>*{flex:1 1 auto;}
+  .basho button{padding:5px 8px;font-size:13px;}
+  .basho b{font-size:16px;}
+  .scene{height:clamp(300px,43vh,460px);}
+  figcaption{line-height:1.35;}
+  .read{padding-top:6px;}
+  .ans{font-size:18px;line-height:1.45;}
+  .date b{display:inline;font-size:17px;margin-right:8px;}
+  .setsu,.setsu tbody,.setsu tr,.setsu td,.setsu tbody th{display:block;}
+  .setsu thead{display:none;}
+  .setsu td,.setsu tbody th{border:0;padding:0;}
+  .setsu tr{border-top:1px solid var(--sen);padding:9px 0;}
+  .tenki th,.tenki td{padding-right:12px;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;}#play{display:none;}}

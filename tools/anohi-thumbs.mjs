@@ -29,7 +29,7 @@ for (const [name, query, h, y] of [['nanohana', '?d=1774-04-25', 500, 0], ['moch
 fs.mkdirSync(path.join(ROOT, 'anohi/og'), { recursive: true });
 const jpg = (name, url) => fs.writeFileSync(path.join(ROOT, 'anohi/og', name + '.jpg'), Buffer.from(url.split(',')[1], 'base64'));
 const cols = [];
-for (const [name, query, h, y] of [['nanohana', '?d=1774-04-25', 500, 0], ['mochizuki', '', 1000, 187], ['meigetsuki', '', 500, 0], ['saigyo'], ['sekiheki'], ['tosa'], ['honnoji']].filter(want)) {
+for (const [name, query, h, y] of [['nanohana', '?d=1774-04-25', 500, 0], ['mochizuki', '', 1000, 187], ['meigetsuki', '', 500, 0], ['saigyo'], ['sekiheki'], ['tosa'], ['honnoji'], ['araumi']].filter(want)) {
   const c = await b.newContext({ viewport: { width: 1280, height: 900 } }), q = await c.newPage();
   await q.addInitScript(() => { delete Navigator.prototype.canShare; });
   plain = false; await q.goto(`http://127.0.0.1:${srv.address().port}/anohi/${name}/`); await q.waitForTimeout(800); await q.click('#share'); await q.waitForSelector('#card:not([hidden])');
