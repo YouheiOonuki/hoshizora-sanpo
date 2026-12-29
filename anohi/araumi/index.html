@@ -44,7 +44,7 @@
 <header><nav class="bar" aria-label="上の階層"><a href="../../">ほしぞらさんぽ</a><a href="../">古典に書かれた空の再現</a></nav></header>
 <main>
   <h1>芭蕉『荒海や』の句の夜の天の川</h1>
-  <p class="lead">『おくのほそ道』の「荒海や佐渡によこたふ天河」。3つの説の場所と日で、天の川の向きを計算した。</p>
+  <p class="lead">『おくのほそ道』の「荒海や佐渡によこたふ天河」。3つの説の場所と日の天の川を計算。日付と時刻も動かせる。</p>
   <div class="ban">
     <div class="basho" role="group" aria-label="場所と日">
       <button type="button" data-place="izumozaki"><b>出雲崎</b>旧暦7月4日<small>泊まった夜の説</small></button>
@@ -65,6 +65,7 @@
         <input type="range" id="time" step="1"><div class="me" id="hours" aria-hidden="true"></div>
         <span class="iri" id="sun0"></span><span></span><span class="iri" id="sun1"></span></div>
       <div class="tsu"><label for="day">日付</label><output id="v-day" for="day"></output><span class="hi"><button type="button" id="prev">前の日</button><button type="button" id="next">次の日</button></span>
+        <div class="shirushi" id="low"><b id="low-t"></b></div>
         <input type="range" id="day" min="0" max="364" step="1"><div class="me" id="months" aria-hidden="true"></div></div>
     </div>
     <div class="zu">
@@ -118,6 +119,7 @@
     <ul>
       <li>天の川は、中心の線（銀河座標の銀緯0°）の向きと高さを計算した。絵の点線がその線。幅・濃淡・暗い筋・帯の中の細かい星は絵で、計算していない。</li>
       <li>佐渡の方向の幅は、沢崎鼻・弾埼・姫埼の3つの灯台の方向。</li>
+      <li>日付のつまみの金の印は、選んだ場所と時刻に、天の川の中心の線が、佐渡の方向の幅の端から端まで高さ5〜23°に収まる日。その時刻に日が沈んでいない日は日の入り、もう昇っている日は日の出の時刻で計算した。</li>
       <li>佐渡と陸の形: 国土地理院の<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成。佐渡の山の高さは、出雲崎では8倍、直江津と高田では約20倍に描いた。出雲崎から見た佐渡の山は、水平線から0.7°の高さ。ほかの陸も実際より高く描いた。</li>
       <li>夜に島影が見えるか、天の川が空の明るさや雲の中で見えるかは計算していない。高田の手前の建物と木も入れていない。</li>
       <li>月は実際より大きく描いた。海・波・町・空の明るさは絵。</li>

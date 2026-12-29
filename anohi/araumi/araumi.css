@@ -44,7 +44,11 @@ button{font-family:var(--f);color:var(--ji);cursor:pointer;}
 .tsu input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border:0;border-radius:50%;background:#fff6dc;box-shadow:0 0 0 3px #0b1626,0 0 12px rgba(255,246,220,.5);}
 .tsu input::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff6dc;box-shadow:0 0 0 3px #0b1626,0 0 12px rgba(255,246,220,.5);}
 #time{--michi:linear-gradient(90deg,#d88a58,#4d6a92 calc(var(--dusk)*.6),#24466b var(--dusk),#24466b var(--dawn),#4d6a92 calc(100% - (100% - var(--dawn))*.6),#d88a58);}
-#day{--michi:#3c5a78;}
+#day{--michi:#3c5a78;position:relative;}
+/* 日付のつまみの印。溝から立つ金の棒と、その上の札。金は佐渡の色 */
+.shirushi{position:relative;grid-column:1/-1;height:40px;margin:5px 0 -18px;pointer-events:none;}
+.shirushi i{position:absolute;top:20px;bottom:0;min-width:2px;background:var(--kin);}
+.shirushi b{position:absolute;top:0;left:0;font-size:13px;line-height:18px;color:var(--kin);white-space:nowrap;}
 .me{position:relative;grid-column:1/-1;height:22px;margin-top:-8px;font-size:13px;line-height:1;color:var(--usu);}
 .me i{position:absolute;top:0;padding-top:7px;font-style:normal;white-space:nowrap;transform:translateX(-50%);}
 .me i::before{content:"";position:absolute;left:50%;top:0;width:1px;height:5px;background:#6d8297;}
