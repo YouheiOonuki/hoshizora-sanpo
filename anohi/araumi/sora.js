@@ -40,22 +40,40 @@ function araumiAstro() { return { DEG, norm, sun, moon, lstRad, altAz, precessor
 
   const moonAt = (p, ms) => { const m = A.moon(ms + DT), o = look(p, ms, m.ra, m.dec); o.alt -= Math.cos(o.alt * DEG) * m.parallax / DEG; o.illum = m.illum; return o; };
   const sunAt = (p, ms) => { const s = A.sun(ms + DT); return look(p, ms, s.ra, s.dec); };
+  /** 佐渡の方位 z（度の並び）での中心の線の高さ。n = 銀河の北極の向き（北・東・上）。地平線の上に在る分だけ */
+  const sadoAz = (p) => { const [a, b] = p.sado; return Array.from({ length: 41 }, (_, i) => a + (b - a) * i / 40); };
+  function over(n, az) { const H = az.map((z) => Math.atan(-(n[0] * Math.cos(z * DEG) + n[1] * Math.sin(z * DEG)) / n[2]) / DEG), up = H.filter((h) => h > 0); return up.length ? { lo: Math.min(...up), hi: Math.max(...up), all: up.length === H.length } : null; }
   /** その場所・日・時刻の空。north / south = 帯が地平線と交わる方位、top = いちばん高い所、gap = 佐渡（高さ 1 度）から中心の線までの最小の角、over = 佐渡の方位での中心の線の高さ（地平線の上に在る分だけ） */
   function sky(p, d, t) {
     const ms = msOf(p, d, t), F = frame(p, d, t), n = F[2], node = Math.atan2(n[1], n[0]) / DEG, north = Math.abs(turn(node + 90)) < 90 ? mod(node + 90) : mod(node - 90);
-    const [a, b] = p.sado, az = Array.from({ length: 41 }, (_, i) => a + (b - a) * i / 40), high = (z) => Math.atan(-(n[0] * Math.cos(z * DEG) + n[1] * Math.sin(z * DEG)) / n[2]) / DEG, H = az.map(high), up = H.filter((h) => h > 0);
+    const az = sadoAz(p);
     return { F, moon: moonAt(p, ms), sun: sunAt(p, ms), north, south: mod(north + 180), top: { alt: 90 - Math.abs(Math.asin(n[2]) / DEG), az: mod(n[2] > 0 ? node + 180 : node) },
-      gap: Math.min(...az.map((z) => Math.abs(Math.asin(dot(n, vec(1, z))) / DEG))), over: up.length ? { lo: Math.min(...up), hi: Math.max(...up), all: up.length === H.length } : null };
+      gap: Math.min(...az.map((z) => Math.abs(Math.asin(dot(n, vec(1, z))) / DEG))), over: over(n, az) };
   }
+  const find = (f, sign, from, to) => { let q = f(from); for (let t = from + 10; t <= to; t += 10) { const v = f(t); if (q * sign < 0 && v * sign >= 0) { let a = t - 10, b = t; while (b - a > .01) { const c = (a + b) / 2; if (f(c) * sign >= 0) b = c; else a = c; } return b; } q = v; } return null; };
+  /** 日の入りと、翌朝の日の出（分）。3 つの場所の 1 年では、16 時〜20 時と 4 時〜8 時に収まる */
+  const suns = new Map();
+  function night(p, d) { const k = p.id + d; if (!suns.has(k)) { const s = (t) => sunAt(p, msOf(p, d, t)).alt + .833; suns.set(k, { set: find(s, -1, 960, 1200), rise: find(s, 1, 1680, 1920) }); } return suns.get(k); }
   /** 正午から翌日の正午までの出入り（分）。無い時は null */
   const memo = new Map();
   function events(p, d) {
     const k = p.id + d; if (memo.has(k)) return memo.get(k);
-    const find = (f, sign, from, to) => { let q = f(from); for (let t = from + 10; t <= to; t += 10) { const v = f(t); if (q * sign < 0 && v * sign >= 0) { let a = t - 10, b = t; while (b - a > .01) { const c = (a + b) / 2; if (f(c) * sign >= 0) b = c; else a = c; } return b; } q = v; } return null; };
-    const s = (t) => sunAt(p, msOf(p, d, t)).alt + .833, m = (t) => moonAt(p, msOf(p, d, t)).alt + .833;
-    const o = { set: find(s, -1, 720, 1440), rise: find(s, 1, 1440, 2160), moonrise: find(m, 1, 720, 2160), moonset: find(m, -1, 720, 2160) }; memo.set(k, o); return o;
+    const m = (t) => moonAt(p, msOf(p, d, t)).alt + .833;
+    const o = { ...night(p, d), moonrise: find(m, 1, 720, 2160), moonset: find(m, -1, 720, 2160) }; memo.set(k, o); return o;
   }
-  const range = (p, d) => { const e = events(p, d); return [Math.ceil(e.set), Math.floor(e.rise)]; };
+  const range = (p, d) => { const e = night(p, d); return [Math.ceil(e.set), Math.floor(e.rise)]; };
+  /** 中心の線が、佐渡の方向の幅の全部で「低い所」を通るか。高さは画面の字と同じ 1 度の丸め。
+      5〜23 度は、Q-2705 の下調べが「低い所」とした 3 つの日（出雲崎・午後 9 時の 4/16・5/1・5/16）の高さの、いちばん下といちばん上 */
+  const LOW = [5, 23], low = (o) => !!o && o.all && Math.round(o.lo) >= LOW[0] && Math.round(o.hi) <= LOW[1];
+  /** その場所・その時刻で「低い所」を通る日の並び [[始まりの日, 終わりの日], …]。その時刻がまだ夜でない日は、日を動かした時の画面と同じに、日の入りか日の出へ寄せる */
+  function lowDays(p, t) {
+    const az = sadoAz(p), out = [];
+    for (let d = 0; d < N; d++) {
+      const [a, b] = range(p, d), ms = msOf(p, d, Math.max(a, Math.min(b, t))), o = look(p, ms, ...A.precessor(ms)(...AXES[2])); if (!low(over(vec(o.alt, o.az), az))) continue;
+      const q = out[out.length - 1]; if (q && q[1] === d - 1) q[1] = d; else out.push([d, d]);
+    }
+    return out;
+  }
 
   /* ---- 字 ---- */
   const DIR = ['北', '北北東', '北東', '東北東', '東', '東南東', '南東', '南南東', '南', '南南西', '南西', '西南西', '西', '西北西', '北西', '北北西'], dir = (az) => DIR[Math.round(mod(az) / 22.5) % 16];
@@ -81,6 +99,6 @@ function araumiAstro() { return { DEG, norm, sun, moon, lstRad, altAz, precessor
     const [a, b] = range(p, d); return { p, d, t: Math.max(a, Math.min(b, t)) };
   }
   const query = (p, d, t) => `?p=${p.id}&d=${date(d).iso}&t=${String(Math.floor(t / 60) % 24).padStart(2, '0')}${String(t % 60).padStart(2, '0')}`;
-  const api = { PLACES, N, L1, sky, frame, band, star, events, range, words, date, clock, dir, vec, turn, mod, parse, query };
+  const api = { PLACES, N, L1, sky, frame, band, star, events, range, LOW, low, lowDays, words, date, clock, dir, vec, turn, mod, parse, query };
   if (typeof module !== 'undefined') module.exports = api; else root.AnohiAraumi = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -31,6 +31,24 @@ test('佐渡の方位: 灯台 3 つの幅。標高から出した稜線は、そ
 test('季節: 出雲崎の午後 9 時に、佐渡の方位の低い所を通る（4/16 は 10〜23 度、5/1 は 10〜15 度、5/16 は 5〜8 度）', () => {
   for (const [m, d, lo, hi] of [[4, 16, 10, 23], [5, 1, 10, 15], [5, 16, 5, 8]]) { const o = S.sky(P.izumozaki, day(m, d), 1260).over; assert.ok(o.all); near(o.lo, lo, 1, `${m}/${d}`); near(o.hi, hi, 1, `${m}/${d}`); }
 });
+test('日付のつまみの印: 出雲崎・午後 9 時は 4 月後半〜5 月中ごろ（4/16〜5/16）。句の日には付かない', () => {
+  const iso = (v) => v.map((q) => q.map((d) => S.date(d).iso.slice(5))), L = S.lowDays(P.izumozaki, 1260); assert.deepEqual(iso(L), [['04-16', '05-16']]);
+  for (const p of Object.values(P)) for (const t of [1200, 1260, 1320]) assert.ok(!S.lowDays(p, t).some(([a, b]) => p.day >= a && p.day <= b), p.id + t);
+});
+test('日付のつまみの印: 印の日と、日を動かした時の画面の字「高さ…の所を通る」が、全部の日で合う。場所と時刻で印が替わる', () => {
+  const seen = new Set();
+  for (const p of Object.values(P)) for (const t of [990, 1100, 1200, 1290, 1440, 1600, 1720, 1860]) {
+    const L = S.lowDays(p, t); if (t >= 1200 && t <= 1600) seen.add(p.id + JSON.stringify(L)); L.forEach(([a, b], i) => assert.ok(a <= b && (!i || a > L[i - 1][1] + 1)));
+    for (let d = 0; d < S.N; d++) { const [a, b] = S.range(p, d), m = S.words(p, d, Math.max(a, Math.min(b, t))).sado.match(/では、高さ(\d+)(?:〜(\d+))?°の所を通る/), hit = !!m && +m[1] >= 5 && +(m[2] || m[1]) <= 23; assert.equal(L.some(([x, y]) => d >= x && d <= y), hit, `${p.id} ${t} ${S.date(d).iso}`); }
+  }
+  assert.equal(seen.size, 12, '場所 3 つと時刻 4 つで、印が全部違う');
+});
+test('日付のつまみの印: 天球の上の点から数え直しても同じ日（中心の線の点を 0.05 度おきに取り、佐渡の方位に入る点の高さを見る）', () => {
+  for (const [id, t] of [['izumozaki', 1260], ['izumozaki', 1500], ['naoetsu', 1200], ['takada', 1320]]) {
+    const p = P[id], L = S.lowDays(p, t); for (let d = 0; d < S.N; d += 3) { const F = S.frame(p, d, t); let lo = 99, hi = -99; for (let l = 0; l < 360; l += .05) { const o = S.band(F, l), z = S.turn(o.az); if (z < p.sado[0] || z > p.sado[1]) continue; lo = Math.min(lo, o.alt); hi = Math.max(hi, o.alt); }
+      if (Math.min(Math.abs(lo - 4.5), Math.abs(hi - 23.5)) < .15) continue; assert.equal(L.some(([a, b]) => d >= a && d <= b), lo >= 4.5 && hi < 23.5, `${id} ${t} ${S.date(d).iso} ${lo} ${hi}`); }
+  }
+});
 test('夜の間も、日の間も、帯はとばずに動く（4 分で 2 度、1 日で 2 度まで）', () => {
   const ang = (a, b) => Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) * 180 / Math.PI; for (const p of Object.values(P)) { for (let t = 1130; t < 1750; t += 4) for (const i of [0, 1, 2]) assert.ok(ang(S.frame(p, p.day, t)[i], S.frame(p, p.day, t + 4)[i]) < 2); for (let d = 0; d < S.N - 1; d += 7) for (const i of [0, 1, 2]) assert.ok(ang(S.frame(p, d, 1260)[i], S.frame(p, d + 1, 1260)[i]) < 2); }
 });

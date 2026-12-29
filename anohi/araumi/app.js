@@ -112,12 +112,22 @@
   let ctx = null, dpr = 1, W = 0, H = 0;
   function fit() { const w = scene.clientWidth, h = scene.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; dpr = Math.min(2, devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr; ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); show(); }
   const time = $('time'), day = $('day');
+  /** 日付のつまみの印。場所か時刻が替わった時だけ計算する（日を動かしても、計算も描き直しもしない） */
+  const lows = $('low'), lowT = $('low-t'); let lowKey = '', lowNow = [], lowW = 0;
+  function marks(at) {
+    const k = p.id + at; if (k === lowKey) return; lowKey = k; lowNow = S.lowDays(p, at); lows.style.visibility = lowNow.length ? '' : 'hidden'; for (const i of lows.querySelectorAll('i')) i.remove(); if (!lowNow.length) return;
+    const x = (n) => `(13px + (100% - 26px) * ${(Math.max(0, Math.min(S.N - 1, n)) / (S.N - 1)).toFixed(5)})`;
+    for (const [a, b] of lowNow) { const i = document.createElement('i'); i.style.left = `calc${x(a - .5)}`; i.style.width = `calc((100% - 26px) * ${((Math.min(S.N - 1, b + .5) - Math.max(0, a - .5)) / (S.N - 1)).toFixed(5)})`; lows.append(i); }
+    const [a, b] = lowNow.reduce((m, q) => (q[1] - q[0] > m[1] - m[0] ? q : m)), w = lowW || (lowW = lowT.offsetWidth); lowT.style.left = `clamp(0px, calc(${x((a + b) / 2)} - ${w / 2}px), calc(100% - ${w}px))`;
+  }
+  const isLow = (n) => lowNow.some(([a, b]) => n >= a && n <= b);
+  lowT.textContent = '天の川が佐渡の方向の低い空を通る日';
   /** 曾良の旅日記の、その泊まりの日の天気 */
   const TENKI = { izumozaki: '快晴。夜中、雨強降', naoetsu: '雨不止。昼、少之内、雨止。夜中、風雨甚', takada: '雨止' };
   function text() {
     const w = S.words(p, d, t), [a, b] = S.range(p, d), pre = d === p.day; $('date').textContent = `${p.name}　${w.time}`; $('west').textContent = w.day + (w.lunar ? `（${w.lunar}）` : ''); $('ans').textContent = w.ans; $('sado').textContent = w.sado; $('tsuki').textContent = w.moon; $('foot').textContent = w.foot; $('top').textContent = w.top;
     $('nikki').textContent = pre ? `曾良の旅日記、この日の天気: 「${TENKI[p.id]}」` : ''; cv.setAttribute('aria-label', `${p.name}、${w.day}、${w.time}。${w.ans}${w.sado}`);
-    time.min = a; time.max = b; time.value = t; time.setAttribute('aria-valuetext', w.time); day.value = d; day.setAttribute('aria-valuetext', w.day); $('v-time').textContent = w.time; $('v-day').textContent = w.day.slice(5); $('sun0').textContent = `日の入り ${S.clock(a).slice(2)}`; $('sun1').textContent = `日の出 ${S.clock(b).slice(2)}`;
+    time.min = a; time.max = b; time.value = t; time.setAttribute('aria-valuetext', w.time); marks(want); day.value = d; day.setAttribute('aria-valuetext', w.day + (isLow(d) ? '、' + lowT.textContent : '')); $('v-time').textContent = w.time; $('v-day').textContent = w.day.slice(5); $('sun0').textContent = `日の入り ${S.clock(a).slice(2)}`; $('sun1').textContent = `日の出 ${S.clock(b).slice(2)}`;
     const at = (m) => (m - a) / (b - a) * 100, hrs = $('hours'); hrs.textContent = ''; for (let h = Math.ceil(a / 60); h * 60 <= b; h++) { const i = document.createElement('i'), n = h % 24, l = at(h * 60); i.style.left = `calc(13px + (100% - 26px) * ${l / 100})`; if (h % 3 === 0 && l > 3 && l < 97) i.textContent = n + '時'; hrs.append(i); }
     time.style.setProperty('--dusk', at(a + 80) + '%'); time.style.setProperty('--dawn', at(b - 80) + '%');
     for (const q of document.querySelectorAll('[data-place]')) q.setAttribute('aria-pressed', String(q.dataset.place === p.id && pre)); $('prev').disabled = d <= 0; $('next').disabled = d >= S.N - 1;
@@ -133,7 +143,7 @@
   function stop() { if (!movie) return; cancelAnimationFrame(movie); movie = 0; $('play').textContent = '一晩を再生'; go({ t: Math.round(t) }); }
   $('play').addEventListener('click', () => {
     if (movie) { stop(); return; } const [a, b] = S.range(p, d), from = t >= b - 5 ? a : t, t0 = performance.now(), T = 14000 * (b - from) / (b - a); $('play').textContent = '止める';
-    movie = requestAnimationFrame(function f(now) { const u = Math.min(1, Math.max(0, (now - t0) / T)); t = from + (b - from) * u; draw(ctx, W, H, dpr, c); const n = Math.round(t); zen(S.sky(p, d, t)); time.value = n; $('v-time').textContent = S.clock(n); if (u < 1) movie = requestAnimationFrame(f); else { t = b; stop(); } if (movie === 0) t = Math.round(t); });
+    movie = requestAnimationFrame(function f(now) { const u = Math.min(1, Math.max(0, (now - t0) / T)); t = from + (b - from) * u; draw(ctx, W, H, dpr, c); const n = Math.round(t); marks(n); zen(S.sky(p, d, t)); time.value = n; $('v-time').textContent = S.clock(n); if (u < 1) movie = requestAnimationFrame(f); else { t = b; stop(); } if (movie === 0) t = Math.round(t); });
   });
   time.addEventListener('input', () => { const v = +time.value; stop(); go({ t: v }); }); day.addEventListener('input', () => { const v = +day.value; stop(); go({ d: v }); });
   for (const r of [time, day]) { r.addEventListener('focus', () => $('live').setAttribute('aria-live', 'off')); r.addEventListener('blur', () => $('live').setAttribute('aria-live', 'polite')); }      // つまみを動かしている間は、読み上げを二重にしない
