@@ -67,6 +67,8 @@
 | `tests/anohi-nihonshoki.test.js` | 記事の件数と日付、食の時刻・食分・面積を国立天文台の値と、ベッセル要素を NASA の表の食の最大と照合、ΔT を 3000〜5000 秒で変えた時の分け方、693-10-05 の西の稜線と太陽が隠れる時刻、noindex |
 | `anohi/araumi/`（`sora.js`・`ginga.js`・`umi.js`・`riku.js`・`ku.js`・`app.js`・`araumi.css`・`index.html`） | 芭蕉「荒海や佐渡によこたふ天河」の、3 つの説の場所と日の天の川の向き。`riku.js` は `tools/build-araumi.py` の生成物（標高タイル）。端末には何も残さない |
 | `tests/anohi-araumi.test.js` | 天の川の方位と高さ、佐渡の方位、月の入り、画面の字と出典 |
+| `anohi/shokunihongi/`（`kiji.js`・`sora.js`・`miyako.js`・`app.js`・`shokunihongi.css`・`index.html`） | 続日本紀の日食の記事 72 件と、記事の無い食 14 件を、697〜791 年の帯に並べる。都で欠けた日は帯の上、都では見えない日は下。`?d=734-12-30`（ユリウス暦）で 1 件を渡す。`kiji.js` は `tools/build-shokunihongi.mjs` の生成物（NASA の日食の表のベッセル要素）、`miyako.js` は藤原・平城・恭仁・長岡の景色の絵。端末には何も残さない。noindex で、一覧・サイトマップ・ほかのページからのリンクはまだ無い |
+| `tests/anohi-shokunihongi.test.js` | 72 件の分類・食分・時刻と、記事の無い 14 件を、下調べの表（`tests/fixtures/shokunihongi-*`）と照合。国立天文台の値、画面の字の数、出典、noindex |
 | `tests/anohi-tosa.test.js` | 月の位置を JPL Horizons の値と、稜線の高さを別の式と照合、海か山かの答え、点の表、絵の字と拡大図の重なり、説の日付と人、出典の字、URL の日と点 |
 | `tests/anohi-saigyo.test.js` | 光っている面・高さ・方位を JPL Horizons の値と照合、満月の瞬間、亡くなった時刻と月の出、旧暦と今の暦、URL の日付 |
 | `tests/anohi-sekiheki.test.js` | 月の位置を JPL Horizons の値と、月の出と高さを簡錦松の論文の値と照合、斗・牛からの角度、斗と牛の間に在る日、画面の字の値、空の字の重なりと切れ（全部の日と時刻）、URL の日付と時刻 |

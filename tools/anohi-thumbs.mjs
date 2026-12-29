@@ -16,7 +16,7 @@ const srv = http.createServer((q, r) => {
 }).listen(0, '127.0.0.1');
 await new Promise((ok) => srv.once('listening', ok));
 const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: { width: 1000, height: 1200 } });
-for (const [name, query, h, y] of [['nanohana', '?d=1774-04-25', 500, 0], ['mochizuki', '', 954, 12], ['meigetsuki', '', 500, 0], ['saigyo', '', 500, 0], ['sekiheki', '', 500, 0], ['tosa', '?d=20&p=shirahama', 500, 0], ['honnoji', '', 500, 0], ['nihonshoki', '', 500, 0], ['araumi', '', 500, 0]].filter(want)) {
+for (const [name, query, h, y] of [['nanohana', '?d=1774-04-25', 500, 0], ['mochizuki', '', 954, 12], ['meigetsuki', '', 500, 0], ['saigyo', '', 500, 0], ['sekiheki', '', 500, 0], ['tosa', '?d=20&p=shirahama', 500, 0], ['honnoji', '', 500, 0], ['nihonshoki', '', 500, 0], ['araumi', '', 500, 0], ['shokunihongi', '', 500, 0]].filter(want)) {
   await p.goto(`http://127.0.0.1:${srv.address().port}/anohi/${name}/${query}`);
   await p.addStyleTag({ content: `.scene{position:fixed !important;left:0;top:0;width:1000px !important;height:${h}px !important;z-index:9;background:#141d3d;}` });
   if (name === 'tosa' || name === 'araumi') await p.evaluate(() => { const e = document.createElement('div'); e.textContent = document.querySelector('.e figcaption, .moto').textContent; e.style.cssText = 'position:absolute;right:12px;top:8px;font-size:15px;color:#f7f4ea;'; document.getElementById('scene').append(e); });   // 標高タイルの出典は絵の中にも置く
@@ -38,10 +38,10 @@ for (const [name, query, h, y] of [['nanohana', '?d=1774-04-25', 500, 0], ['moch
   await p.addStyleTag({ content: `.scene{position:fixed !important;left:0;top:0;width:396px !important;height:${h}px !important;z-index:9;background:#141d3d;}` }); await p.waitForTimeout(1200);
   cols.push((await p.screenshot({ clip: { x: 0, y, width: 396, height: 500 } })).toString('base64'));
 }
-if (want(['nihonshoki'])) {                                                // 日本書紀のページはシェアの画像を持たないので、開いた時の空に題を付ける
-  await p.setViewportSize({ width: 1200, height: 900 }); await p.goto(`http://127.0.0.1:${srv.address().port}/anohi/nihonshoki/`);
+for (const name of ['nihonshoki', 'shokunihongi'].filter((n) => want([n]))) {   // 日本書紀と続日本紀のページはシェアの画像を持たないので、開いた時の空に題を付ける
+  await p.setViewportSize({ width: 1200, height: 900 }); await p.goto(`http://127.0.0.1:${srv.address().port}/anohi/${name}/`);
   await p.addStyleTag({ content: '.scene{position:fixed !important;left:0;top:0;width:1200px !important;height:530px !important;z-index:9;}' }); await p.waitForTimeout(1200);
-  jpg('nihonshoki', await p.evaluate(async (s) => {
+  jpg(name, await p.evaluate(async (s) => {
     const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const x = c.getContext('2d'), f = '"BIZ UDPGothic",Meiryo,sans-serif', m = new Image(); m.src = 'data:image/png;base64,' + s; await m.decode();
     x.fillStyle = '#edf1ea'; x.fillRect(0, 0, 1200, 630); x.drawImage(m, 0, 0); x.fillStyle = '#1b2a24'; x.font = `700 42px ${f}`; x.fillText(document.querySelector('h1').textContent, 40, 595); x.textAlign = 'right'; x.font = `400 26px ${f}`; x.fillText('ほしぞらさんぽ', 1160, 593); return c.toDataURL('image/jpeg', .9);
   }, (await p.screenshot({ clip: { x: 0, y: 0, width: 1200, height: 530 } })).toString('base64')));
