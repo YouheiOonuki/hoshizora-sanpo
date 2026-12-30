@@ -131,6 +131,7 @@
     cv.setAttribute('aria-label', `${old(d)}、${p.name}の空の太陽。${s}。${more(o)}。`);
     $('time').value = t; $('time').setAttribute('aria-valuetext', s); $('day').value = i; $('day').setAttribute('aria-valuetext', `${old(d)}、${i === S.DAY1 ? '日食' : '日食なし'}`); $('prev').disabled = i <= 0; $('next').disabled = i >= S.N - 1;
     for (const id of ['kyoto', 'azuchi']) $(id).setAttribute('aria-pressed', String(p.id === id));
+    SoraLink.set('honnoji', link().replace(/^[^?]*/, ''), S, p, i, t);
   }
   const link = () => `${location.origin}${location.pathname}?d=${DAYS[i].iso}&t=${Math.floor(t / 60)}${String(t % 60).padStart(2, '0')}${p.id === 'kyoto' ? '' : '&p=' + p.id}`;
   function halt() { cancelAnimationFrame(raf); raf = 0; $('play').textContent = '日食を再生'; $('live').setAttribute('aria-live', 'polite'); }

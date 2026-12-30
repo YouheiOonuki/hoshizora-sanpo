@@ -151,7 +151,7 @@
     $('date').textContent = old(o); $('west').textContent = west(o); $('moon').textContent = '午後9時は' + t; $('lit-t').textContent = down ? '午後9時、月は地平線の下。光っている面' : '午後9時の月の光っている面'; $('lit').textContent = S.pct(o);
     cv.setAttribute('aria-label', `${old(o)}午後9時、弘川寺から見た空。月は${down ? '地平線の下' : '高さ' + Math.round(o.alt) + '°'}、光っている面は${S.pct(o)}。${t}。`);
     range.value = k; range.setAttribute('aria-valuetext', `${old(o)}、光っている面${S.pct(o)}`); $('prev').disabled = k <= 0; $('next').disabled = k >= N - 1;
-    $('jugo').setAttribute('aria-pressed', String(k === S.BUDDHA)); $('juroku').setAttribute('aria-pressed', String(k === S.DEATH));
+    $('jugo').setAttribute('aria-pressed', String(k === S.BUDDHA)); $('juroku').setAttribute('aria-pressed', String(k === S.DEATH)); SoraLink.set('saigyo', '?d=' + o.iso, S, k);
   }
   function go(to, slide) {
     to = Math.max(0, Math.min(N - 1, to)); if (to === k && vk === k) return; k = to; $('msg').textContent = ''; $('card').hidden = true; text();

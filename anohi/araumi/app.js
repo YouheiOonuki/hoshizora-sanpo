@@ -130,7 +130,7 @@
     time.min = a; time.max = b; time.value = t; time.setAttribute('aria-valuetext', w.time); marks(want); day.value = d; day.setAttribute('aria-valuetext', w.day + (isLow(d) ? '、' + lowT.textContent : '')); $('v-time').textContent = w.time; $('v-day').textContent = w.day.slice(5); $('sun0').textContent = `日の入り ${S.clock(a).slice(2)}`; $('sun1').textContent = `日の出 ${S.clock(b).slice(2)}`;
     const at = (m) => (m - a) / (b - a) * 100, hrs = $('hours'); hrs.textContent = ''; for (let h = Math.ceil(a / 60); h * 60 <= b; h++) { const i = document.createElement('i'), n = h % 24, l = at(h * 60); i.style.left = `calc(13px + (100% - 26px) * ${l / 100})`; if (h % 3 === 0 && l > 3 && l < 97) i.textContent = n + '時'; hrs.append(i); }
     time.style.setProperty('--dusk', at(a + 80) + '%'); time.style.setProperty('--dawn', at(b - 80) + '%');
-    for (const q of document.querySelectorAll('[data-place]')) q.setAttribute('aria-pressed', String(q.dataset.place === p.id && pre)); $('prev').disabled = d <= 0; $('next').disabled = d >= S.N - 1;
+    for (const q of document.querySelectorAll('[data-place]')) q.setAttribute('aria-pressed', String(q.dataset.place === p.id && pre)); $('prev').disabled = d <= 0; $('next').disabled = d >= S.N - 1; SoraLink.set('araumi', S.query(p, d, t), S, p, d, t);
   }
   function show() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (ctx) zen(draw(ctx, W, H, dpr, c)); }); }
   function go(o) {

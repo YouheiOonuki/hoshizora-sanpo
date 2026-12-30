@@ -108,7 +108,7 @@
   }
   function text() {
     const r = L[i], q = S.words(r); $('date').textContent = r.maki ? r.wareki : S.west(r.iso); $('west').textContent = r.maki ? `${S.west(r.iso)}　巻${r.maki}・${r.kan}` : '続日本紀に記事はない';
-    $('ans').replaceChildren(...(q.ans.length > 1 ? [q.ans[0], tag('b', '', q.ans[1]), q.ans[2]] : q.ans)); $('ans').className = 'ans ' + r.j.kind; $('sub').textContent = q.sub; cv.setAttribute('aria-label', `${S.west(r.iso)}の${r.m0.name}の空。${q.ans.join('')}。${q.sub}。`); $('prev').disabled = i <= 0; $('next').disabled = i >= L.length - 1;
+    $('ans').replaceChildren(...(q.ans.length > 1 ? [q.ans[0], tag('b', '', q.ans[1]), q.ans[2]] : q.ans)); $('ans').className = 'ans ' + r.j.kind; $('sub').textContent = q.sub; cv.setAttribute('aria-label', `${S.west(r.iso)}の${r.m0.name}の空。${q.ans.join('')}。${q.sub}。`); $('prev').disabled = i <= 0; $('next').disabled = i >= L.length - 1; SoraLink.set('shokunihongi', '?d=' + r.iso, S, r);
   }
   const link = () => `${location.origin}${location.pathname}?d=${L[i].iso}`;
   function show() { paint(); text(); keika(); }
@@ -124,7 +124,7 @@
   const cell = (a, up) => tag('td', '', ...(a ? [a[0], up ? '日の出' : '', '食分 ' + a[1]].filter(Boolean).map((v) => tag('span', '', v)) : ['見えない']));
   $('kurabe').append(...Object.entries(NAO).map(([d, v]) => { const r = L.find((r) => r.iso === d), j = r.j, n = Math.floor(j.at + 540 - r.m0.lon * 4 + 1e-6), up = j.rising && j.at - j.rise < 1, th = tag('th', '', S.west(d)); th.scope = 'row'; return tag('tr', '', th, cell(j.mag ? [`${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`, j.mag.toFixed(3)] : null, up), cell(v, up)); }));
   const WAKE = { yoru: '都は夜', hiru: '昼だが欠けない', nashi: '食がない' };
-  $('ichiran').append(...L.map((r, k) => { const a = tag('a', '', S.west(r.iso)); a.href = '?d=' + r.iso; a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); go(k, false); document.querySelector('.hyo').scrollIntoView({ block: 'start' }); }); const th = tag('th', '', a); th.scope = 'row'; return tag('tr', '', th, tag('td', '', r.maki ? tag('span', '', r.wareki) : '記事なし', ...(r.maki ? [tag('span', '', `巻${r.maki}`)] : [])), tag('td', '', r.m0.name.slice(0, 2)), tag('td', '', r.j.kind === 'kaketa' ? `食分${r.j.mag.toFixed(3)}` : WAKE[r.j.kind])); }));
+  $('ichiran').append(...L.map((r, k) => { const a = tag('a', '', S.west(r.iso)); a.href = '?d=' + r.iso; a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); go(k, false); document.querySelector('.hyo').scrollIntoView({ block: 'start' }); }); const th = tag('th', '', a, SoraLink.row(S.west(r.iso), 'shokunihongi', '?d=' + r.iso, S, r)); th.scope = 'row'; return tag('tr', '', th, tag('td', '', r.maki ? tag('span', '', r.wareki) : '記事なし', ...(r.maki ? [tag('span', '', `巻${r.maki}`)] : [])), tag('td', '', r.m0.name.slice(0, 2)), tag('td', '', r.j.kind === 'kaketa' ? `食分${r.j.mag.toFixed(3)}` : WAKE[r.j.kind])); }));
 
   text(); let last = ''; new ResizeObserver(() => { const w = [scene.clientWidth, scene.clientHeight, $('obi').clientWidth, $('keika').clientWidth, narrow.matches].join(); if (w === last || scene.clientWidth < 200) return; last = w; bands(); show(); }).observe(document.querySelector('main'));
 })();

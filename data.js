@@ -389,7 +389,7 @@ const MOON_NAMES=[[1.5,'新月','しんげつ','New moon'],[5.5,'三日月','み
    （https://exopla.net/star-names/modern-iau-star-names/ 。2026-09-24 に WGSN の表
     https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt （2022-04-04 版）で全件を照合）。
    星団は Messier 番号と英語の通称。星座名は CONS の en（IAU の正式名）。キーは日本語名の「（」より前 */
-const STAR_EN={
+const STAR_EN={ '客星':'Guest star (supernova of 1054)',
  'ベテルギウス':'Betelgeuse','リゲル':'Rigel','ベラトリックス':'Bellatrix','ミンタカ':'Mintaka','アルニラム':'Alnilam',
  'アルニタク':'Alnitak','サイフ':'Saiph','メイサ':'Meissa','アルデバラン':'Aldebaran','エルナト':'Elnath',
  'すばる':'Pleiades (M45)','ポルックス':'Pollux','カストル':'Castor','アルヘナ':'Alhena','プレセペ星団':'Beehive Cluster (M44)',
