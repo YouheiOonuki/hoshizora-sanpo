@@ -58,6 +58,23 @@ function nightBands(rec, radiant, loc) {
 }
 
 /**
+ * 日本で見る夜: 見ごろ（best）の字に日にちがある流星群の、始まりの夜と終わりの明け方。日にちの無い流星群（「11月上旬」など）は label が null。
+ * from: 夜の始まる日（日にちが無ければ極大の日）／end: 見ごろの過ぎる時刻 = 終わりの明け方に、PLACES の全部で空が明るくなる時刻
+ * 星空の入口（data/tenmon.json の watch）と、天文カレンダーの「次の流星群」が同じ値を使う
+ */
+function watchNight(rec) {
+  const days = [...rec.best.split('（')[0].matchAll(/(?<!\d)(\d+)日(深夜)?/g)], v = jst(Date.parse(rec.view));
+  const iso = ms => { const t = jst(ms); return `${t.y}-${String(t.m).padStart(2, '0')}-${String(t.d).padStart(2, '0')}`; };
+  const at = d => Date.UTC(v.y, v.m - 1, d) - JST;                       // その月の d 日の 0 時（日本時間）
+  let from = null, last = eveDayOf(Date.parse(rec.view)) + DAY;
+  if (days.length) { from = at(+days[0][1]) - (days[0][2] ? 0 : DAY); last = at(+days.at(-1)[1]); }
+  let end = last + 9 * HOUR;
+  while (PLACES.every(p => E.sunAlt(end - MIN, p) > DARK_SUN)) end -= MIN;
+  const a = from === null ? null : jst(from), b = jst(last);
+  return { from: a ? iso(from) : rec.peak.slice(0, 10), end, label: a ? `${a.m}月${a.d}日の夜〜${b.m === a.m ? '' : b.m + '月'}${b.d}日の明け方` : null };
+}
+
+/**
  * @param {{peak: string, view: string}} rec official-events.js の METEOR_PEAKS の 1 件
  * @param {[number, number]} radiant 放射点（J2000 の赤経・赤緯、度）
  * @param {{lat: number, lon: number}} [loc] 場所（既定は東京）
@@ -92,4 +109,4 @@ function yearCondition(rec, radiant, loc = TOKYO) {
   };
 }
 
-module.exports = { yearCondition, nightBands, PLACES, radiantAltAz, jst, TOKYO };
+module.exports = { yearCondition, watchNight, nightBands, PLACES, radiantAltAz, jst, TOKYO };

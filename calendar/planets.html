@@ -289,7 +289,7 @@
 <p class="lead">クレジット：国立天文台。日時はすべて日本時間です（2026-11-13 に確認）。流星群の極大日時は、国立天文台が国際流星機構（IMO）の予報をもとに掲載しているものです。プラネタリウムの星空と「見やすい時刻」、月の出、惑星の高さと明るさ、接近、星の食、半影月食、伝統的七夕と十三夜の日付は、ほしぞらさんぽの計算によるめやすです。</p><script>
 /* 過ぎた日付を隠す（日本時間の今日より前）。すべて隠れた表には data-empty の案内を出し、案内が空なら（月の見出しなど）まるごと隠す */
 (function(){var t=new Date(Date.now()+324e5).toISOString().slice(0,10);
-document.querySelectorAll('[data-date]').forEach(function(e){if(e.getAttribute('data-date')<t)e.classList.add('past');});
+document.querySelectorAll('[data-date]').forEach(function(e){var x=e.getAttribute('data-end');if(e.getAttribute('data-date')<t||x&&Date.parse(x)<=Date.now())e.classList.add('past');});
 document.querySelectorAll('[data-empty]').forEach(function(b){if(b.querySelector('[data-date]:not(.past)'))return;var m=b.getAttribute('data-empty');
 if(!m){b.classList.add('past');return;}var p=document.createElement('p');p.className='lead';p.textContent=m;b.appendChild(p);});
 document.querySelectorAll('[data-next]').forEach(function(s){var k=s.getAttribute('data-next'),e=document.querySelector('[data-kind="'+k+'"]:not(.past)');if(e)s.textContent=e.getAttribute('data-summary');});

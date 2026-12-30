@@ -148,7 +148,8 @@ const METEOR_PEAKS = [
 ];
 
 /* 日食・月食。暦要項（詳しい時刻つき）と日月食等データベース（日付と日本付近での見え方）
- * japan: 'visible' 見える / 'none' 見えない / 'central' 中心食（金環・皆既が見られる地域がある）
+ * japan: 'visible' 見える（皆既月食なら、皆既も見える）/ 'partial' 皆既月食だが、日本の大半では皆既の前に月が沈む / 'none' 見えない
+ *   / 'central' 中心食（金環・皆既が見られる地域がある）。食の段と月の高さは tests/eclipse-stages.test.js が確かめる
  * 半影月食は暦要項と同じく含めない */
 const ECLIPSES = [
   { date: '2026-03-03', body: 'moon', type: '皆既月食', japan: 'visible', src: 'rekiyou2026-eclipse',
@@ -168,11 +169,22 @@ const ECLIPSES = [
   { date: '2029-06-26', body: 'moon', type: '皆既月食', japan: 'none', src: 'eclipsedb' },
   { date: '2029-07-12', body: 'sun', type: '部分日食', japan: 'none', src: 'eclipsedb' },
   { date: '2029-12-06', body: 'sun', type: '部分日食', japan: 'none', src: 'eclipsedb' },
-  { date: '2029-12-21', body: 'moon', type: '皆既月食', japan: 'visible', src: 'eclipsedb' },
-  { date: '2030-06-01', body: 'sun', type: '金環日食', japan: 'central', src: 'eclipsedb' },
+  { date: '2029-12-21', body: 'moon', type: '皆既月食', japan: 'partial', src: 'eclipsedb',
+    note: '皆既が見えるのは福岡・石垣島などだけで、沈む前の6〜10分', en: 'Totality shows only in places such as Fukuoka and Ishigaki, for the last 6 to 10 minutes before moonset' },
+  { date: '2030-06-01', body: 'sun', type: '金環日食', japan: 'central', src: 'eclipsedb',
+    note: '札幌・旭川・釧路などで金環。函館・稚内と、本州から南は部分日食', en: 'Annular in Sapporo, Asahikawa and Kushiro; partial in Hakodate, Wakkanai and from Honshu south' },
   { date: '2030-06-16', body: 'moon', type: '部分月食', japan: 'visible', src: 'eclipsedb' },
   { date: '2030-11-25', body: 'sun', type: '皆既日食', japan: 'none', src: 'eclipsedb' },
 ];
+
+/* 日本で見られる 2028〜2030 年の月食の時刻（日本時間。国立天文台「月食各地予報」を STAGES_CHECKED に開いて写した）。時刻は日本のどこでも同じ */
+const STAGES_CHECKED = '2026-12-30';
+const LUNAR_STAGES = {
+  '2028-07-07': { start: '2:08.5', max: '3:19.8', end: '4:31.0' },
+  '2029-01-01': { start: '0:07.4', totalStart: '1:16.0', max: '1:52.1', totalEnd: '2:28.2', end: '3:36.9' },
+  '2029-12-21': { start: '5:55.1', totalStart: '7:14.7' },   // 食の最大は、日本のどこでも月が沈んだ後
+  '2030-06-16': { start: '2:20.7', max: '3:33.4', end: '4:46.0' },
+};
 
 /* 惑星の見ごろ（ほしぞら情報のカレンダー）。天王星・海王星は肉眼で見えないので入れない
  * kind: 'opposition' 衝 / 'elong-east' 東方最大離角（夕方の西の空）/ 'elong-west' 西方最大離角（明け方の東の空）/ 'brightest' 最大光度 */
@@ -196,4 +208,4 @@ const PLANET_EVENTS = [
 /* データがそろっている期間（これより先は暦要項・ほしぞら情報の発表を待って足す） */
 const COVERAGE = { from: '2026-09-23', to: '2027-12-31' };
 
-module.exports = { CHECKED, CHECKED_QUARTERS, SRC, MOON_PHASES, MOON_QUARTERS, MOON_NOTES, MOON_VIEWING, METEOR_PEAKS, ECLIPSES, PLANET_EVENTS, COVERAGE };
+module.exports = { CHECKED, CHECKED_QUARTERS, SRC, MOON_PHASES, MOON_QUARTERS, MOON_NOTES, MOON_VIEWING, METEOR_PEAKS, ECLIPSES, LUNAR_STAGES, STAGES_CHECKED, PLANET_EVENTS, COVERAGE };

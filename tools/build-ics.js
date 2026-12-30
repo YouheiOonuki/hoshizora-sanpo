@@ -14,7 +14,8 @@
 const fs = require('fs');
 const path = require('path');
 const O = require('./official-events.js');
-const { SHOWERS, computedEvents } = require('./calendar-pages.js');
+const Y = require('./meteor-year.js');
+const { SHOWERS, JAPAN_LABEL, computedEvents } = require('./calendar-pages.js');
 
 const ROOT = path.join(__dirname, '..');
 const BASE = 'https://yorozu-craft.com/hoshizora-sanpo/';
@@ -81,17 +82,16 @@ function events() {
     const when = timed ? `極大は日本時間で${t.label} ${t.time}ごろ` : `極大は${jst(p.peak + 'T12:00:00+09:00').label}ごろ`;
     ev.push({ sort: timed ? p.peak : p.peak + 'T00:00+09:00', uid: `tenmon-meteor-${p.shower}-${p.peak.slice(0, 4)}`,
       start: timed ? { time: p.peak } : { date: p.peak },
-      summary: `${s.name}が極大`, desc: `${when}で、見ごろは${p.best}、流星数のめやすは${p.rate}です（${p.moon}）。`,
+      watch: Y.watchNight(p), summary: `${s.name}が極大`, desc: `${when}で、見ごろは${p.best}、流星数のめやすは${p.rate}です（${p.moon}）。`,
       srcs: [p.src], page: s.page ? `calendar/${s.page}.html` : `calendar/meteor-showers.html#${p.shower}` });
   }
   // 日食・月食（暦要項・日月食等データベース）。日付だけなので終日の予定
   for (const e of O.ECLIPSES) {
     if (e.date < from) continue;
-    const vis = e.japan === 'visible' ? '日本で見られます' : e.japan === 'central' ? '日本付近で中心食になります' : '日本では見られません';
-    const visShort = e.japan === 'visible' ? '日本で見られる' : e.japan === 'central' ? '日本付近で中心食' : '日本では見られない';
+    const vis = e.japan === 'visible' ? '日本で見られます' : e.japan === 'partial' ? '日本では欠けたまま月が沈みます' : e.japan === 'central' ? '日本付近で中心食になります' : '日本では見られません';
     ev.push({ sort: e.date + 'T00:00+09:00', uid: `tenmon-eclipse-${e.date}-${e.body}`, start: { date: e.date },
-      summary: `${e.type}（${visShort}）`,
-      desc: `国立天文台の発表による${e.type}の日${e.dateLabel ? `（${e.dateLabel}）` : ''}で、${vis}。`,
+      summary: `${e.type}（${JAPAN_LABEL[e.japan]}）`,
+      desc: `国立天文台の発表による${e.type}の日${e.dateLabel ? `（${e.dateLabel}）` : ''}で、${vis}${e.note ? `（${e.note}）` : ''}。`,
       srcs: [e.src], page: e.body === 'sun' ? 'calendar/solar-eclipse.html' : 'calendar/lunar-eclipse.html' });
   }
   // 計算で出す現象。字は天文カレンダーの行と同じ
@@ -176,10 +176,11 @@ function buildJson(generated = today()) {
     generated,
     source: urls,
     coverage: { from: O.COVERAGE.from, to: O.COVERAGE.to, note: '日食・月食はデータベースの日付まで' },
-    note: '時刻のある予定の start は UTC の ISO 8601（日本時間は +9 時間）、日付だけの予定（流星群の「このころ」・日食・月食）は日本の日付。惑星の見ごろ・接近は入れていない。',
+    note: '時刻のある予定の start は UTC の ISO 8601（日本時間は +9 時間）、日付だけの予定（流星群の「このころ」・日食・月食）は日本の日付。流星群の watch は日本で見る夜（from は夜の始まる日、end は見ごろの過ぎる時刻、label は夜の言い方）。惑星の見ごろ・接近は入れていない。',
     events: ev.map(e => ({
       id: e.uid,
       ...(e.start.time ? { start: new Date(Date.parse(e.start.time)).toISOString().replace(/\.000Z$/, 'Z') } : { date: e.start.date }),
+      ...(e.watch ? { watch: { from: e.watch.from, end: new Date(e.watch.end).toISOString().replace(/\.000Z$/, 'Z'), ...(e.watch.label ? { label: e.watch.label } : {}) } } : {}),
       summary: e.summary,
       description: e.desc,
       url: BASE + e.page,

@@ -32,7 +32,7 @@
   "@type": "Article",
   "headline": "Geminid meteor shower: peak date, time and where to look",
   "inLanguage": "en",
-  "dateModified": "2026-12-29",
+  "dateModified": "2026-12-30",
   "author": {
    "@type": "Organization",
    "name": "yorozu-craft",
@@ -113,7 +113,7 @@
 </div></footer>
 <script>
 (function(){var t=new Date(Date.now()-864e5).toISOString().slice(0,10);
-document.querySelectorAll('[data-date]').forEach(function(e){if(e.getAttribute('data-date')<t)e.classList.add('past');});
+document.querySelectorAll('[data-date]').forEach(function(e){var x=e.getAttribute('data-end');if(e.getAttribute('data-date')<t||x&&Date.parse(x)<=Date.now())e.classList.add('past');});
 document.querySelectorAll('[data-empty]').forEach(function(b){if(b.querySelector('[data-date]:not(.past)'))return;var m=b.getAttribute('data-empty');
 if(!m){b.classList.add('past');return;}var p=document.createElement('p');p.className='lead';p.textContent=m;b.appendChild(p);});
 document.querySelectorAll('[data-next]').forEach(function(s){var k=s.getAttribute('data-next'),e=document.querySelector('[data-kind="'+k+'"]:not(.past)');if(e)s.textContent=e.getAttribute('data-summary');});
