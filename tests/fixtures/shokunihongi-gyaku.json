@@ -1,0 +1,156 @@
+[
+ {
+  "iso": "700-05-23",
+  "miyako": "藤原",
+  "type": "T",
+  "mag": 0.85,
+  "at": "17:21",
+  "alt": 18,
+  "rising": false,
+  "setting": false,
+  "nao": "中心食"
+ },
+ {
+  "iso": "703-03-22",
+  "miyako": "藤原",
+  "type": "A",
+  "mag": 0.506,
+  "at": "18:08",
+  "alt": 1,
+  "rising": false,
+  "setting": true,
+  "nao": "見える"
+ },
+ {
+  "iso": "712-10-05",
+  "miyako": "平城",
+  "type": "P",
+  "mag": 0.262,
+  "at": "16:53",
+  "alt": 8,
+  "rising": false,
+  "setting": true,
+  "nao": "見える"
+ },
+ {
+  "iso": "714-08-15",
+  "miyako": "平城",
+  "type": "A",
+  "mag": 0.228,
+  "at": "07:22",
+  "alt": 24,
+  "rising": false,
+  "setting": false,
+  "nao": "見える"
+ },
+ {
+  "iso": "725-01-19",
+  "miyako": "平城",
+  "type": "A",
+  "mag": 0.261,
+  "at": "16:53",
+  "alt": 4,
+  "rising": false,
+  "setting": true,
+  "nao": "見える"
+ },
+ {
+  "iso": "740-04-01",
+  "miyako": "平城",
+  "type": "T",
+  "mag": 0.328,
+  "at": "17:04",
+  "alt": 15,
+  "rising": false,
+  "setting": false,
+  "nao": "見える"
+ },
+ {
+  "iso": "746-05-25",
+  "miyako": "平城",
+  "type": "A",
+  "mag": 0.684,
+  "at": "14:52",
+  "alt": 49,
+  "rising": false,
+  "setting": false,
+  "nao": "中心食"
+ },
+ {
+  "iso": "754-06-25",
+  "miyako": "平城",
+  "type": "Tm",
+  "mag": 0.768,
+  "at": "14:22",
+  "alt": 57,
+  "rising": false,
+  "setting": false,
+  "nao": "中心食"
+ },
+ {
+  "iso": "757-04-23",
+  "miyako": "平城",
+  "type": "A",
+  "mag": 0.098,
+  "at": "14:58",
+  "alt": 44,
+  "rising": false,
+  "setting": false,
+  "nao": "見える"
+ },
+ {
+  "iso": "763-01-19",
+  "miyako": "平城",
+  "type": "P",
+  "mag": 0.229,
+  "at": "08:19",
+  "alt": 12,
+  "rising": false,
+  "setting": false,
+  "nao": "見える"
+ },
+ {
+  "iso": "779-02-21",
+  "miyako": "平城",
+  "type": "A",
+  "mag": 0.452,
+  "at": "17:05",
+  "alt": 8,
+  "rising": false,
+  "setting": true,
+  "nao": "見える"
+ },
+ {
+  "iso": "785-04-14",
+  "miyako": "長岡",
+  "type": "Tn",
+  "mag": 0.149,
+  "at": "05:24",
+  "alt": -1,
+  "rising": true,
+  "setting": false,
+  "nao": "見える"
+ },
+ {
+  "iso": "787-09-16",
+  "miyako": "長岡",
+  "type": "A",
+  "mag": 0.058,
+  "at": "18:01",
+  "alt": -1,
+  "rising": false,
+  "setting": true,
+  "nao": "見える"
+ },
+ {
+  "iso": "790-01-20",
+  "miyako": "長岡",
+  "type": "A",
+  "mag": 0.032,
+  "at": "12:50",
+  "alt": 35,
+  "rising": false,
+  "setting": false,
+  "nao": "見える"
+ }
+]

@@ -8,6 +8,7 @@
 土佐日記: 今宵の月は 海にぞ入る 山のはもなくて 海の中よりぞ 出でくる
 荒海や: 荒海や 佐渡によこたふ 天河 芭蕉
 本能寺の変の前日の日食: 天正十年 五月二十五日〜五月二十九日 六月一日〜六月六日（1 日 1 列）京都 安土
+水島の戦いの日の日食: 寿永二年 閏十月一日 水島 闇の夜の如く
 書体は Noto Serif JP（SIL Open Font License 1.1）。fontTools が要る。"""
 import io, json, sys
 from fontTools.ttLib import TTFont

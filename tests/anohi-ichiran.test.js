@@ -1,13 +1,13 @@
 'use strict';
-/* 古典に書かれた空の再現の一覧と、9 枚の行き来（anohi/）。実行: node --test tests/*.test.js */
+/* 古典に書かれた空の再現の一覧と、11 枚の行き来（anohi/）。実行: node --test tests/*.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const ROOT = path.join(__dirname, '..'), A = path.join(ROOT, 'anohi'), PAGES = ['nanohana', 'mochizuki', 'meigetsuki', 'saigyo', 'sekiheki', 'tosa', 'honnoji', 'nihonshoki', 'araumi'];
+const ROOT = path.join(__dirname, '..'), A = path.join(ROOT, 'anohi'), PAGES = ['nanohana', 'mochizuki', 'meigetsuki', 'saigyo', 'sekiheki', 'tosa', 'honnoji', 'nihonshoki', 'araumi', 'shokunihongi', 'mizushima'];
 const read = (...p) => fs.readFileSync(path.join(A, ...p), 'utf8');
 
-test('一覧は 蕪村 → 道長 → 明月記 → 西行 → 赤壁賦 → 土佐日記 → 本能寺の変の前日 → 日本書紀 → 芭蕉 の順。どの枚からも一覧とほかの 8 枚へ行ける', () => {
+test('一覧は 蕪村 → 道長 → 明月記 → 西行 → 赤壁賦 → 土佐日記 → 本能寺の変の前日 → 日本書紀 → 芭蕉 → 続日本紀 → 水島の戦い の順。どの枚からも一覧とほかの 10 枚へ行ける', () => {
   assert.deepEqual([...read('index.html').matchAll(/<li><a href="\.\/(\w+)\/">/g)].map((m) => m[1]), PAGES);
   for (const p of PAGES) { const s = read(p, 'index.html'); assert.match(s, /<a href="\.\.\/">古典に書かれた空の再現<\/a>/, p); assert.deepEqual([...s.matchAll(/<a href="\.\.\/(\w+)\/"><img/g)].map((m) => m[1]), PAGES.filter((x) => x !== p), p); }
 });
@@ -21,7 +21,7 @@ test('相対のリンク・絵・スクリプトの先が在る', () => {
     assert.ok(fs.existsSync(u.endsWith('/') ? path.join(t, 'index.html') : t), f + ' → ' + u);
   }
 });
-test('一覧と 9 ページとも検索に出し、サイトマップに載り、計測の 1 行が月の出・月の入りのページと同じ。ほしぞらさんぽの入口から一覧へ行ける', () => {
+test('一覧と 11 ページとも検索に出し、サイトマップに載り、計測の 1 行が月の出・月の入りのページと同じ。ほしぞらさんぽの入口から一覧へ行ける', () => {
   const map = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
   const beacon = (h) => h.match(/<!-- Cloudflare Web Analytics -->.*\n<\/body>/g), B = beacon(fs.readFileSync(path.join(ROOT, 'tsuki/index.html'), 'utf8')); assert.equal(B.length, 1);
   for (const p of ['', ...PAGES.map((x) => x + '/')]) { const h = read(p + 'index.html'); assert.doesNotMatch(h, /noindex/, p); assert.ok(map.includes(`<loc>https://yorozu-craft.com/hoshizora-sanpo/anohi/${p}</loc>`), p); assert.deepEqual(beacon(h), B, p); }
@@ -41,7 +41,7 @@ test('印の条件: 蕪村は合う日を 1 日、道長は 2 夜の両方、明
   assert.deepEqual(seen('tosa', ['yama']), []); assert.deepEqual(seen('tosa', ['umi', 'yama']), ['旧暦1月20日 山から出る場所', '海から出る場所']);
   const H = require('../anohi/honnoji/sora.js'), L = H.date(H.DAY1).lunar; assert.deepEqual(seen('honnoji', ['shoku']), []); assert.deepEqual(seen('honnoji', ['shoku', 'nashi']), [`旧暦${L.m}月${L.d}日 京都で最大${H.pct(H.sky(H.PLACES.kyoto, H.DAY1, H.times(H.PLACES.kyoto).top).mag)}`, '日食のない日']);
 });
-test('共有の絵が 10 枚在り（1200×630）、構造化データの場所が canonical と同じ', () => {
+test('共有の絵が 12 枚在り（1200×630）、構造化データの場所が canonical と同じ', () => {
   for (const [f, n] of [['index.html', 'ichiran'], ...PAGES.map((p) => [p + '/index.html', p])]) {
     const s = read(f), url = /rel="canonical" href="([^"]+)"/.exec(s)[1], ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/.exec(s)[1]), img = `https://yorozu-craft.com/hoshizora-sanpo/anohi/og/${n}.jpg`;
     assert.equal(ld.url, url, f); assert.equal(ld.image, img, f); assert.ok(s.includes(`<meta property="og:image" content="${img}">`), f); assert.ok(s.includes(`<meta property="og:url" content="${url}">`), f);
