@@ -165,6 +165,42 @@ function chartSvg(c, { w = 640, h = 420, labels = true, faint = 5.0, id = c.id }
     + (names ? `<g fill="#e8ecf7" fill-opacity=".85" font-size="${NAME_PX}" font-family="sans-serif">${names}</g>` : '') + `</svg>`;
 }
 
+/** オリオン座から、すばる・シリウス・ふたご座の星をたどる図。角度は tools/zukan-sky.js の orionHops */
+function orionHopSvg() {
+  const w = 536, h = 445, hops = Z.orionHops(), byId = id => CONS.find(c => c.id === id);
+  const c0 = { ra: 5.75 * 15 * DEG, dec: 7 * DEG }, k = 360;
+  const P = (ra, dec) => { const p = gnomonic(c0, ra, dec); return p && [w / 2 + 33 + p[0] * k, h / 2 + 12 + p[1] * k]; };
+  const f = n => n.toFixed(1), sr = m => Math.max(0.7, 4.6 - m * 0.95);
+  let bg = '';
+  for (let i = 0; i < CATALOG.length; i += 4) {
+    const mag = CATALOG[i + 2] / 100; if (mag > 4.5) break;
+    const p = P(CATALOG[i] / 1000, CATALOG[i + 1] / 100);
+    if (p && p[0] > 0 && p[0] < w && p[1] > 0 && p[1] < h) bg += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${sr(mag).toFixed(2)}" fill="${bvColor(CATALOG[i + 3] / 100)}" opacity="0.5"/>`;
+  }
+  const cons = ['ori', 'tau', 'gem', 'cma'].map(byId);
+  const lines = cons.map(c => c.ln.map(([a, b]) => { const p = P(c.ss[a][0], c.ss[a][1]), q = P(c.ss[b][0], c.ss[b][1]); return `<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}"/>`; }).join('')).join('');
+  const stars = cons.map(c => c.ss.map(s => { const p = P(s[0], s[1]);
+    return s[6] ? `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="12" fill="url(#g-hop)"/>` : `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${sr(s[2]).toFixed(2)}" fill="${bvColor(s[3] ?? 0.3)}"/>`; }).join('')).join('');
+  // 矢印は星の手前で止める。角度の字は線の上の at の所（ふたご座への 2 本は近いので、ずらす）
+  const at = { 'カストル': 0.62, 'ポルックス': 0.4 };
+  const arrows = hops.map(x => { const p = P(x.a[0], x.a[1]), q = P(x.b[0], x.b[1]), n = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / n, (q[1] - p[1]) / n];
+    return `<line x1="${f(p[0] + u[0] * 9)}" y1="${f(p[1] + u[1] * 9)}" x2="${f(q[0] - u[0] * 13)}" y2="${f(q[1] - u[1] * 13)}" marker-end="url(#a-hop)"/>`; }).join('');
+  const degs = hops.map(x => { const p = P(x.a[0], x.a[1]), q = P(x.b[0], x.b[1]), t = at[x.to] ?? 0.5;
+    return `<text x="${f(p[0] + (q[0] - p[0]) * t)}" y="${f(p[1] + (q[1] - p[1]) * t + 6)}">約${x.sep}°</text>`; }).join('');
+  // 星の名前 [字, 星, 横のずれ, 縦のずれ, 揃え]
+  const star = (id, n) => byId(id).ss.find(s => s[4] && s[4].startsWith(n));
+  const names = [['ベテルギウス', star('ori', 'ベテルギウス'), -10, 20, 'end'], ['三つ星', star('ori', 'ミンタカ'), 12, 10, 'start'], ['リゲル', star('ori', 'リゲル'), 10, 18, 'start'],
+    ['アルデバラン', star('tau', 'アルデバラン'), 10, 24, 'start'], ['すばる', star('tau', 'すばる'), 0, -16, 'middle'], ['シリウス', star('cma', 'シリウス'), 0, 26, 'middle'],
+    ['カストル', star('gem', 'カストル'), 4, -13, 'middle'], ['ポルックス', star('gem', 'ポルックス'), -10, 8, 'end']]
+    .map(([t, s, dx, dy, an]) => { const p = P(s[0], s[1]); return `<text x="${f(p[0] + dx)}" y="${f(p[1] + dy)}" text-anchor="${an}">${t}</text>`; }).join('');
+  const label = 'オリオン座からたどる星の図。' + hops.map(x => `${x.from === 'アルニラム' ? '三つ星のまん中' : x.from}から${x.to}まで約${x.sep}°`).join('、');
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}"><defs><radialGradient id="g-hop"><stop offset="0" stop-color="#cfd8ff" stop-opacity=".8"/><stop offset="1" stop-color="#cfd8ff" stop-opacity="0"/></radialGradient>`
+    + `<marker id="a-hop" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="#ffd479"/></marker></defs>`
+    + `<rect width="${w}" height="${h}" fill="#050814"/>${bg}<g stroke="#7fd4e8" stroke-opacity=".5" stroke-width="1.1">${lines}</g>${stars}`
+    + `<g stroke="#ffd479" stroke-width="1.6" stroke-dasharray="5 4">${arrows}</g>`
+    + `<g font-family="sans-serif" stroke="#050814" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><g fill="#e8ecf7" font-size="18">${names}</g><g fill="#ffd479" font-size="19" text-anchor="middle">${degs}</g></g></svg>`;
+}
+
 /* ---------------- 見ごろの計算（東京・夜9時） ---------------- */
 function altAt(c0, ms, lat, lon) {
   const lst = A.lstRad(ms, lon);
@@ -335,7 +371,9 @@ function conPage(c, i) {
 <h2>見つけ方</h2>
 <p>${esc(findText(c))}</p>
 <p class="lead">腕をまっすぐ伸ばした握りこぶし1個分が約10°</p>
-<h2>見ごろの季節と時刻</h2>
+${c.id === 'ori' ? `<h3>オリオン座から見つける星</h3>
+<figure class="chart hop">${orionHopSvg()}<figcaption>北が上・東が左（見上げた向き）。角度は三つ星のまん中・ベテルギウス・アルデバランから。</figcaption></figure>
+` : ''}<h2>見ごろの季節と時刻</h2>
 <p>${esc(seasonText(c))}</p>
 <p class="lead"><a href="./#keisan">計算のしかた</a></p>
 <h2>星座のお話</h2>
@@ -489,7 +527,7 @@ const urls = [['', '1.0', 'weekly'], ['zukan/', '0.8', 'monthly'], ...ordered.ma
   // 月の出・月の入り（tsuki/。手で書いたページ。計算は tsuki/moonrise.js がブラウザで行う）
   ['tsuki/', '0.8', 'monthly'], ['tsuki/guide.html', '0.5', 'yearly'],
   // 古典に書かれた空の再現（anohi/。手で書いたページ。計算は各フォルダの sora.js がブラウザで行う）
-  ['anohi/', '0.8', 'monthly'], ['anohi/nanohana/', '0.7', 'monthly'], ['anohi/mochizuki/', '0.7', 'monthly'], ['anohi/meigetsuki/', '0.7', 'monthly'], ['anohi/saigyo/', '0.7', 'monthly'], ['anohi/sekiheki/', '0.7', 'monthly'], ['anohi/tosa/', '0.7', 'monthly'], ['anohi/honnoji/', '0.7', 'monthly'], ['anohi/nihonshoki/', '0.7', 'monthly'], ['anohi/araumi/', '0.7', 'monthly'], ['anohi/shokunihongi/', '0.7', 'monthly'], ['anohi/mizushima/', '0.7', 'monthly'],
+  ['anohi/', '0.8', 'monthly'], ['anohi/nanohana/', '0.7', 'monthly'], ['anohi/mochizuki/', '0.7', 'monthly'], ['anohi/meigetsuki/', '0.7', 'monthly'], ['anohi/saigyo/', '0.7', 'monthly'], ['anohi/sekiheki/', '0.7', 'monthly'], ['anohi/tosa/', '0.7', 'monthly'], ['anohi/honnoji/', '0.7', 'monthly'], ['anohi/nihonshoki/', '0.7', 'monthly'], ['anohi/araumi/', '0.7', 'monthly'], ['anohi/shokunihongi/', '0.7', 'monthly'], ['anohi/mizushima/', '0.7', 'monthly'], ['anohi/rikkokushi/', '0.7', 'monthly'], ['anohi/halley/', '0.7', 'monthly'],
   // 英語版（本体の en/index.html は手で書いたもの。ほかは tools/calendar-pages-en.js で生成）
   ['en/', '0.9', 'weekly'], ['en/planisphere/', '0.8', 'monthly'], ['en/planisphere/guide.html', '0.5', 'yearly'], ...en.files.map(f => [f.file.replace(/index\.html$/, ''), f.file.endsWith('index.html') ? '0.7' : f.file.endsWith('guide.html') ? '0.4' : '0.6', f.file.endsWith('guide.html') ? 'yearly' : 'weekly'])];
 out('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>

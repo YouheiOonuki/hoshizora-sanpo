@@ -1,0 +1,38 @@
+[
+ {
+  "iso": "806-09-16",
+  "book": 0,
+  "mag": 0.156,
+  "at": "12:56",
+  "alt": 53.3,
+  "rising": false,
+  "setting": false
+ },
+ {
+  "iso": "846-12-22",
+  "book": 1,
+  "mag": 0.739,
+  "at": "14:44",
+  "alt": 20.2,
+  "rising": false,
+  "setting": false
+ },
+ {
+  "iso": "865-12-22",
+  "book": 3,
+  "mag": 0.483,
+  "at": "07:10",
+  "alt": -0.8,
+  "rising": true,
+  "setting": false
+ },
+ {
+  "iso": "874-01-22",
+  "book": 3,
+  "mag": 0.176,
+  "at": "07:50",
+  "alt": 7.4,
+  "rising": false,
+  "setting": false
+ }
+]
