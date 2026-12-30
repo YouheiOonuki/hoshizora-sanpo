@@ -74,6 +74,8 @@
 | `anohi/shokunihongi/`（`kiji.js`・`sora.js`・`miyako.js`・`app.js`・`shokunihongi.css`・`index.html`） | 続日本紀の日食の記事 72 件と、記事の無い食 14 件を、697〜791 年の帯に並べる。都で欠けた日は帯の上、都では見えない日は下。`?d=734-12-30`（ユリウス暦）で 1 件を渡す。`kiji.js` は `tools/build-shokunihongi.mjs` の生成物（NASA の日食の表のベッセル要素）、`miyako.js` は藤原・平城・恭仁・長岡の景色の絵（寺は `TERA` に書いた年から描く）。端末には何も残さない |
 | `tests/anohi-shokunihongi.test.js` | 72 件の分類・食分・時刻と、記事の無い 14 件を、下調べの表（`tests/fixtures/shokunihongi-*`）と照合。国立天文台の値、画面の字の数、出典、絵の寺の年 |
 | `anohi/rikkokushi/`（`kiji.js`・`sora.js`・`miyako.js`・`app.js`・`rikkokushi.css`・`index.html`） | 日本後紀・続日本後紀・文徳実録・三代実録の日食の記事 89 件と、記事の無い食 4 件を、792〜887 年の帯に並べる。作りは `anohi/shokunihongi/` と同じ。`?d=873-07-28`（ユリウス暦）で 1 件を渡す。`kiji.js` は `tools/build-rikkokushi.mjs` の生成物（記事の字は国史大系の画像と照らした物）。`miyako.js` は長岡・平安の景色の絵 |
+| `anohi/azumakagami/`（`kiji.js`・`sora.js`・`kamakura.js`・`app.js`・`azumakagami.css`・`index.html`） | 吾妻鏡の日食 22 件・月食 37 件の記事と、鎌倉の空（見本。noindex で、一覧とサイトマップには無い）。`?d=1215-09-09`（記事の日のユリウス暦）で 1 件を渡す。`kiji.js` は `tools/build-azumakagami.mjs` の生成物（原文は吉川本の画像と照らした物）。月食は `eclipse.js` で計算する。建長 4 年 2 月 1 日の 1 件（`S追`）は数に入れない |
+| `tests/anohi-azumakagami.test.js` | 記事の一覧（`tests/fixtures/azumakagami-hyo.tsv`）と、区分・食分・時刻・合う合わないを照合。国立天文台の値、湯浅の値の在る 6 件、画面の数 |
 | `tools/build-nisshoku.js` | 六国史の日食の記事 172 件の表（`data/nisshoku.json`、CC0）を、日本書紀・続日本紀・日本後紀〜三代実録の 3 ページの計算から書き出す |
 | `tests/anohi-rikkokushi.test.js` | 89 件の分類・食分・時刻と、記事の無い 4 件を、下調べの表（`tests/fixtures/rikkokushi-*`）と照合。六国史の表（3 ページで同じか）、`data/nisshoku.json`、国立天文台の値、記事の字、画面の字の数、絵の寺の年 |
 | `anohi/mizushima/`（`sora.js`・`ku.js`・`app.js`・`mizushima.css`・`index.html`） | 水島の戦いの日（1183-11-17、ユリウス暦）の日食と、空の明るさ。残る光（隠れていない面積）と、晴れた空の照度（米海軍天文台 Circular No. 171 の式）が同じになる夕方の時刻を並べる。`?t=1143` で時刻を渡す。絵の明るさは照度の対数。保存しない |
