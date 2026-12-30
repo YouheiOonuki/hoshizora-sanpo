@@ -115,7 +115,7 @@
     $('date').textContent = old(o); $('west').textContent = west(o); $('moon').textContent = apart(s); $('where').textContent = `${S.hm(h)}　${S.moonText(s)}${s.between ? '　斗と牛の間' : ''}${low(s) && '　' + low(s)}`;
     cv.setAttribute('aria-label', `${old(o)}、${S.hm(h)}の黄州の空。${S.moonText(s)}。${apart(s)}。${low(s) && low(s) + '。'}`);
     dr.value = k; dr.setAttribute('aria-valuetext', `${old(o)}、${apart(s)}`); tr.value = Math.round(h * 60); tr.setAttribute('aria-valuetext', `${S.hm(h)}、${S.moonText(s)}`); $('prev').disabled = k <= 0; $('next').disabled = k >= N - 1;
-    $('juni').setAttribute('aria-pressed', String(k === JUNI)); $('juroku').setAttribute('aria-pressed', String(k === S.FU));
+    $('juni').setAttribute('aria-pressed', String(k === JUNI)); $('juroku').setAttribute('aria-pressed', String(k === S.FU)); SoraLink.set('sekiheki', query(), S, k, h);
   }
   const query = () => { const m = Math.round(h * 60) % 1440; return '?d=' + DAYS[k].iso + '&t=' + String(Math.floor(m / 60)).padStart(2, '0') + String(m % 60).padStart(2, '0'); };
   function go(i, hh, jump) {

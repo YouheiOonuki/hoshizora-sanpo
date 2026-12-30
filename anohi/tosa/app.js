@@ -103,7 +103,7 @@
     cv.setAttribute('aria-label', `${D.lunar}、${w.place}。${w.ans}。${w.more}`); map.setAttribute('aria-label', d === 8 ? '土佐湾の浜の地図' : '室戸岬の地図');
     rg.max = p.length - 1; rg.value = i; rg.setAttribute('aria-valuetext', `${w.place}、${w.ans}`); $('hashi0').textContent = d === 8 ? '西' : '西岸'; $('hashi1').textContent = d === 8 ? '東' : '東岸';
     for (const b of document.querySelectorAll('[data-day]')) b.setAttribute('aria-pressed', String(+b.dataset.day === d)); for (const e of document.querySelectorAll('[data-only]')) e.hidden = +e.dataset.only !== d;
-    for (const b of document.querySelectorAll('[data-go]')) b.setAttribute('aria-pressed', String(b.dataset.go === p[i].id)); document.body.dataset.d = d;
+    for (const b of document.querySelectorAll('[data-go]')) b.setAttribute('aria-pressed', String(b.dataset.go === p[i].id)); document.body.dataset.d = d; SoraLink.set('tosa', query(), S, d, i);
   }
   /** 日と幅を変えた時に、その日の全部の点の字を入れて測り、いちばん高い点の高さで欄を取る。点を動かしても下の地図とつまみが動かない */
   function take() {

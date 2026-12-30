@@ -32,6 +32,7 @@
 | `text.js` | 画面の文言（日本語・ひらがな・英語）。本体の日英は同じ `main.js` で動き、`<html lang>` で切りかえる |
 | `en/index.html` | 英語版の本体（手で書く）。`en/calendar/`・`en/guide.html` は `tools/calendar-pages-en.js` で生成（日本語版と同じ `official-events.js` から。値を書き写さない） |
 | `astro.js` | 天文計算（恒星時・歳差・太陽・月・惑星）。ブラウザと Node の両方で読める |
+| `old-sky.js` | 1887 年までの日付と時刻（1582-10-14 まではユリウス暦、時刻はその場所の地方平均時）と、地球の自転の遅れ。1888 年からは何もしない。ブラウザと Node の両方で読める。古典の空の頁の全部の場面との照らしは `tests/old-sky.test.js` |
 | `data.js` | 星座・明るい星・天の川・場所・流星群の名前と放射点・月と惑星の解説 |
 | `catalog.js` | 実在の星のデータ（`tools/build-catalog.js` で生成。手で編集しない） |
 | `zukan/`・`calendar/`・`about.html`・`privacy-policy.html`・`sitemap.xml` | 読みものページ（`tools/build-pages.js` で生成。手で編集しない） |
@@ -50,6 +51,8 @@
 | `tests/hayamiban.test.js` | 早見盤の目盛りを合わせたときの星の位置を、プラネタリウムと同じ計算（歳差・恒星時・高度方位）の空と比べるテスト（2026〜2050 年・5 地点で 1° 以内、窓の内外が地平線の上下と一致） |
 | `tests/old-eclipses.test.js` | 599〜2035 年の日食 10 件の最大の時刻を NASA の表と照合（昔の月と太陽の位置。599 年で 20 分、1600 年より後で 7 分以内） |
 | `anohi/index.html`・`ichiran.css`・`ichiran.js`・`next.css`・`e/` | 古典に書かれた空の再現（11 枚の一覧）。端末の記録から、印と見た日を出す。印が付くのは、蕪村は合う日に止めた時、道長は歌の夜と前の夜の両方を見た時、明月記は 2 つの記録の印を両方押した時、西行は 15 日と 16 日の両方を見た時、赤壁賦は斗と牛の間の日に止めた時、土佐日記は 1 月 20 日に山から出る点と海から出る点の両方を見た時、本能寺の変の前日の日食は 6 月 1 日の欠けた太陽と食のない日の両方を見た時（開いただけでは付かない）。`e/` の絵は `node tools/anohi-thumbs.mjs <playwright の在るフォルダ>` で各ページから作る（共有の絵 `og/` も）。`next.css` は各ページに共通の、ほかの 10 枚への入口。ほしぞらさんぽの使い方カードからリンクしている |
+| `eclipse.js` | 日食と月食の形（食分・向き・影の大きさ）。`astro.js` より項の多い式で、食の前後の空の頁の絵だけが使う。国立天文台の値・古典の空の頁との照らしは `tests/eclipse-shape.test.js` |
+| `anohi/sora-link.js` | 11 枚の「この夜の空を開く」（昼は「この時の空を開く」）。頁の場面から空の頁の URL を作る。頁ごとの日付・時刻・場所・話に出る太陽や月の向きは `SCENE`。日食の 2 枚は一覧の行にも「空を開く」。試験は `tests/sora-link.test.js` |
 | `anohi/muki.js` | 月の光っている側の向き。月と太陽の高さと方位から、球の上の式で出す。菜の花・明月記・赤壁賦・土佐日記の絵が使う（道長・西行は `sora.js` の `sunward`） |
 | `tests/anohi-muki.test.js` | 月の形が出る 6 枚の、月の光っている側の向きを、別の求め方と照合 |
 | `anohi/nanohana/`（`sora.js`・`ku.js`・`app.js`・`nanohana.css`・`index.html`） | 「菜の花や月は東に日は西に」の空。1774-05-03 の前後 60 日の日の入りの月と太陽。`?d=1774-04-25` で日付を渡す。月が東・日が西の日で止まると記録に残る（`hoshizora-sanpo_anohi-nanohana`）。シェアの画像は canvas で作る。`ku.js` は `tools/build-ku.py`（Noto Serif JP、OFL 1.1）の生成物 |
@@ -92,7 +95,7 @@ node tools/build-catalog.js path/to/bsc5-all.json > catalog.js   # 星のカタ�
 
 - 図鑑の星座ページは `?c=<星座ID>`（例: `?c=ori`）でプラネタリウムにリンクし、その星座がよく見える夜へワープして開きます
 - 英語版のカレンダーは場所を指定せず、見る人の場所の現地時刻で開きます: `?lt=<YYYY-MM-DDTHH:MM>` または `?d=<日付>&tw=evening|morning`（太陽高度 −6° のころ）
-- 天文カレンダーは `?t=<日時>&loc=<場所ID>&look=<向き>` でリンクします（例: `?t=2027-08-14T03:00+09:00&loc=tokyo&look=con:per`）。`look` は `moon`・惑星ID・`con:<星座ID>`・`radiant:<赤経°>,<赤緯°>`・`az:<方位°>`。`radiant:` では、その位置に放射点の印を出し、座標が `data.js` の `METEOR_SHOWERS` と同じなら流星群の名前も出す。地平線の下にある間は、上の 1 行に次に昇る時刻を出す
+- 天文カレンダーは `?t=<日時>&loc=<場所ID>&look=<向き>` でリンクします（例: `?t=2027-08-14T03:00+09:00&loc=tokyo&look=con:per`）。`look` は `moon`・惑星ID・`con:<星座ID>`・`radiant:<赤経°>,<赤緯°>`・`az:<方位°>`・`at:<方位°>,<高さ°>[;…]`（並べた全部が画面に入る広さにする）。`from=<古典の空の頁の名前>?<その頁の引数>` があると、その頁へ戻るリンクを左上に出す（名前は `text.js` の `BACK`）。`radiant:` では、その位置に放射点の印を出し、座標が `data.js` の `METEOR_SHOWERS` と同じなら流星群の名前も出す。地平線の下にある間は、上の 1 行に次に昇る時刻を出す
 
 星座の由来の「読んでもらう」の mp3（`shinwa/audio/` の 12 本と `index.json`）は、Workers AI の `@cf/myshell-ai/melotts` で 2026-10 に作った。melotts は 2026-11-20 に Cloudflare が止めるので、作る道具（`tools/build-shinwa-audio.mjs`・`tools/tts-mp3.mjs`、読みを作る `tools/build-shinwa-yomi.mjs`）は消した（git 履歴にある）。mp3 はリポジトリにあり、ページはそのまま読む。mp3 が読んでいる文（かな）の正本は `tools/shinwa-yomi.js` で、mp3 と一緒に固定した。作り直すには別の TTS が要る。
 

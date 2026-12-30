@@ -97,6 +97,7 @@
     $('time').value = t; $('time').setAttribute('aria-valuetext', `${say2}。${S.from(m.d)}と同じ明るさ`); $('k-time').setAttribute('transform', `translate(${tx(t).toFixed(1)} 0)`);
     const X = lx(o.lux); $('k-lux').setAttribute('transform', `translate(${X.toFixed(1)} 0)`); const n = $('n-lux'); n.textContent = `${S.clock(t)}　${S.sig(o.lux)}`; n.setAttribute('x', Math.max(0, X - 10).toFixed(1)); $('top').disabled = t === TOP && !raf;
     $('g-lux').setAttribute('aria-label', `照度の目盛。${S.clock(t)}は${S.sig(o.lux)}ルクス、日食がなければ${S.sig(S.sky(TIMES.top).full)}ルクス、日の入りは${S.sig(S.lux(-.8333))}ルクス、その30分後は${S.sig(S.lux(S.alt(S.SET + 30)))}ルクス、月のない夜は${S.NIGHT}ルクス。`);
+    SoraLink.set('mizushima', link().replace(/^[^?]*/, ''), S, t);
   }
   const link = () => `${location.origin}${location.pathname}?t=${Math.floor(t / 60)}${String(t % 60).padStart(2, '0')}`;
   function halt() { cancelAnimationFrame(raf); raf = 0; $('play').textContent = '日食を再生'; $('live').setAttribute('aria-live', 'polite'); }

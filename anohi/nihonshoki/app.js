@@ -155,7 +155,7 @@
   function text() {
     const o = S.sky(S.L[i], t), r = S.L[i], s = state(o); draw(ctx, G, dpr, o); move();
     $('date').textContent = lunar(r); $('west').textContent = `巻${r.maki}　${west(r)}`; $('shoku').replaceChildren(tag('span', '', s[0]), tag('span', '', ...(s.length > 2 ? [s[1], tag('i', '', s[2]), s[3]] : [s[1]]))); $('sub').textContent = more(o);
-    cv.setAttribute('aria-label', `${lunar(r)}の飛鳥の空。${s.join('')}。${more(o)}。`); $('time').value = t; $('time').setAttribute('aria-valuetext', s.join('')); $('prev').disabled = i <= 0; $('next').disabled = i >= S.L.length - 1;
+    cv.setAttribute('aria-label', `${lunar(r)}の飛鳥の空。${s.join('')}。${more(o)}。`); $('time').value = t; $('time').setAttribute('aria-valuetext', s.join('')); $('prev').disabled = i <= 0; $('next').disabled = i >= S.L.length - 1; SoraLink.set('nihonshoki', link().replace(/^[^?]*/, ''), S, r, t);
   }
   const link = () => `${location.origin}${location.pathname}?d=${S.L[i].iso}&t=${String(Math.floor(t / 60)).padStart(2, '0')}${String(t % 60).padStart(2, '0')}`;
   function after() { $('msg').textContent = ''; if (window.yzUsed) window.yzUsed(); try { history.replaceState(null, '', link()); } catch (e) { /* 枠の中で開いた時 */ } }
@@ -171,7 +171,7 @@
   /* ---- 下の表。国立天文台の値は「日月食等データベース」の各地予報（2026-12-28 に取得。北緯 34.4736°・東経 135.8206°、ΔT は予測値） ---- */
   const NAO = { '628-04-10': ['9:15', '0.901'], '637-04-01': ['8:13', '0.924'], '680-11-27': ['12:00', '0.855'], '681-11-16': ['9:55', '0.230'], '693-10-05': ['17:32', '0.226'] };
   const hm = (v) => { const s = Math.floor(v + 540 - S.ASUKA.lon * 4 + 1e-6); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, two = (a) => a.filter(Boolean).map((v) => tag('span', '', v));
-  $('kurabe').append(...S.L.map((r, k) => { const j = J[k], a = r.E ? '見えない' : '日食なし', at = j.setting ? '日の入り' : '', th = tag('th', '', west(r)); th.scope = 'row'; return tag('tr', '', th, tag('td', '', ...(j.mag ? two([hm(j.at), at, '食分 ' + j.mag.toFixed(3)]) : [a])), tag('td', '', ...(NAO[r.iso] ? two([NAO[r.iso][0], at, '食分 ' + NAO[r.iso][1]]) : [a]))); }));
+  $('kurabe').append(...S.L.map((r, k) => { const j = J[k], a = r.E ? '見えない' : '日食なし', at = j.setting ? '日の入り' : '', th = tag('th', '', west(r), SoraLink.row(west(r), 'nihonshoki', '?d=' + r.iso, S, r, first(k))); th.scope = 'row'; return tag('tr', '', th, tag('td', '', ...(j.mag ? two([hm(j.at), at, '食分 ' + j.mag.toFixed(3)]) : [a])), tag('td', '', ...(NAO[r.iso] ? two([NAO[r.iso][0], at, '食分 ' + NAO[r.iso][1]]) : [a]))); }));
 
   hyo(); narrow.addEventListener('change', hyo);
   let last = 0; new ResizeObserver(() => { const w = scene.clientWidth * 10000 + scene.clientHeight; if (w !== last && scene.clientWidth > 200) { last = w; build(); } }).observe(scene);

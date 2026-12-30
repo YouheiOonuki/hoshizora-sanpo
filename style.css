@@ -122,6 +122,9 @@ body:not(.kids) .kd,body.kids .ad{display:none !important;}
 #pRadiant{max-width:calc(100vw - 28px);color:var(--ink);
           word-break:keep-all;overflow-wrap:anywhere;}   /* 折り返しは句読点か空白で。「翌日 0:41 に昇る」の途中で折らない */
 #pRadiant:empty{display:none;}
+#backLink{display:flex;align-items:center;width:max-content;max-width:calc(100vw - 28px);min-height:44px;box-sizing:border-box;margin:6px 0 0 -8px;padding:4px 12px;border-radius:8px;
+          background:var(--panel);color:var(--gold);font-size:14px;line-height:1.4;pointer-events:auto;}
+#backLink:focus-visible{outline:2px solid var(--gold);}
 
 /* 右上の 2 つ（？と日英の切りかえ）: 押す所は 44 px 四方以上・間 8 px、見える形は前のまま（Q-599）。
    箱の外側を透明の枠にして、色と線（inset の影）は枠の内側だけに塗る。？の見える形は 36×44、日英は高さ 36 */
@@ -192,6 +195,8 @@ html[lang="en"] .sh-kana,html[lang="en"] #helpCard .tag{letter-spacing:.12em;}
              letter-spacing:.1em;text-align:center;}
 #locList{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;}
 #locList .tbtn{padding:10px 6px;}
+#locList h3{grid-column:1/-1;margin:8px 0 0;font-size:12px;font-weight:400;color:var(--ink-dim);text-align:center;}
+#locPanel{max-height:calc(100vh - 140px);overflow-y:auto;}
 #locHere{width:100%;margin-top:8px;}
 #locNote{font-size:12px;color:var(--ink-dim);text-align:center;margin-top:8px;line-height:1.6;}
 

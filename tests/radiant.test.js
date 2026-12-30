@@ -62,7 +62,7 @@ const pick = name => new RegExp(`^function ${name}\\([\\s\\S]*?^\\}`, 'm').exec(
 /** main.js の昇る時刻を、その場所・その時刻で動かす */
 function rise(id, iso, R = METEOR_SHOWERS.quadrantids.radiant, EN = false) {
   const D = A.DEG, ms = Date.parse(iso), loc = LOCS.find(x => x.id === id), [r, d] = A.precessor(ms)(R[0] * D, R[1] * D);
-  const c = vm.createContext({ ...A, Intl, loc, EN, radiant: { raRad: r, sinD: Math.sin(d), cosD: Math.cos(d) } });
+  const c = vm.createContext({ ...A, OldSky: require('../old-sky.js'), Intl, loc, EN, radiant: { raRad: r, sinD: Math.sin(d), cosD: Math.cos(d) } });
   vm.runInContext(['localParts', 'radiantAltAz', 'radiantRise', 'radiantRiseText'].map(pick).join('\n') + '\nvar fmtCache={};', c);
   const at = vm.runInContext(`radiantRise(${ms})`, c);
   return { at, text: Number.isNaN(at) ? '' : vm.runInContext(`radiantRiseText(${ms}).join()`, c), alt: t => vm.runInContext(`radiantAltAz(${t})[0]`, c) / D };
