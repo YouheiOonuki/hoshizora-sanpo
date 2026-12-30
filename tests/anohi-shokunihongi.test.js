@@ -45,7 +45,7 @@ test('都: 710 年 4 月 13 日から平城京、741 年〜744 年 2 月は恭�
 });
 test('どの件の字にも壊れた値が無い。食の無い 2 件は、前か後の食の日付を出す', () => {
   for (const r of S.L) { const w = S.words(r); assert.doesNotMatch(w.ans.join('') + w.sub, /NaN|undefined|null|-/, r.iso); } assert.match(S.words(by['698-08-12']).sub, /^1か月前の698年7月13日に食がある/); assert.match(S.words(by['765-10-19']).sub, /^1か月後の765年11月18日に食がある/);
-  assert.deepEqual(S.words(by['734-12-30']), { ans: ['太陽の直径の', '86%', 'が欠けた'], sub: '午後0時58分に最大。太陽は南南西、高さ31°' });
+  assert.deepEqual(S.words(by['734-12-30']), { ans: ['太陽の直径の', '86%', 'が欠けた'], sub: '午後0時58分（地方時）に最大。太陽は南南西、高さ31°' });
 });
 test('URL の ?d=: 在る日はその件、無い日と壊れた値は 734 年 12 月 30 日', () => { for (const d of [null, '', '734-12-31', '<b>', '__proto__']) assert.equal(S.L[S.parse(d)].iso, '734-12-30'); for (const r of S.L) assert.equal(S.parse(r.iso), r.i); });
 test('説は、題・年・ページつきで論文の節にだけ書く。全部について書くのは 1933 年の 1 本。言い過ぎる字が無い', () => {

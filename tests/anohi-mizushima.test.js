@@ -34,10 +34,12 @@ test('時刻・照度・日の入りの字と、URL の時刻', () => {
   assert.deepEqual([-197, -60, .2, 12].map(S.from), ['日の入りの約3時間17分前', '日の入りの約1時間前', '日の入りのころ', '日の入りの約12分後']);
   assert.equal(S.parse('1143'), 703); for (const s of ['0959', '1331', '1261', '<b>', '', null]) assert.equal(S.parse(s), null);
 });
-test('画面: 題、冒頭の数字が計算と同じ、本文と出典、研究の題と年。金環・部分・発見の字が無い', () => {
+test('画面: 題、冒頭の数字が計算と同じ、本文と出典、研究の題と年。金環か部分かは、研究が分かれる事だけを書く。発見の字が無い', () => {
   assert.match(html, /<h1>水島の戦いの日の日食と、空の明るさ<\/h1>/); const s = html.replace(/<[^>]+>/g, ''); assert.ok(s.includes(`最も欠けた時も太陽の光は${S.pct(TOP.rest)}残り、晴れていれば${S.from(S.same(TOP.lux).d)}と同じ明るさ。`));
   for (const w of ['天俄に曇りて日の光も見えず、闇の夜の如くになりたれば', '平氏の兵共は兼て知りたりければ', '国民図書、1926年）317ページ', '1183年11月17日の水島日食に関するΔT', '日本天文学会2012年春季年会', '『玉葉』に見える日蝕記事の検討', '2011年', "Eclipse Predictions by Fred Espenak and Jean Meeus (NASA's GSFC)", 'Circular No. 171']) assert.ok(s.includes(w), w);
-  assert.doesNotMatch(s + app, /金環|部分食|部分日食|発見|判明|暦を作る/);
+  for (const w of ['分かれていて、斉藤国治『星の古記録』（1982年）は金環食、Stephenson（1997年）のΔTを使う計算は部分食とする。金環食になるのは、ΔTが1100〜2020秒の場合。', '注14（50ページ）は、水島では金環食になったはずとする。', '（2011年）43ページ。', '1100秒と2020秒は、水島で金環食になる範囲の両端。']) assert.ok(s.includes(w), w);
+  const kenkyu = /この日食を扱った研究[\s\S]*?国立天文台の値との比較/; assert.match(s, kenkyu); assert.doesNotMatch(s.replace(kenkyu, '') + app, /金環|部分食|部分日食/); assert.doesNotMatch(s + app, /発見|判明|暦を作る/);
+  const ring = (d) => { const q = S.sky(S.times(d).top, d); return q.gap < 1 - q.k; }; assert.deepEqual([S.DT, 1080, 1120, 1560, 2000, 2050].map(ring), [false, false, true, true, true, false]);
 });
 test('縦書きの字がある。外へ送らず、端末にも残さない', () => {
   const KU = new Function(fs.readFileSync(path.join(DIR, 'ku.js'), 'utf8') + ';return KU')().map((q) => q.t); assert.deepEqual(KU, ['寿永二年', '閏十月一日', '水島', '闇の夜の如く']);

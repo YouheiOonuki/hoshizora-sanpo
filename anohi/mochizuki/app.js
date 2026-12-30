@@ -194,7 +194,7 @@
   /* ---- 下の段 ---- */
   $('count').textContent = `前後${DAYS.length}夜のうち${DAYS.filter((o) => o.near).length}夜`;
   { const b = document.createElement('b'); b.textContent = `満月の瞬間は、歌の日の朝${S.hm(S.full())}ごろ`;
-    $('when').append(b, `京都では月が沈んだ（${S.hm(S.set())}ごろ）すぐ後で、夜の宴はその約半日後になる。前日の夜との差は約0.1ポイントで、どちらがより丸いかは目では分からない。`); }
+    $('when').append(b, `京都では月が沈んだ（${S.hm(S.set())}ごろ）すぐ後で、夜の宴はその約半日後になる。前日の夜との差は約0.15ポイントで、どちらがより丸いかは目では分からない。`); }
   for (const [n, nao, jpl] of [[-1, '99.6%', '99.64%'], [0, '99.5%', '99.49%']]) {
     const o = at(n), tr = document.createElement('tr');
     for (const v of [`${o.m}月${o.d}日`, (o.illum * 100).toFixed(2) + '%', nao, jpl]) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); } $('kurabe').appendChild(tr);

@@ -49,6 +49,13 @@ test('共有の絵が 12 枚在り（1200×630）、構造化データの場所�
     assert.deepEqual([b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)], [1200, 630], n);
   }
 });
+test('日食の 4 枚: 上の時刻に「地方時」、国立天文台との表に「日本標準時」が見える', () => {
+  for (const p of ['honnoji', 'mizushima', 'nihonshoki', 'shokunihongi']) {
+    const s = read(p, 'index.html'), k = s.indexOf('<h2>国立天文台の値との比較'); assert.ok(k > 0 && s.slice(k, s.indexOf('</thead>', k)).includes('日本標準時'), p);
+    if (p !== 'shokunihongi') assert.ok(s.includes('<h2 id="h-time">時刻（地方時）</h2>'), p);
+  }
+  const S = require('../anohi/shokunihongi/sora.js'); for (const r of S.L) if (r.j.kind !== 'nashi') assert.match(S.words(r).sub, /（地方時）/, r.iso);
+});
 test('一覧は端末の記録を読むだけで、書かない・送らない', () => {
   assert.doesNotMatch(read('ichiran.js'), /setItem|removeItem|fetch\(|sendBeacon|XMLHttpRequest|innerHTML/);
 });
