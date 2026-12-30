@@ -203,6 +203,13 @@ function pointerToPolaris() {
   return { gap: sep(m, d), ratio: sep(d, p) / sep(m, d), offset: off };
 }
 
+/** オリオン座からほかの星をたどる線（図鑑のオリオン座の 2 枚目の図）。角度は REF_YEAR の位置どうしの離れ（度） */
+const ORION_HOPS = [['アルニラム', 'アルデバラン'], ['アルデバラン', 'すばる'], ['アルニラム', 'シリウス'], ['ベテルギウス', 'カストル'], ['ベテルギウス', 'ポルックス']];
+function orionHops() {
+  const star = name => { for (const o of CONS) { const s = o.ss.find(s => nameOf(s) === name); if (s) return s; } throw new Error(name); };
+  return ORION_HOPS.map(([a, b]) => { const p = star(a), q = star(b); return { from: a, to: b, a: p, b: q, sep: Math.round(sep(toEq(p[0], p[1]), toEq(q[0], q[1]))) }; });
+}
+
 /* ---------------- 明るい星 ---------------- */
 function bright(c) {
   const stars = brightStars(c);
@@ -216,4 +223,4 @@ function bright(c) {
   };
 }
 
-module.exports = { ISHIGAKI, neighborDir, season, guide, bright, pointerToPolaris, center, centerEq, dir16, transitDay, TOKYO, REF_YEAR, HIGH_MARGIN, MIN_ALT };
+module.exports = { ISHIGAKI, neighborDir, season, guide, bright, pointerToPolaris, orionHops, center, centerEq, dir16, transitDay, TOKYO, REF_YEAR, HIGH_MARGIN, MIN_ALT };

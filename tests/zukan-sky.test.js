@@ -106,6 +106,21 @@ test('星座図鑑の各ページに広告の script が無い（審査中、所
   for (const c of CONS) assert.ok(!read(`zukan/${c.id}.html`).includes('adsbygoogle.js'), c.id);
 });
 
+test('オリオン座から次の星への角度: 別に書いた式と 1° 以内で合い、オリオン座のページの図だけに出ている', () => {
+  // 赤経（時）・赤緯（度）は J2000。離れは単位ベクトルの差から（2 asin(|a−b|/2)）
+  const v = ([h, d]) => [Math.cos(d * DEG) * Math.cos(h * 15 * DEG), Math.cos(d * DEG) * Math.sin(h * 15 * DEG), Math.sin(d * DEG)];
+  const dist = (p, q) => { const a = v(p), b = v(q); return 2 * Math.asin(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) / 2) / DEG; };
+  const at = { アルニラム: [5.604, -1.202], アルデバラン: [4.599, 16.509], すばる: [3.791, 24.105], シリウス: [6.752, -16.716], ベテルギウス: [5.919, 7.407], カストル: [7.577, 31.888], ポルックス: [7.755, 28.026] };
+  const hops = Z.orionHops(), html = read('zukan/ori.html');
+  const svg = html.slice(html.indexOf('<figure class="chart hop">')).split('</figure>')[0];
+  assert.strictEqual(hops.length, 5);
+  for (const h of hops) {
+    assert.ok(Math.abs(h.sep - dist(at[h.from], at[h.to])) <= 0.6, `${h.from}→${h.to} ${h.sep}`);
+    assert.ok(svg.includes(`>約${h.sep}°</text>`) && svg.includes(`>${h.to}</text>`), h.to);
+  }
+  for (const c of CONS) assert.strictEqual(read(`zukan/${c.id}.html`).includes('class="chart hop"'), c.id === 'ori', c.id);
+});
+
 test('星座のページの「見つけ方」に、角度を手で測る目安が 1 か所ずつ在る', () => {
   const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'zukan');
   const pages = fs.readdirSync(dir).filter(f => f.endsWith('.html') && f !== 'index.html');
