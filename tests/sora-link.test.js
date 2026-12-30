@@ -41,7 +41,7 @@ function check(name, args, things, must = () => true, tol = 0.35) {
   }
   return { ...o, up };
 }
-test('12 頁の全部の場面: 開いた空の高さ・方位が頁と合い、話に出る太陽・月が幅 375 と 1280 で画面に入る', () => {
+test('13 頁の全部の場面: 開いた空の高さ・方位が頁と合い、話に出る太陽・月が幅 375 と 1280 で画面に入る', () => {
   const s = S, sun = (o) => [['sun', o.alt, o.az]], text = {}; const see = (k, o) => { (text[k] ||= new Set()).add(o.text); return o; };
   for (const p of Object.values(s.araumi.PLACES)) for (let d = 0; d < s.araumi.N; d += 3) {
     const [a, b] = s.araumi.range(p, d);
@@ -51,6 +51,7 @@ test('12 頁の全部の場面: 開いた空の高さ・方位が頁と合い、
       for (const c of SIZES) { c.go(q); assert.ok([o.north, o.south].some((z) => { const r = c.where(15, z); return r && r[0] > 15 && r[0] < c.W - 15; }), `天の川 ${p.id} ${d} ${t}`); }
     }
   }
+  for (const N of Object.values(s.halley.NEN)) for (let i = 0; i < N.n; i++) for (let t = 0; t < 1440; t += 60) { const o = s.halley.sky(N, i, t), P = o.prec(...(({ ra, dec }) => [ra, dec])(s.halley.comet(N, o.ms))); see('halley', check('halley', [N, i, t], [[{ ra: P[0], dec: P[1] }, o.comet.alt, o.comet.az], ['moon', o.moon.alt, o.moon.az]], (id) => id !== 'moon')); }
   for (const p of Object.values(s.honnoji.PLACES)) for (let i = 0; i < s.honnoji.N; i++) for (let t = s.honnoji.T0; t <= s.honnoji.T1; t += 15) see('honnoji', check('honnoji', [p, i, t], sun(s.honnoji.sky(p, i, t))));
   for (let i = 0; i < s.meigetsuki.N; i++) for (let h = s.meigetsuki.H0; h <= s.meigetsuki.H1; h += .5) { const o = s.meigetsuki.sky(i, h), P = A.precessor(O.read(s.meigetsuki.date(i).iso + 'T00:00Z', 0))((5 + 34 / 60 + 31.94 / 3600) * 15 * DEG, (22 + 52.2 / 3600) * DEG); see('meigetsuki', check('meigetsuki', [i, h], o.guest.alt > 0 ? [[{ ra: P[0], dec: P[1] }, o.guest.alt, o.guest.az, true]] : [])); }
   for (let t = s.mizushima.T0; t <= s.mizushima.T1; t++) see('mizushima', check('mizushima', [t], sun(s.mizushima.sky(t))));

@@ -6,7 +6,7 @@
    ================================================================= */
 const nb=s=>[...s].join('\u2060');   // 語の途中で行を替えない
 /** 古典の空の頁の短い名前（「戻る」の字） */
-const BACK = { araumi:'芭蕉の天の川', honnoji:'本能寺の変の前日の日食', meigetsuki:'1054年の超新星', mizushima:'水島の戦いの日の日食', mochizuki:'道長の望月の歌', nanohana:'蕪村の菜の花',
+const BACK = { araumi:'芭蕉の天の川', halley:'837年のハレー彗星', honnoji:'本能寺の変の前日の日食', meigetsuki:'1054年の超新星', mizushima:'水島の戦いの日の日食', mochizuki:'道長の望月の歌', nanohana:'蕪村の菜の花',
   nihonshoki:'日本書紀の日食', rikkokushi:'日本後紀〜三代実録の日食', saigyo:'西行が亡くなった日の月', sekiheki:'赤壁賦の月', shokunihongi:'続日本紀の日食', tosa:'土佐日記の月' };
 const TEXT = {
   ja: {
