@@ -36,6 +36,7 @@
 | `catalog.js` | 実在の星のデータ（`tools/build-catalog.js` で生成。手で編集しない） |
 | `zukan/`・`calendar/`・`about.html`・`privacy-policy.html`・`sitemap.xml` | 読みものページ（`tools/build-pages.js` で生成。手で編集しない） |
 | `tools/official-events.js` | 天文カレンダーの日付データ（国立天文台の発表を書き写したもの。1件ごとに出典つき） |
+| `tools/computed-events.js` | 天文カレンダーのうち計算で出す現象（接近・星の食・お月見と伝統的七夕の日付・半影月食・月の出・惑星の高さと明るさ。東京）。期間は `COVERAGE` に従う |
 | `tools/events.js` | 満月・新月・衝・最大離角の計算（データの照合と「見やすい時刻」に使う） |
 | `tools/calendar-pages.js` | 天文カレンダーのページを作る |
 | （運営者情報・プライバシーポリシー） | yorozu-craft 共通ページ（`https://yorozu-craft.com/about.html`・`/privacy-policy.html`）にある。`privacy-policy.html` はそこへ移動する案内ページ |

@@ -7,31 +7,53 @@ X-WR-CALNAME:天文カレンダー（yorozu-craft）
 X-WR-TIMEZONE:Asia/Tokyo
 X-WR-CALDESC:天文カレンダー（yorozu-craft ほしぞらさんぽ）
  。新月・上弦・満月・下弦（朔弦望）、流星群の極大
- 、日食・月食。日時は日本時間で、国立天文台の発表
- を書き写したもの（クレジット: 国立天文台）。\nライ
- センス: CC0 1.0（パブリック・ドメイン提供） https://creat
- ivecommons.org/publicdomain/zero/1.0/deed.ja\n確認日: 2026-11-13（新
- 月・満月・流星群・日食・月食）、2026-11-13（上弦・下
- 弦）。新月・上弦・満月・下弦は自前の計算（Meeus）と
- 2分以内で一致することを確かめた\n生成日: 2026-11-13（
- このファイルの中身が変わった日）\n範囲: 2026-09-23〜202
- 7-12-31（日食・月食はデータベースの日付まで）。先の
- 分は国立天文台の発表のあとに足す\nページ: https://yoroz
- u-craft.com/hoshizora-sanpo/calendar/\n出典（各予定の説明欄に
- も）:\nhttps://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou263.html\nhttps
- ://www.nao.ac.jp/astro/sky/2026/10.html\nhttps://www.nao.ac.jp/astro/sky/2
- 026/11.html\nhttps://www.nao.ac.jp/astro/sky/2026/12-topics02.html\nhttps:
- //www.nao.ac.jp/astro/sky/2026/12.html\nhttps://www.nao.ac.jp/astro/sky/20
- 27/01-topics03.html\nhttps://eco.mtk.nao.ac.jp/koyomi/yoko/2027/rekiyou273
- .html\nhttps://www.nao.ac.jp/astro/sky/2027/01.html\nhttps://eco.mtk.nao.a
- c.jp/koyomi/yoko/2027/rekiyou275.html\nhttps://www.nao.ac.jp/astro/sky/202
- 7/04.html\nhttps://www.nao.ac.jp/astro/sky/2027/05.html\nhttps://www.nao.a
- c.jp/astro/sky/2027/07.html\nhttps://www.nao.ac.jp/astro/sky/2027/08.html\
- nhttps://www.nao.ac.jp/astro/sky/2027/10.html\nhttps://www.nao.ac.jp/astro
- /sky/2027/11.html\nhttps://www.nao.ac.jp/astro/sky/2027/12.html\nhttps://e
- co.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsedb.cgi
+ 、日食・月食、星の食、中秋の名月、十三夜、伝統的
+ 七夕。日時は日本時間で、国立天文台の発表を書き写
+ したもの（クレジット: 国立天文台）。星の食・半影月
+ 食・中秋の名月・十三夜・伝統的七夕は計算したもの
+ 。\nライセンス: CC0 1.0（パブリック・ドメイン提供） ht
+ tps://creativecommons.org/publicdomain/zero/1.0/deed.ja\n確認日: 2026-1
+ 1-13（新月・満月・流星群・日食・月食）、2026-11-13（上
+ 弦・下弦）。新月・上弦・満月・下弦は自前の計算（Me
+ eus）と2分以内で一致することを確かめた\n生成日: 2026-1
+ 2-30（このファイルの中身が変わった日）\n範囲: 2026-09-2
+ 3〜2027-12-31（日食・月食はデータベースの日付まで）。
+ 先の分は国立天文台の発表のあとに足す\nページ: https:/
+ /yorozu-craft.com/hoshizora-sanpo/calendar/\n出典（各予定の説明
+ 欄にも）:\nhttps://yorozu-craft.com/hoshizora-sanpo/about.html\nhttps:
+ //www.nao.ac.jp/astro/sky/2026/09-topics03.html\nhttps://eco.mtk.nao.ac.jp
+ /koyomi/yoko/2026/rekiyou263.html\nhttps://www.nao.ac.jp/astro/sky/2026/10
+ .html\nhttps://www.nao.ac.jp/astro/sky/2026/11.html\nhttps://www.nao.ac.jp
+ /astro/sky/2026/12-topics02.html\nhttps://www.nao.ac.jp/astro/sky/2026/12.
+ html\nhttps://www.nao.ac.jp/astro/sky/2027/01-topics03.html\nhttps://eco.m
+ tk.nao.ac.jp/koyomi/yoko/2027/rekiyou273.html\nhttps://www.nao.ac.jp/astro
+ /sky/2027/01.html\nhttps://eco.mtk.nao.ac.jp/koyomi/yoko/2027/rekiyou275.h
+ tml\nhttps://www.nao.ac.jp/astro/sky/2027/04.html\nhttps://www.nao.ac.jp/a
+ stro/sky/2027/05.html\nhttps://www.nao.ac.jp/astro/sky/2027/07.html\nhttps
+ ://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsedb.cgi\nhttps://www.nao.ac.jp/a
+ stro/sky/2027/07-topics03.html\nhttps://www.nao.ac.jp/astro/sky/2027/08.ht
+ ml\nhttps://www.nao.ac.jp/astro/sky/2027/08-topics01.html\nhttps://www.nao
+ .ac.jp/astro/sky/2027/09.html\nhttps://www.nao.ac.jp/astro/sky/2027/10.htm
+ l\nhttps://www.nao.ac.jp/astro/sky/2027/11.html\nhttps://www.nao.ac.jp/ast
+ ro/sky/2027/12.html
 REFRESH-INTERVAL;VALUE=DURATION:P1W
 X-PUBLISHED-TTL:P1W
+BEGIN:VEVENT
+UID:tenmon-meigetsu-2026-09-25@yorozu-craft.com
+DTSTAMP:20261113T000000Z
+DTSTART;VALUE=DATE:20260925
+DTEND;VALUE=DATE:20260926
+SUMMARY:中秋の名月
+DESCRIPTION:月の出 16時43分（東京）。満月（9月27日）と日
+ 付が2日ずれる。\n出典: ほしぞらさんぽの計算（東京）
+  https://yorozu-craft.com/hoshizora-sanpo/about.html\n出典: 国立天文
+ 台「中秋の名月（2026年9月）」 https://www.nao.ac.jp/astro/sky/
+ 2026/09-topics03.html\nくわしく: https://yorozu-craft.com/hoshizora-sa
+ npo/calendar/full-moon.html#otsukimi
+URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html#otsuki
+ mi
+TRANSP:TRANSPARENT
+END:VEVENT
 BEGIN:VEVENT
 UID:tenmon-moon-2026-09-27-full@yorozu-craft.com
 DTSTAMP:20261113T000000Z
@@ -101,6 +123,21 @@ DESCRIPTION:極大は2026年10月22日ごろで、見ごろは極大を中
  rozu-craft.com/hoshizora-sanpo/calendar/meteor-showers.html#orionids
 URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/meteor-showers.html#o
  rionids
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tenmon-jusanya-2026-10-23@yorozu-craft.com
+DTSTAMP:20261113T000000Z
+DTSTART;VALUE=DATE:20261023
+DTEND;VALUE=DATE:20261024
+SUMMARY:十三夜
+DESCRIPTION:月の出 15時8分（東京）。\n出典: ほしぞらさん
+ ぽの計算（東京） https://yorozu-craft.com/hoshizora-sanpo/about.ht
+ ml\n出典: 国立天文台「中秋の名月（2026年9月）」 https://
+ www.nao.ac.jp/astro/sky/2026/09-topics03.html\nくわしく: https://yoroz
+ u-craft.com/hoshizora-sanpo/calendar/full-moon.html#otsukimi
+URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html#otsuki
+ mi
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -202,6 +239,19 @@ DESCRIPTION:極大は日本時間で2026年11月18日 9時00分ごろで、
  owers.html#leonids
 URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/meteor-showers.html#l
  eonids
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tenmon-occultation-2026-11-24-pleiades@yorozu-craft.com
+DTSTAMP:20261113T000000Z
+DTSTART:20261124T095000Z
+SUMMARY:すばる食
+DESCRIPTION:東京では18時50分ごろ〜19時40分ごろ、月がすば
+ るの明るい星をかくす。18時50分の月は東の空、高さ33°
+ 。\n出典: ほしぞらさんぽの計算（東京） https://yorozu-cra
+ ft.com/hoshizora-sanpo/about.html\nくわしく: https://yorozu-craft.com/
+ hoshizora-sanpo/calendar/
+URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -732,6 +782,22 @@ URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:tenmon-penumbral-2027-07-19@yorozu-craft.com
+DTSTAMP:20261113T000000Z
+DTSTART:20270718T160300Z
+SUMMARY:半影月食
+DESCRIPTION:この時刻に最大。月は南南西の空、高さ29°（
+ 東京）。見た目では暗くなったと分からない。\n出典: 
+ ほしぞらさんぽの計算（東京） https://yorozu-craft.com/hoshiz
+ ora-sanpo/about.html\n出典: 国立天文台 暦計算室「日月食等
+ データベース」（2026〜2030年、中央標準時、日本付近で
+ の見え方） https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsedb.cgi\n
+ くわしく: https://yorozu-craft.com/hoshizora-sanpo/calendar/lunar-ecli
+ pse.html
+URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/lunar-eclipse.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:tenmon-moon-2027-07-27-last@yorozu-craft.com
 DTSTAMP:20261113T000000Z
 DTSTART:20270726T165500Z
@@ -741,6 +807,22 @@ DESCRIPTION:国立天文台の暦要項による下弦の時刻は、日本
  ろです。\n出典: 国立天文台 暦計算室「令和9年（2027）
  暦要項 朔弦望」 https://eco.mtk.nao.ac.jp/koyomi/yoko/2027/rekiyou2
  73.html\nくわしく: https://yorozu-craft.com/hoshizora-sanpo/calendar/
+URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tenmon-occultation-2027-07-29-pleiades@yorozu-craft.com
+DTSTAMP:20261113T000000Z
+DTSTART:20270728T164000Z
+SUMMARY:すばる食
+DESCRIPTION:東京では前日23時50分ごろ〜0時30分ごろ、月が
+ すばるの明るい星をかくす。月が低い時刻で（高さ8°
+ 以下）、1時40分には東北東の空、高さ20°で月のすぐそ
+ ばに見える。\n出典: ほしぞらさんぽの計算（東京） htt
+ ps://yorozu-craft.com/hoshizora-sanpo/about.html\n出典: 国立天文台
+ 「月が土星とすばるに接近（2027年7月）」 https://www.nao.a
+ c.jp/astro/sky/2027/07-topics03.html\nくわしく: https://yorozu-craft.c
+ om/hoshizora-sanpo/calendar/
 URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -786,6 +868,21 @@ DESCRIPTION:国立天文台の暦要項による新月の時刻は、日本
  yomi/yoko/2027/rekiyou273.html\nくわしく: https://yorozu-craft.com/hos
  hizora-sanpo/calendar/new-moon.html
 URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/new-moon.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tenmon-tanabata-2027-08-08@yorozu-craft.com
+DTSTAMP:20261113T000000Z
+DTSTART;VALUE=DATE:20270808
+DTEND;VALUE=DATE:20270809
+SUMMARY:伝統的七夕
+DESCRIPTION:東京では21時に、織姫星（ベガ）が頭の真上近
+ く、高さ86°。彦星（アルタイル）が南東の空、高さ57°
+ 。\n出典: ほしぞらさんぽの計算（東京） https://yorozu-cra
+ ft.com/hoshizora-sanpo/about.html\n出典: 国立天文台「伝統的七
+ 夕（2027年8月）」 https://www.nao.ac.jp/astro/sky/2027/08-topics01.h
+ tml\nくわしく: https://yorozu-craft.com/hoshizora-sanpo/calendar/
+URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -870,6 +967,21 @@ URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:tenmon-meigetsu-2027-09-15@yorozu-craft.com
+DTSTAMP:20261113T000000Z
+DTSTART;VALUE=DATE:20270915
+DTEND;VALUE=DATE:20270916
+SUMMARY:中秋の名月
+DESCRIPTION:月の出 17時17分（東京）。満月は翌16日。\n出典
+ : ほしぞらさんぽの計算（東京） https://yorozu-craft.com/hosh
+ izora-sanpo/about.html\n出典: 国立天文台「ほしぞら情報 2027
+ 年9月」 https://www.nao.ac.jp/astro/sky/2027/09.html\nくわしく: htt
+ ps://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html#otsukimi
+URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html#otsuki
+ mi
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:tenmon-moon-2027-09-16-full@yorozu-craft.com
 DTSTAMP:20261113T000000Z
 DTSTART:20270915T230400Z
@@ -925,6 +1037,20 @@ URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:tenmon-jusanya-2027-10-12@yorozu-craft.com
+DTSTAMP:20261113T000000Z
+DTSTART;VALUE=DATE:20271012
+DTEND;VALUE=DATE:20271013
+SUMMARY:十三夜
+DESCRIPTION:月の出 15時19分（東京）。\n出典: ほしぞらさん
+ ぽの計算（東京） https://yorozu-craft.com/hoshizora-sanpo/about.ht
+ ml\nくわしく: https://yorozu-craft.com/hoshizora-sanpo/calendar/full-m
+ oon.html#otsukimi
+URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html#otsuki
+ mi
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:tenmon-moon-2027-10-15-full@yorozu-craft.com
 DTSTAMP:20261113T000000Z
 DTSTART:20271015T134700Z
@@ -935,6 +1061,19 @@ DESCRIPTION:国立天文台の暦要項による満月の時刻は、日本
  nao.ac.jp/koyomi/yoko/2027/rekiyou273.html\nくわしく: https://yorozu-c
  raft.com/hoshizora-sanpo/calendar/full-moon.html
 URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tenmon-occultation-2027-10-18-pleiades@yorozu-craft.com
+DTSTAMP:20261113T000000Z
+DTSTART:20271018T112000Z
+SUMMARY:すばる食
+DESCRIPTION:東京では18時30分ごろ〜20時20分ごろ、月がすば
+ るの明るい星をかくす。20時20分の月は東北東の空、高
+ さ20°。\n出典: ほしぞらさんぽの計算（東京） https://yor
+ ozu-craft.com/hoshizora-sanpo/about.html\nくわしく: https://yorozu-cra
+ ft.com/hoshizora-sanpo/calendar/
+URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -1038,6 +1177,19 @@ DESCRIPTION:国立天文台の暦要項による満月の時刻は、日本
  nao.ac.jp/koyomi/yoko/2027/rekiyou273.html\nくわしく: https://yorozu-c
  raft.com/hoshizora-sanpo/calendar/full-moon.html
 URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tenmon-occultation-2027-11-15-pleiades@yorozu-craft.com
+DTSTAMP:20261113T000000Z
+DTSTART:20271114T190000Z
+SUMMARY:すばる食
+DESCRIPTION:東京では4時ごろ〜5時50分ごろ、月がすばるの
+ 明るい星をかくす。4時の月は西の空、高さ36°。\n出典:
+  ほしぞらさんぽの計算（東京） https://yorozu-craft.com/hoshi
+ zora-sanpo/about.html\nくわしく: https://yorozu-craft.com/hoshizora-sa
+ npo/calendar/
+URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
