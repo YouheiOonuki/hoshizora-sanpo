@@ -51,9 +51,9 @@
   /** 画面の字。ans は答え（b は大きく出す所）、sub は時刻と太陽の位置 */
   function words(r) {
     const j = r.j, o = sky(r, j.at), pos = `太陽は${K.way(o.az)}、高さ${Math.max(0, Math.round(o.alt))}°`;
-    if (j.kind === 'kaketa') return { ans: ['太陽の直径の', j.mag < .1 ? (j.mag * 100).toFixed(1) + '%' : K.pct(j.mag), 'が欠けた'], sub: `${clock(j.at)}に最大。${j.rising ? '欠けたまま昇る' : j.setting ? '欠けたまま沈む' : pos}` };
-    if (j.kind === 'yoru') { const d = -o.alt, p = (o.t + 1440) % 1440 > 720; return { ans: [d > 6 ? '都は夜' : p ? '都は日の入りの後' : '都は日の出の前'], sub: `${j.tochi ? '都での' : ''}食の最大は${clock(j.at)}。太陽は地平線の下${Math.max(1, Math.round(d))}°` }; }
-    if (j.kind === 'hiru') return { ans: ['昼だが、都では欠けない'], sub: `食の最大は${clock(j.at)}。${pos}` };
+    if (j.kind === 'kaketa') return { ans: ['太陽の直径の', j.mag < .1 ? (j.mag * 100).toFixed(1) + '%' : K.pct(j.mag), 'が欠けた'], sub: `${clock(j.at)}（地方時）に最大。${j.rising ? '欠けたまま昇る' : j.setting ? '欠けたまま沈む' : pos}` };
+    if (j.kind === 'yoru') { const d = -o.alt, p = (o.t + 1440) % 1440 > 720; return { ans: [d > 6 ? '都は夜' : p ? '都は日の入りの後' : '都は日の出の前'], sub: `${j.tochi ? '都での' : ''}食の最大は${clock(j.at)}（地方時）。太陽は地平線の下${Math.max(1, Math.round(d))}°` }; }
+    if (j.kind === 'hiru') return { ans: ['昼だが、都では欠けない'], sub: `食の最大は${clock(j.at)}（地方時）。${pos}` };
     return { ans: ['この日に食はない'], sub: `最も近い日食は${west(r.near)}` };
   }
   /** 記事の出どころ。maki が 0 の日本後紀は、日本紀略に残る記事 */
