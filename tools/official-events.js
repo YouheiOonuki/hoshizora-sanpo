@@ -179,11 +179,26 @@ const ECLIPSES = [
 
 /* 日本で見られる 2028〜2030 年の月食の時刻（日本時間。国立天文台「月食各地予報」を STAGES_CHECKED に開いて写した）。時刻は日本のどこでも同じ */
 const STAGES_CHECKED = '2026-12-30';
+// alt は食の最大の時の月の高さ（沈んだ後は null）、set は月の入り（食の終わりまでに沈む所と、その 15 分後までに沈む所だけ）
 const LUNAR_STAGES = {
-  '2028-07-07': { start: '2:08.5', max: '3:19.8', end: '4:31.0' },
-  '2029-01-01': { start: '0:07.4', totalStart: '1:16.0', max: '1:52.1', totalEnd: '2:28.2', end: '3:36.9' },
-  '2029-12-21': { start: '5:55.1', totalStart: '7:14.7' },   // 食の最大は、日本のどこでも月が沈んだ後
-  '2030-06-16': { start: '2:20.7', max: '3:33.4', end: '4:46.0' },
+  '2028-07-07': { start: '2:08.5', max: '3:19.8', end: '4:31.0', mag: 0.394,
+    towns: { 札幌: { alt: 5.9, set: '4:06.7' }, 東京: { alt: 11.6, set: '4:37.3' }, 福岡: { alt: 18.6 }, 那覇: { alt: 25.6 }, 石垣島: { alt: 29.2 } } },
+  '2029-01-01': { start: '0:07.4', totalStart: '1:16.0', max: '1:52.1', totalEnd: '2:28.2', end: '3:36.9', mag: 1.251,
+    towns: { 札幌: { alt: 55.6 }, 東京: { alt: 59.3 }, 福岡: { alt: 67.4 }, 那覇: { alt: 71.5 }, 石垣島: { alt: 74.8 } } },
+  '2029-12-21': { start: '5:55.1', totalStart: '7:14.7',   // 食の最大は、日本のどこでも月が沈んだ後
+    towns: { 札幌: { alt: null, set: '7:04.6' }, 東京: { alt: null, set: '6:47.9' }, 福岡: { alt: null, set: '7:20.8' }, 那覇: { alt: null, set: '7:14.3' }, 石垣島: { alt: null, set: '7:24.7' } } },
+  '2030-06-16': { start: '2:20.7', max: '3:33.4', end: '4:46.0', mag: 0.508,
+    towns: { 札幌: { alt: 3.7, set: '4:04.0' }, 東京: { alt: 9.1, set: '4:33.9' }, 福岡: { alt: 16.3 }, 那覇: { alt: 23.1 }, 石垣島: { alt: 26.7 } } },
+};
+/* 日本で見られる日食の、町ごとの時刻（日本時間）と食分（国立天文台「日食各地予報」を STAGES_CHECKED に開いて写した）。ring は金環の始まりと終わり */
+const SOLAR_STAGES = {
+  '2030-06-01': {
+    札幌: { start: '15:41.2', max: '16:56.6', end: '18:03.6', mag: 0.959, ring: ['16:54.5', '16:58.8'] },
+    東京: { start: '15:53.5', max: '17:07.9', end: '18:13.2', mag: 0.795 },
+    福岡: { start: '15:50.3', max: '17:08.2', end: '18:15.5', mag: 0.660 },
+    那覇: { start: '16:06.8', max: '17:17.6', end: '18:18.7', mag: 0.459 },
+    石垣島: { start: '16:10.1', max: '17:18.0', end: '18:16.8', mag: 0.375 },
+  },
 };
 
 /* 惑星の見ごろ（ほしぞら情報のカレンダー）。天王星・海王星は肉眼で見えないので入れない
@@ -208,4 +223,4 @@ const PLANET_EVENTS = [
 /* データがそろっている期間（これより先は暦要項・ほしぞら情報の発表を待って足す） */
 const COVERAGE = { from: '2026-09-23', to: '2027-12-31' };
 
-module.exports = { CHECKED, CHECKED_QUARTERS, SRC, MOON_PHASES, MOON_QUARTERS, MOON_NOTES, MOON_VIEWING, METEOR_PEAKS, ECLIPSES, LUNAR_STAGES, STAGES_CHECKED, PLANET_EVENTS, COVERAGE };
+module.exports = { CHECKED, CHECKED_QUARTERS, SRC, MOON_PHASES, MOON_QUARTERS, MOON_NOTES, MOON_VIEWING, METEOR_PEAKS, ECLIPSES, LUNAR_STAGES, SOLAR_STAGES, STAGES_CHECKED, PLANET_EVENTS, COVERAGE };

@@ -393,9 +393,10 @@ ${sources(all.map(e => e.src[0]))}`;
 <p class="lead">Times in hours:minutes (JST) from NAOJ’s Rekiyōkō; magnitude ${ex.tokyo.mag}. A lunar eclipse happens at the same moment everywhere; you can see it if the Moon is above your horizon then.</p>` : '';
     const body = `${crumbs('Lunar eclipses')}
 <h1>Lunar eclipse calendar<small>Dates to 2030, and whether each can be seen from Japan</small></h1>
-${nextBox([]).replace('</div>', `<div><span class="chip">Next lunar eclipse visible from Japan</span> <span data-next="moon-eclipse-jp">${esc(nx ? `${jstDateLabel(nx.date)} (JST): ${nx.title}` : '')}</span></div></div>`)}
+${nextBox([]).replace('</div>', `<div><span class="chip">Next lunar eclipse visible from Japan</span> <span data-next="moon-eclipse-jp">${esc(nx ? `${jstDateLabel(nx.date)} (JST): ${nx.title}` : '')}</span></div><div data-empty=""><span class="chip">Next total lunar eclipse</span> ${C.totalMoons(jstDateLabel, ' (in most of Japan the Moon sets before totality)')}</div></div>`)}
+${C.townTables('moon', 'en')}
 ${eclipseTable('moon')}
-<p>Lunar eclipses from ${O.ECLIPSES[0].date.slice(0, 4)} to 2030. Through 2027 the list follows NAOJ’s Rekiyōkō; later years come from NAOJ’s eclipse database (dates and visibility near Japan). Like NAOJ, it leaves out penumbral eclipses, when the Moon only dims slightly. For where else an eclipse can be seen, see ${nasa}.</p>
+<p>Lunar eclipses from ${O.ECLIPSES[0].date.slice(0, 4)} to 2030. Through 2027 the list follows NAOJ’s Rekiyōkō; later years come from NAOJ’s eclipse database (dates and visibility near Japan). Times (JST) and what each town sees are from <a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsex_l.cgi">NAOJ’s local eclipse predictions</a> (in Japanese), checked on ${O.STAGES_CHECKED}. Like NAOJ, it leaves out penumbral eclipses, when the Moon only dims slightly. For where else an eclipse can be seen, see ${nasa}.</p>
 <h2>What is a lunar eclipse?</h2>
 <p>The Sun, Earth and Moon line up in that order, and the Moon passes into Earth’s shadow. It happens only at full moon. In a partial eclipse, part of the Moon is in the shadow; in a total eclipse, all of it is. During totality the Moon does not go black but turns a dark coppery red, because a little red light bends through Earth’s atmosphere and reaches it.</p>
 ${exRow}
@@ -412,8 +413,9 @@ ${sources(O.ECLIPSES.filter(e => e.body === 'moon').map(e => e.src))}`;
 <h1>Solar eclipse calendar<small>Dates to 2030, and whether each can be seen from Japan</small></h1>
 <div class="box warn"><b>⚠ Never look at the Sun directly.</b><br>Even during an eclipse, looking at the Sun with your eyes, binoculars, a telescope or a camera viewfinder can damage your eyes and cause vision loss. Sunglasses, colored plastic and smoked glass are not safe either. Use eclipse glasses made for solar viewing, correctly, or project the Sun’s image through a pinhole. Children should always watch with an adult.</div>
 ${nextBox([]).replace('</div>', `<div><span class="chip">Next solar eclipse visible from Japan</span> <span data-next="sun-eclipse-jp">${esc(nx ? `${jstDateLabel(nx.date)} (JST): ${nx.title}` : '')}</span></div></div>`)}
+${C.townTables('sun', 'en')}
 ${eclipseTable('sun')}
-<p>Solar eclipses from ${O.ECLIPSES[0].date.slice(0, 4)} to 2030. Through 2027 the list follows NAOJ’s Rekiyōkō; later years come from NAOJ’s eclipse database (dates and visibility near Japan, judged over a slightly wide area). For where else an eclipse can be seen, see ${nasa}.</p>
+<p>Solar eclipses from ${O.ECLIPSES[0].date.slice(0, 4)} to 2030. Through 2027 the list follows NAOJ’s Rekiyōkō; later years come from NAOJ’s eclipse database (dates and visibility near Japan, judged over a slightly wide area). Times (JST) and what each town sees are from <a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsex_s.cgi">NAOJ’s local eclipse predictions</a> (in Japanese), checked on ${O.STAGES_CHECKED}. For where else an eclipse can be seen, see ${nasa}.</p>
 <h2>What is a solar eclipse?</h2>
 <p>The Sun, Moon and Earth line up in that order, and the Moon hides the Sun. It happens only at new moon. In a partial eclipse the Moon hides part of the Sun; in a total eclipse, all of it. When the Moon looks a little smaller than the Sun, a ring of Sun is left: an annular eclipse. A total or annular eclipse is seen only along the narrow path of the Moon’s shadow; around it, a wide area sees a partial eclipse.</p>
 <h2>In the planetarium</h2>

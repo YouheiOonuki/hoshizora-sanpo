@@ -39,7 +39,7 @@
     if (!p) {
       $('when').textContent = '場所を選ぶと出ます';
       for (const id of ['rise', 'set']) $(id).textContent = '—';
-      $('transit').textContent = ''; $('age').textContent = ''; $('sky-link-p').hidden = true;
+      $('tonight').hidden = true; $('transit').textContent = ''; $('age').textContent = ''; $('sky-link-p').hidden = true;
       $('tbody').innerHTML = '';
       return;
     }
@@ -49,6 +49,8 @@
     const big = (ev) => ev ? R.hm(ev.ms) + ' <small>' + R.dir16(ev.az) + '（' + ev.az.toFixed(0) + '°）</small>' : '<small>この日はありません</small>';
     $('rise').innerHTML = big(r.rise);
     $('set').innerHTML = big(r.set);
+    const now = iso(day) === iso(todayJst()) ? R.tonight(Date.now(), p.lat, p.lon) : null;
+    $('tonight').hidden = !now; $('tonight').textContent = now || '';
     $('transit').textContent = r.transit ? '南中（真南に来る）' + R.hm(r.transit.ms) + '・高さ ' + Math.round(r.transit.alt) + '°' : '南中はこの日はありません';
     $('age').textContent = '月齢 ' + r.age.toFixed(1) + '（正午）・' + R.phaseName(r.age) + '・光っている部分 ' + Math.round(r.illum * 100) + '%';
     const linkEv = r.rise || r.transit || r.set;
