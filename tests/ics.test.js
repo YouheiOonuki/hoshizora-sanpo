@@ -59,7 +59,7 @@ test('カレンダーの説明に CC0・確認日・出典の URL（予定に使
   const d = value(ics, 'X-WR-CALDESC');
   assert.match(d, /CC0 1\.0/);
   assert.ok(d.includes('確認日: ' + O.CHECKED) && d.includes(O.CHECKED_QUARTERS));
-  const used = new Set(B.events().flatMap(e => e.srcs.map(k => O.SRC[k][1])));
+  const used = new Set(B.events().flatMap(e => e.srcs.map(k => B.src(k).url)));
   for (const u of used) assert.ok(d.split('\n').includes(u), u);
   assert.match(unfold(ics), /^REFRESH-INTERVAL;VALUE=DURATION:P1W\r$/m);
   assert.match(unfold(ics), /^X-PUBLISHED-TTL:P1W\r$/m);
@@ -79,7 +79,8 @@ test('予定: 朔弦望・流星群・日食月食がそろい、各予定に説
     const desc = value(b + '\r\n', 'DESCRIPTION');
     const [first] = desc.split('\n');
     assert.match(first, /。$/, '1 行目は説明の文');
-    assert.match(desc, /\n出典: [^\n]+ https:\/\/(eco\.mtk\.nao\.ac\.jp|www\.nao\.ac\.jp)\//, b.slice(0, 60));
+    const calc = /UID:tenmon-(meigetsu|jusanya|tanabata|occultation|penumbral)-/.test(b);   // 計算で出した予定
+    assert.match(desc, calc ? /\n出典: ほしぞらさんぽの計算（東京） https:\/\/yorozu-craft\.com\// : /\n出典: [^\n]+ https:\/\/(eco\.mtk\.nao\.ac\.jp|www\.nao\.ac\.jp)\//, b.slice(0, 60));
     assert.match(b, /^URL:https:\/\/yorozu-craft\.com\/hoshizora-sanpo\/calendar\//m);
     assert.match(b, /^DTSTART(;VALUE=DATE:\d{8}|:\d{8}T\d{6}Z)\r$/m);
   }
