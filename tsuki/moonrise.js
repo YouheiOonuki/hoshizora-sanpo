@@ -67,6 +67,23 @@ function moonriseAstro() { return { DEG, TAU, moon, sun, lstRad, altAz }; }
     return { rise, transit, set, age: moonAge(noon), illum: moon(noon).illum };
   }
 
+  /**
+   * 今夜（nowMs の日の夕方から）月が見えるかの 1 行。言う事が無い時（夕方に月が出ている・今日のうちに出る・日の出の前）は null
+   * 夕方 = 太陽が地平線の下 6°。日付が変わってから 3 時までに出る月は時刻だけを、それより後なら「今夜は月が出ません」を言う
+   */
+  function tonight(nowMs, lat, lon) {
+    const j = new Date(nowMs + JST), y = j.getUTCFullYear(), m = j.getUTCMonth() + 1, d = j.getUTCDate(), start = Date.UTC(y, m - 1, d) - JST;
+    const sunAlt = (t) => { const s = sun(t); return altAz(Math.sin(s.dec), Math.cos(s.dec), s.ra, lstRad(t, lon), Math.sin(lat * DEG), Math.cos(lat * DEG))[0] / DEG; };
+    if (j.getUTCHours() < 12 && sunAlt(nowMs) < -0.8) return null;
+    const dusk = bisect((t) => sunAlt(t) + 6, start + 12 * HOUR, start + DAY);
+    if (moonTopo(dusk, lat, lon).alt + REFRACTION > 0) return null;
+    let rise = null;
+    for (let i = 0; i < 4 && !rise; i++) { const r = moonDay(y, m, d + i, lat, lon).rise; if (r && r.ms > dusk) rise = r; }
+    if (!rise || rise.ms < start + DAY) return null;
+    const q = new Date(rise.ms + JST), at = (q.getUTCMonth() + 1) + '月' + q.getUTCDate() + '日 ' + hm(rise.ms);
+    return rise.ms < start + DAY + 3 * HOUR ? '今夜の月の出は ' + at : '今夜は月が出ません。次の月の出は ' + at;
+  }
+
   /** 見かけの高度にするための大気差（Bennett の式。南中高度の表示だけに使う） */
   function refractionAt(h) {
     const hd = h / DEG;
@@ -115,7 +132,7 @@ function moonriseAstro() { return { DEG, TAU, moon, sun, lstRad, altAz }; }
     return age < 15 ? '満ちていく月' : '欠けていく月';
   }
 
-  const api = { moonDay, moonMonth, moonTopo, moonAge, dir16, hm, phaseName, REFRACTION };
+  const api = { moonDay, tonight, moonMonth, moonTopo, moonAge, dir16, hm, phaseName, REFRACTION };
   if (typeof module !== 'undefined') module.exports = api;
   else root.MoonRise = api;
 })(typeof window !== 'undefined' ? window : globalThis);

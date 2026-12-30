@@ -30,6 +30,17 @@ for (const T of NAOJ.tables) {
   });
 }
 
+test('今夜の月の 1 行: 出ない夜・日付が変わってから出る夜・言わない夜', () => {
+  const at = (s, lat = 35.6581, lon = 139.7414) => R.tonight(Date.parse(s + ':00+09:00'), lat, lon);
+  assert.equal(at('2027-01-04T17:00'), '今夜は月が出ません。次の月の出は 1月5日 4:48');       // 国立天文台と同じ
+  assert.equal(at('2027-01-04T17:00', 43.0667, 141.35), '今夜は月が出ません。次の月の出は 1月5日 5:11');
+  assert.equal(at('2027-01-04T17:00', 26.2167, 127.6667), '今夜は月が出ません。次の月の出は 1月5日 5:10');
+  assert.match(at('2027-01-01T17:00'), /^今夜の月の出は 1月2日 [12]:\d\d$/);
+  assert.equal(at('2026-12-30T17:00'), null);      // 今日の 23 時台に出る（上の「月の出」に在る）
+  assert.equal(at('2027-01-16T17:00'), null);      // 上弦のころ。夕方に出ている
+  assert.equal(at('2027-01-05T03:00'), null);      // 夜明け前: 今日の月の出がこれから
+});
+
 test('16 方位と時刻の書き方', () => {
   assert.equal(R.dir16(0), '北'); assert.equal(R.dir16(56.3), '東北東'); assert.equal(R.dir16(90), '東');
   assert.equal(R.dir16(302.5), '西北西'); assert.equal(R.dir16(354), '北'); assert.equal(R.dir16(348.7), '北北西');
