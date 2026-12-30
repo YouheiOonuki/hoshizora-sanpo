@@ -200,12 +200,16 @@ function render(now){
   const S=sun(TT(simMs));
   const [sAlt,sAz]=altAz(Math.sin(S.dec),Math.cos(S.dec),S.ra,lst,sinLat,cosLat);
   const sAltD=sAlt/DEG;
-  const dayF=smooth(-9,5,sAltD);           // 0 夜 → 1 昼
-  const starF=1-smooth(-9,-1,sAltD);       // 星の見えやすさ
   const M=moon(TT(simMs));
+  const near=M.illum<0.003?Eclipse.solar(loc,simMs):null;       // 太陽と月が近い（日食の前後）
+  const shade=M.illum>0.997?Eclipse.lunar(loc,simMs):null;      // 月が地球の影に近い（月食の前後）
+  const total=near&&sAltD>-1?1-smooth(0,0.002,near.rest):0;      // 皆既の間だけ、空を暗くして星を出す
+  const dayF=smooth(-9,5,sAltD)*(1-0.7*total);           // 0 夜 → 1 昼
+  const starF=Math.max(1-smooth(-9,-1,sAltD),0.4*total);       // 星の見えやすさ
   let [mAlt,mAz]=altAz(Math.sin(M.dec),Math.cos(M.dec),M.ra,lst,sinLat,cosLat);
   mAlt-=M.parallax*Math.cos(mAlt);          // 地表から見る月は少し低い（視差）
-  const moonF=M.illum*smooth(-2,10,mAlt/DEG)*(1-dayF);   // 月明かりの強さ
+  const lit=shade?1-0.97*Eclipse.area(shade.gap,shade.k):1;     // 月食で影に入っていない所
+  const moonF=lit*M.illum*smooth(-2,10,mAlt/DEG)*(1-dayF);   // 月明かりの強さ
   bodies=[{id:'sun',alt:sAlt,az:sAz,mag:-26.7},{id:'moon',alt:mAlt,az:mAz,mag:-12*M.illum,M}];
   for(const id of PLANET_IDS){
     const p=planet(id,TT(simMs),prec);
@@ -366,20 +370,22 @@ function render(now){
     }
   }
 
-  // 太陽
-  const sb=bodies[0];
+  // 太陽と月。日食の前後は 2 つを同じ倍率で描き、欠けの深さと向きを Eclipse.solar に合わせる
+  const sb=bodies[0], mb=bodies[1];
+  if(sb.vis) sb.r=Math.max(9,0.53*DEG*f*2);
+  if(mb.vis) mb.r=Math.max(9,0.26*DEG*f*2.4);
+  const joined=!!near&&sb.vis&&joinDiscs(sb,mb,near,f,sinA0,cosA0);
   if(sb.vis){
-    const r=Math.max(9,0.53*DEG*f*2);
+    const r=sb.r, a=joined?Math.sqrt(near.rest):1;
     const sg=ctx.createRadialGradient(sb.sx,sb.sy,0,sb.sx,sb.sy,r*5);
-    sg.addColorStop(0,'rgba(255,244,214,0.95)'); sg.addColorStop(0.25,'rgba(255,220,140,0.5)');
+    sg.addColorStop(0,`rgba(255,244,214,${0.95*a})`); sg.addColorStop(0.25,`rgba(255,220,140,${0.5*a})`);
     sg.addColorStop(1,'rgba(255,220,140,0)');
     ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(sb.sx,sb.sy,r*5,0,TAU); ctx.fill();
+    if(joined) drawMoon(mb,sAlt,sAz,f,sinA0,cosA0,dayF);
     ctx.fillStyle='#fff6dc'; ctx.beginPath(); ctx.arc(sb.sx,sb.sy,r,0,TAU); ctx.fill();
-    sb.r=r;
+    if(joined&&near.mag>0) drawBite(sb,mb,total,dayF);
   }
-  // 月
-  const mb=bodies[1];
-  if(mb.vis){ mb.r=Math.max(9,0.26*DEG*f*2.4); drawMoon(mb,sAlt,sAz,f,sinA0,cosA0,dayF); }
+  if(mb.vis&&!joined){ drawMoon(mb,sAlt,sAz,f,sinA0,cosA0,dayF,lit); if(shade) drawShadow(mb,shade,f,sinA0,cosA0); }
 
   if(!reduceMotion) drawMeteors(now,starF*(1-moonF*0.5));
   drawGround(f,dayF);
@@ -423,8 +429,8 @@ function render(now){
       const info=BODY_INFO[b.id];
       ctx.fillStyle=dayF>0.5&&lit?'rgba(40,40,60,0.85)':`rgba(255,228,170,${0.9*a})`;
       const off=(b.r||6)+6;
-      const eclipse=b.id==='moon'&&OldSky.old(simMs)&&sb.vis&&Math.hypot(b.sx-sb.sx,b.sy-sb.sy)<14;   // 日食の時の「月」は「太陽」の下の行に
-      ctx.fillText(bodyLabel(info), b.sx+off, b.sy+(eclipse?20:4));
+      if(joined&&b===mb){ ctx.fillText(bodyLabel(info), sb.sx+sb.r+6, sb.sy+20); continue; }   // 日食の前後の「月」は「太陽」の下の行に
+      ctx.fillText(bodyLabel(info), b.sx+off, b.sy+4);
       if(radiant) keepClear(bodyLabel(info), b.sx+off, b.sy+4);
     }
   }
@@ -445,8 +451,39 @@ function drawGlow(s,sizeDeg,rgb,alpha){
 
 /* 高度・方位 → 地平座標の単位ベクトル（x=北, y=東, z=上） */
 const hzVec=(alt,az)=>[Math.cos(alt)*Math.cos(az), Math.cos(alt)*Math.sin(az), Math.sin(alt)];
+/** 太陽と月の丸が、絵の上で重なるほど近い時に、月を太陽と同じ倍率の大きさと離れ方に置き直す。遠ければ何もしない（false）
+ *  離れている間は、太陽の丸の外に触れない所へ置く（丸は実際より大きいので、本当の間隔では欠けて見えてしまう） */
+function joinDiscs(sb,mb,e,f,sinA0,cosA0){
+  const s=project(...e.sun,f,sinA0,cosA0), m=project(...e.moon,f,sinA0,cosA0); if(!s||!m) return false;
+  const dx=m[0]-s[0], dy=m[1]-s[1], d=Math.hypot(dx,dy)||1e-6, r0=Math.max(9,0.26*DEG*f*2.4), R=sb.r; if(d>=R+r0) return false;
+  const touch=1+e.k, thin=e.k>1&&e.gap>e.k-1?touch-1.96:0, far=Math.max(d,(e.mag>0?Math.max(e.gap,thin):touch*1.05)*R);   // thin: 皆既にならない細い太陽を、消えない太さ（直径の 2%）で残す
+  mb.r=lerp(R*e.k,r0,smooth(touch*d/e.gap,R+r0,d)); mb.sx=sb.sx+dx/d*far; mb.sy=sb.sy+dy/d*far; mb.vis=true;
+  return true;
+}
+/** 日食で月に隠れた所を、空の色で抜く。皆既の間は、黒い月のまわりにコロナ */
+function drawBite(sb,mb,total,dayF){
+  if(total>0){
+    const c=ctx.createRadialGradient(mb.sx,mb.sy,mb.r*0.9,mb.sx,mb.sy,mb.r*3.2);
+    c.addColorStop(0,`rgba(240,244,255,${0.9*total})`); c.addColorStop(0.3,`rgba(220,230,255,${0.35*total})`); c.addColorStop(1,'rgba(220,230,255,0)');
+    ctx.fillStyle=c; ctx.beginPath(); ctx.arc(mb.sx,mb.sy,mb.r*3.2,0,TAU); ctx.fill();
+  }
+  ctx.save(); ctx.beginPath(); ctx.arc(sb.sx,sb.sy,sb.r+0.5,0,TAU); ctx.clip();
+  ctx.fillStyle=`rgb(${mixc([16,22,42],[64,104,150],dayF*(1-total))})`; ctx.beginPath(); ctx.arc(mb.sx,mb.sy,mb.r,0,TAU); ctx.fill(); ctx.restore();
+  if(total>0){ ctx.fillStyle=`rgba(16,22,42,${total})`; ctx.beginPath(); ctx.arc(mb.sx,mb.sy,mb.r,0,TAU); ctx.fill(); }
+}
+/** 月食の地球の影。本影は、部分食の間は暗い灰色、皆既に近づくと赤銅色。まわりの半影は薄い */
+function drawShadow(mb,e,f,sinA0,cosA0){
+  if(e.gap>=1+e.half) return;
+  const m=project(...e.moon,f,sinA0,cosA0), a=project(...e.axis,f,sinA0,cosA0); if(!m||!a) return;
+  const r=mb.r, d=Math.hypot(a[0]-m[0],a[1]-m[1])||1e-6, x=mb.sx+(a[0]-m[0])/d*e.gap*r, y=mb.sy+(a[1]-m[1])/d*e.gap*r, red=smooth(0.75,1.02,e.mag);
+  ctx.save(); ctx.beginPath(); ctx.arc(mb.sx,mb.sy,r+0.5,0,TAU); ctx.clip();
+  const p=ctx.createRadialGradient(x,y,e.k*r,x,y,e.half*r); p.addColorStop(0,'rgba(40,36,44,0.45)'); p.addColorStop(1,'rgba(40,36,44,0)');
+  ctx.fillStyle=p; ctx.beginPath(); ctx.arc(x,y,e.half*r,0,TAU); ctx.fill();
+  const u=ctx.createRadialGradient(x,y,0,x,y,e.k*r); u.addColorStop(0,`rgb(${mixc([40,30,38],[120,44,28],red)})`); u.addColorStop(1,`rgb(${mixc([66,54,62],[196,98,62],red)})`);
+  ctx.fillStyle=u; ctx.beginPath(); ctx.arc(x,y,e.k*r,0,TAU); ctx.fill(); ctx.restore();
+}
 /** 月: 太陽のある向きが光る。満ち欠けの形は光っている割合 illum で決まる */
-function drawMoon(mb,sAlt,sAz,f,sinA0,cosA0,dayF){
+function drawMoon(mb,sAlt,sAz,f,sinA0,cosA0,dayF,lit=1){
   const M=mb.M, r=mb.r, x=mb.sx, y=mb.sy;
   // 画面上で太陽のある向き: 月から太陽へ少しだけ進んだ点を投影して角度を求める
   const m=hzVec(mb.alt,mb.az), s=hzVec(sAlt,sAz), d=m[0]*s[0]+m[1]*s[1]+m[2]*s[2];
@@ -457,7 +494,7 @@ function drawMoon(mb,sAlt,sAz,f,sinA0,cosA0,dayF){
   const k=M.illum;
   // ぼんやりした光
   const gl=ctx.createRadialGradient(x,y,r*0.8,x,y,r*6);
-  gl.addColorStop(0,`rgba(235,238,255,${0.28*k*(1-dayF*0.7)})`); gl.addColorStop(1,'rgba(235,238,255,0)');
+  gl.addColorStop(0,`rgba(235,238,255,${0.28*k*lit*(1-dayF*0.7)})`); gl.addColorStop(1,'rgba(235,238,255,0)');
   ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(x,y,r*6,0,TAU); ctx.fill();
   ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
   // 影の部分（地球照でうっすら見える）
