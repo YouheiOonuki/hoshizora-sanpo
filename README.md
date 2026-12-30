@@ -32,6 +32,7 @@
 | `text.js` | 画面の文言（日本語・ひらがな・英語）。本体の日英は同じ `main.js` で動き、`<html lang>` で切りかえる |
 | `en/index.html` | 英語版の本体（手で書く）。`en/calendar/`・`en/guide.html` は `tools/calendar-pages-en.js` で生成（日本語版と同じ `official-events.js` から。値を書き写さない） |
 | `astro.js` | 天文計算（恒星時・歳差・太陽・月・惑星）。ブラウザと Node の両方で読める |
+| `old-sky.js` | 1887 年までの日付と時刻（1582-10-14 まではユリウス暦、時刻はその場所の地方平均時）と、地球の自転の遅れ。1888 年からは何もしない。ブラウザと Node の両方で読める。古典の空の頁の全部の場面との照らしは `tests/old-sky.test.js` |
 | `data.js` | 星座・明るい星・天の川・場所・流星群の名前と放射点・月と惑星の解説 |
 | `catalog.js` | 実在の星のデータ（`tools/build-catalog.js` で生成。手で編集しない） |
 | `zukan/`・`calendar/`・`about.html`・`privacy-policy.html`・`sitemap.xml` | 読みものページ（`tools/build-pages.js` で生成。手で編集しない） |

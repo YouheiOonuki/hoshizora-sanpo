@@ -11,7 +11,8 @@ const $ = id=>document.getElementById(id);
 const plateTitle = document.querySelector('#plate h1');
 const EN = document.documentElement.lang==='en';
 const ROOT = EN?'../':'./';            // 英語版は en/ に置くので、図鑑・sw.js はひとつ上
-const PLACES = EN?LOCS_WORLD:LOCS;     // 選べる場所
+const LISTED = EN?LOCS_WORLD:LOCS;     // 選べる場所（古典の空の場所は、日本語版だけ別の見出しで出す）
+const PLACES = [...LISTED,...LOCS_OLD]; // 保存と URL の loc= で読む場所
 const KEY = EN?'hzs_en_':'hzs_';       // 保存のキー（日英で別にする）
 
 /* ---------------- 保存（使えない環境でも動くように） ---------------- */
@@ -19,12 +20,14 @@ function lsGet(k){ try{return localStorage.getItem(k);}catch(e){return null;} }
 function lsSet(k,v){ try{localStorage.setItem(k,v);}catch(e){} }
 
 /* ---------------- 星をならべる ----------------
-   座標は読み込み時に今日の春分点へ歳差をかける（日時を変えられる範囲では差は無視できる） */
-const prec = precessor(Date.now());
+   座標は読み込み時に今日の春分点へ歳差をかける。1887 年までの空では、その年の春分点にかけ直す（toEpoch） */
+const precNow = precessor(Date.now());
+let prec = precNow, epoch = 'now';
+const TT = ms=>ms+OldSky.deltaT(ms);    // 太陽・月・惑星の位置を引く時刻。1888 年からは ms のまま
 const stars = []; // {raRad,sinD,cosD,mag,bv,name,ly,con,conName,flag,twk,sx,sy,vis,alt}
 function addStar(raH, decD, mag, bv, name, ly, con, conName, flag){
   const [ra,dec]=prec(raH*15*DEG, decD*DEG);
-  stars.push({raRad:ra, sinD:Math.sin(dec), cosD:Math.cos(dec), mag, bv:(bv==null?0.3:bv),
+  stars.push({j:[raH*15*DEG,decD*DEG], raRad:ra, sinD:Math.sin(dec), cosD:Math.cos(dec), mag, bv:(bv==null?0.3:bv),
     name:name||'', ly:ly||0, con:con||null, conName:conName||'', flag:flag||'',
     twk:Math.random()*TAU, sx:0, sy:0, vis:false, alt:0});
   return stars.length-1;
@@ -43,14 +46,24 @@ LONE.forEach(s=>addStar(s[0],s[1],s[2],s[3],s[4],s[5],null,s[6]));
   }
 })();
 /** 星座の中心（星の方向の平均） */
-CONS.forEach(c=>{
+const conCenters=()=>CONS.forEach(c=>{
   let x=0,y=0,z=0;
   for(const i of c.idx){ const s=stars[i]; x+=s.cosD*Math.cos(s.raRad); y+=s.cosD*Math.sin(s.raRad); z+=s.sinD; }
   const n=Math.hypot(x,y,z); c.center={raRad:Math.atan2(y,x), sinD:z/n, cosD:Math.hypot(x,y)/n};
 });
-const MW_PTS = MW.map(m=>{ const [ra,dec]=prec(m[0]*15*DEG,m[1]*DEG); return {raRad:ra,sinD:Math.sin(dec),cosD:Math.cos(dec),w:m[2],k:m[3]}; });
-const DSO_PTS = DSO.map(d=>{ const [ra,dec]=prec(d.ra*15*DEG,d.dec*DEG); return {...d,raRad:ra,sinD:Math.sin(dec),cosD:Math.cos(dec)}; });
-const ASTER_PTS = ASTER.map(a=>({...a, pts:a.pts.map(p=>{ const [ra,dec]=prec(p[0]*15*DEG,p[1]*DEG); return {raRad:ra,sinD:Math.sin(dec),cosD:Math.cos(dec)}; })}));
+conCenters();
+const MW_PTS = MW.map(m=>{ const [ra,dec]=prec(m[0]*15*DEG,m[1]*DEG); return {j:[m[0]*15*DEG,m[1]*DEG],raRad:ra,sinD:Math.sin(dec),cosD:Math.cos(dec),w:m[2],k:m[3]}; });
+const DSO_PTS = DSO.map(d=>{ const [ra,dec]=prec(d.ra*15*DEG,d.dec*DEG); return {...d,j:[d.ra*15*DEG,d.dec*DEG],raRad:ra,sinD:Math.sin(dec),cosD:Math.cos(dec)}; });
+const ASTER_PTS = ASTER.map(a=>({...a, pts:a.pts.map(p=>{ const [ra,dec]=prec(p[0]*15*DEG,p[1]*DEG); return {j:[p[0]*15*DEG,p[1]*DEG],raRad:ra,sinD:Math.sin(dec),cosD:Math.cos(dec)}; })}));
+/** 星・天の川・星団・放射点を、その時刻の春分点にそろえる。1887 年までは 10 年ごと、1888 年からは今日のまま */
+function toEpoch(ms){
+  const e=OldSky.old(ms)?Math.floor(ms/315569520000):'now'; if(e===epoch) return;
+  epoch=e; prec=e==='now'?precNow:precessor((e+0.5)*315569520000);
+  for(const o of [...stars,...MW_PTS,...DSO_PTS,...ASTER_PTS.flatMap(a=>a.pts),...(radiant?[radiant]:[])]){
+    const [ra,dec]=prec(...o.j); o.raRad=ra; o.sinD=Math.sin(dec); o.cosD=Math.cos(dec);
+  }
+  conCenters();
+}
 
 /* ---------------- 状態 ---------------- */
 let loc = EN?defaultPlace():LOCS.find(l=>l.id==='tokyo');   // 日本語版は東京
@@ -85,6 +98,7 @@ const bodyLabel=info=>EN?info.en:kids?info.kana:info.jp;
 /* ---------------- 時刻（その土地の時刻で表示する） ---------------- */
 const fmtCache={};
 function localParts(ms,tz){
+  if(OldSky.old(ms)) return OldSky.parts(ms,loc.lon);   // 1887 年までは、選んでいる場所の地方平均時
   const f=fmtCache[tz]||(fmtCache[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',
     day:'2-digit',hour:'2-digit',minute:'2-digit',weekday:'short',hourCycle:'h23'}));
   const o={}; for(const p of f.formatToParts(new Date(ms))) o[p.type]=p.value;
@@ -94,6 +108,7 @@ const WEEK=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], YOBI='日月火水木金
 const fmtEn={};
 function fmt(ms){
   if(EN){
+    if(OldSky.old(ms)){ const p=localParts(ms,loc.tz); return `${p.weekday}, ${MONTHS_EN[+p.month-1]} ${+p.day}, ${p.year}, ${clock12(p)}`; }
     const f=fmtEn[loc.tz]||(fmtEn[loc.tz]=new Intl.DateTimeFormat('en-US',{timeZone:loc.tz,weekday:'short',year:'numeric',
       month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}));
     return f.format(new Date(ms));
@@ -103,6 +118,7 @@ function fmt(ms){
 }
 /** その土地の「YYYY-MM-DDTHH:MM」（現地時刻）→ UNIX ミリ秒。夏時間の切りかわりも2回で合う */
 function fromLocal(str){
+  const o=OldSky.read(str,loc.lon); if(o!=null) return o;
   const want=Date.parse(str+'Z'); if(!isFinite(want)) return NaN;
   let ms=want;
   for(let i=0;i<2;i++){ const p=localParts(ms,loc.tz);
@@ -170,7 +186,7 @@ function render(now){
   if(playing && !scrubbing){ offsetMs+=dt*SPEEDS[speedIdx]; scrubBase=offsetMs; }
   stepAnim(now);
 
-  const simMs=simNow();
+  const simMs=simNow(); toEpoch(simMs);
   const lst=lstRad(simMs,loc.lon);
   const sinLat=Math.sin(loc.lat*DEG), cosLat=Math.cos(loc.lat*DEG);
   const f=focal(), sinA0=Math.sin(alt0), cosA0=Math.cos(alt0);
@@ -178,18 +194,18 @@ function render(now){
   const scale=0.8+f/Math.sqrt(W*H)*0.4;
 
   // 太陽・月・惑星
-  const S=sun(simMs);
+  const S=sun(TT(simMs));
   const [sAlt,sAz]=altAz(Math.sin(S.dec),Math.cos(S.dec),S.ra,lst,sinLat,cosLat);
   const sAltD=sAlt/DEG;
   const dayF=smooth(-9,5,sAltD);           // 0 夜 → 1 昼
   const starF=1-smooth(-9,-1,sAltD);       // 星の見えやすさ
-  const M=moon(simMs);
+  const M=moon(TT(simMs));
   let [mAlt,mAz]=altAz(Math.sin(M.dec),Math.cos(M.dec),M.ra,lst,sinLat,cosLat);
   mAlt-=M.parallax*Math.cos(mAlt);          // 地表から見る月は少し低い（視差）
   const moonF=M.illum*smooth(-2,10,mAlt/DEG)*(1-dayF);   // 月明かりの強さ
   bodies=[{id:'sun',alt:sAlt,az:sAz,mag:-26.7},{id:'moon',alt:mAlt,az:mAz,mag:-12*M.illum,M}];
   for(const id of PLANET_IDS){
-    const p=planet(id,simMs,prec);
+    const p=planet(id,TT(simMs),prec);
     const [a,z]=altAz(Math.sin(p.dec),Math.cos(p.dec),p.ra,lst,sinLat,cosLat);
     bodies.push({id,alt:a,az:z,mag:p.mag,P:p});
   }
@@ -494,7 +510,7 @@ function setRadiant(ra,dec){
   const shower=Object.values(METEOR_SHOWERS).find(s=>near(s.radiant[0],ra)&&near(s.radiant[1],dec))||null;
   const el=document.createElement('div'); el.id='pRadiant';
   document.querySelector('#plate .sub').after(el);
-  radiant={raRad:r,sinD:Math.sin(d),cosD:Math.cos(d),shower,el,boxes:[],side:0};
+  radiant={j:[ra*DEG,dec*DEG],raRad:r,sinD:Math.sin(d),cosD:Math.cos(d),shower,el,boxes:[],side:0};
 }
 const radiantLabel=()=>T('radiant',radiant.shower&&(EN?radiant.shower.en:kids?radiant.shower.kana:radiant.shower.name));
 function radiantAltAz(ms){
@@ -596,7 +612,7 @@ function updHud(simMs){
   const n=performance.now(); if(n-lastHud<250) return; lastHud=n;
   const traveling=Math.abs(offsetMs)>90000;
   const local=loc.tz!=='Asia/Tokyo'?T('localTime'):'';
-  $('pTime').textContent=fmt(simMs)+local+(traveling?T('traveling'):'');
+  $('pTime').textContent=fmt(simMs)+(OldSky.old(simMs)?T('oldTime',localParts(simMs,loc.tz).julian):local+(traveling?T('traveling'):''));
   const d=Math.round((((az0/DEG)%360+360)%360)/45)%8;
   $('pWhere').textContent=T('where',placeName(loc),T('dirsLong')[d]);
   $('tpNow').textContent=fmt(simMs);
@@ -830,7 +846,7 @@ function reopenSheet(){
 const quizBar=$('quizBar');
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function nightNow(){
-  const ms=simNow(), S=sun(ms);
+  const ms=simNow(), S=sun(TT(ms));
   const [a]=altAz(Math.sin(S.dec),Math.cos(S.dec),S.ra,lstRad(ms,loc.lon),Math.sin(loc.lat*DEG),Math.cos(loc.lat*DEG));
   return a<-6*DEG;
 }
@@ -917,7 +933,7 @@ const slider=$('tpSlider');
 slider.addEventListener('pointerdown',()=>{ scrubbing=true; });
 slider.addEventListener('input',()=>{ scrubbing=true; offsetMs=scrubBase+Number(slider.value)*60000; });
 slider.addEventListener('change',()=>{ scrubBase=offsetMs; slider.value=0; scrubbing=false; });
-function jumpTo(ms){ offsetMs=ms-Date.now(); scrubBase=offsetMs; slider.value=0; }
+function jumpTo(ms){ offsetMs=ms-Date.now(); scrubBase=offsetMs; slider.value=0; toEpoch(ms); }
 document.querySelectorAll('.tbtn[data-d]').forEach(b=>b.addEventListener('click',()=>jumpTo(simNow()+Number(b.dataset.d)*86400000)));
 document.querySelectorAll('.tbtn[data-month]').forEach(b=>b.addEventListener('click',()=>{
   const d=new Date(simNow()); d.setUTCMonth(d.getUTCMonth()+Number(b.dataset.month)); jumpTo(d.getTime());
@@ -935,7 +951,8 @@ function updateLabels(){
   $('tpSpeed').textContent=T('speed',SPEEDS[speedIdx]);
   const list=$('locList');
   list.innerHTML='';
-  for(const l of PLACES){
+  for(const l of EN?LISTED:PLACES){
+    if(l===LOCS_OLD[0]){ const h=document.createElement('h3'); h.textContent=T('oldPlaces'); list.appendChild(h); }
     const b=document.createElement('button');
     b.className='tbtn'; b.textContent=placeName(l); b.setAttribute('aria-pressed',l.id===loc.id?'true':'false');
     b.addEventListener('click',()=>{ setLoc(l); closePanels();
@@ -1015,15 +1032,18 @@ function suggestTick(now){
     sfReady=SF.decide({ dismissed:SF.isDismissed(localStorageSafe()), fromFull:/\/hoshizora-night\//.test(document.referrer||''),
       saveData, fps, webgl:()=>SF.webglOk(document.createElement('canvas')) })==='show';
   }
+  if(sfReady && noFull()) return;
   if(sfReady && !$('help').classList.contains('open')){
     sfReady=false;
     SF.mount($('app'),{document,storage:localStorageSafe(),location,en:EN});
   }
 }
+/** フル版は 1887 年までの暦と古典の空の場所を読めないので、その間はおすすめを出さず、時刻・場所も渡さない */
+const noFull=()=>OldSky.old(simNow())||LOCS_OLD.includes(loc);
 /* 使い方カードの「フル版を見る」も、開いた URL の時刻・場所をフル版に渡す */
 document.querySelectorAll('#helpLinks a[href^="/hoshizora-night/"]').forEach(a=>{
   if(!SF) return;
-  const set=()=>a.setAttribute('href',SF.fullUrl(EN,location.search,location.hash));
+  const set=()=>a.setAttribute('href',noFull()?SF.fullUrl(EN,'',''):SF.fullUrl(EN,location.search,location.hash));
   set(); a.addEventListener('click',set);
 });
 
@@ -1031,7 +1051,7 @@ document.querySelectorAll('#helpLinks a[href^="/hoshizora-night/"]').forEach(a=>
    「この空を共有」: 場所と時刻を #<緯度>,<経度>,<UNIX 秒>（sky-share.js）にして、月ごとの着地ページ s/<月>.html（OG 画像だけが違う）の URL に。
    一覧に無い場所（いまいる場所）は 1 度単位に丸める。向き・星座線・ひらがなモードなどの設定は入れない */
 const SHARE_SITE='https://yorozu-craft.com/hoshizora-sanpo/';
-const SHARE_PLACES=[...LOCS,...LOCS_WORLD.filter(l=>!LOCS.includes(l))];
+const SHARE_PLACES=[...LOCS,...LOCS_WORLD.filter(l=>!LOCS.includes(l)),...LOCS_OLD];
 function skyPlaceLabel(d){
   if(d.place) return `${placeName(d.place)}の${kids?'そら':'空'}`;
   const ns=d.lat>=0?`北緯${d.lat}°`:`南緯${-d.lat}°`, ew=d.lon>=0?`東経${d.lon}°`:`西経${-d.lon}°`;
@@ -1040,9 +1060,11 @@ function skyPlaceLabel(d){
 function openShare(){
   closePanels();
   const ms=simNow(), hash=SkyShare.encode(loc,ms,SHARE_PLACES), d=SkyShare.decode(hash,SHARE_PLACES);
+  const p=OldSky.old(ms)?localParts(ms,loc.tz):null, whenLabel=kids?'じかん':'空の日時';   // # は 2017 年からの時刻だけなので、古い年は ?lt=<地方時>&loc=<場所> で渡す
   showSheet('',{type:'share'});
-  ShareCard.mount(sheetBody,{label:'ほしぞらさんぽ', result:skyPlaceLabel(d), whenLabel:kids?'じかん':'空の日時', when:ms, tz:loc.tz,
-    url:SHARE_SITE+'s/'+SkyShare.kind(ms,loc.tz)+'.html'+hash, title:'この空｜ほしぞらさんぽ', btnClass:'tbtn',
+  ShareCard.mount(sheetBody,{label:'ほしぞらさんぽ', result:skyPlaceLabel(d), whenLabel, when:p?NaN:ms, tz:loc.tz,
+    sub:p?`${whenLabel} ${+p.year}年${+p.month}月${+p.day}日 ${p.hour}:${p.minute}`:'',
+    url:p?`${SHARE_SITE}?lt=${OldSky.write(ms,loc.lon)}&loc=${PLACES.includes(loc)?loc.id:d.lat+','+d.lon}`:SHARE_SITE+'s/'+SkyShare.kind(ms,loc.tz)+'.html'+hash, title:'この空｜ほしぞらさんぽ', btnClass:'tbtn',
     note:'URL に入るのは場所（一覧の都市か、1 度単位に丸めた緯度・経度）と日時だけです。'});
 }
 if($('bShare')) onClick('bShare',openShare);   // 日本語版だけ（英語版は # で開くだけ）
@@ -1086,23 +1108,32 @@ function openShared(sh,home){
 /** 天文カレンダーからのリンク: ?t=<日時>&loc=<場所ID>&look=<向き> で、その日時・方角の空を開く
  *  look: moon / 惑星ID（jupiter など）/ con:<星座ID> / radiant:<赤経°>,<赤緯°>（J2000）/ az:<方位°>
  *    radiant: のときは、その位置に放射点の印と流星群の名前を出す
+ *  1887 年までの日付は old-sky.js が読む: 1582-10-14 まではユリウス暦、t・lt に Z や +09:00 が無ければその場所の地方平均時
+ *  一覧に無い loc は、いつもの場所で開いて、その名前を知らせる。loc=<緯度>,<経度>（1 度単位）も読む
  *  英語版は場所を指定せず、見る人の場所の現地時刻で開く: ?lt=<YYYY-MM-DDTHH:MM>（その場所の時刻）
  *    または ?d=<YYYY-MM-DD>&tw=evening|morning（その日の夕方・明け方に空が暗くなるころ＝太陽高度 −6°）
  *  場所はそのときだけ使い、保存している「いつもの場所」は変えない */
 function openAt(params){
-  const l=PLACES.find(x=>x.id===params.get('loc'));
+  const id=params.get('loc')||'', at=/^(-?\d{1,2}),(-?\d{1,3})$/.exec(id);   // 数字 2 つは、一覧に無い場所の共有（1 度単位）
+  let l=PLACES.find(x=>x.id===id);
+  if(!l&&at&&Math.abs(at[1])<=90&&Math.abs(at[2])<=180){
+    const d={lat:+at[1],lon:+at[2]};
+    l={id:'custom',name:skyPlaceLabel(d).replace(/の(空|そら)$/,''),kana:'',en:`${d.lat}°, ${d.lon}°`,...d,tz:SkyShare.tzFor(d.lat,d.lon,deviceTz())};
+  }
   if(l){ loc=l; updateLabels(); }
-  let ms=Date.parse(params.get('t')||'');
+  const noPlace=()=>toast(T('noPlace',id.slice(0,20),placeName(loc)));
+  const old=OldSky.read(params.get('t'),loc.lon);
+  let ms=old==null?Date.parse(params.get('t')||''):old;
   if(!isFinite(ms)&&params.get('lt')) ms=fromLocal(params.get('lt'));
   if(!isFinite(ms)&&/^\d{4}-\d\d-\d\d$/.test(params.get('d')||'')) ms=twilightAt(params.get('d'),params.get('tw')!=='morning');
-  if(!isFinite(ms)) return false;
+  if(!isFinite(ms)){ if(id&&!l) setTimeout(noPlace,700); return false; }   // 「今夜21時の空」の知らせの後に出す
   jumpTo(ms);
   const lst=lstRad(ms,loc.lon), sl=Math.sin(loc.lat*DEG), cl=Math.cos(loc.lat*DEG);
   const hz=(ra,dec)=>altAz(Math.sin(dec),Math.cos(dec),ra,lst,sl,cl);
   const look=params.get('look')||'';
   let dir=null;
-  if(look==='moon'){ const M=moon(ms); dir=hz(M.ra,M.dec); }
-  else if(PLANET_IDS.includes(look)){ const p=planet(look,ms,prec); dir=hz(p.ra,p.dec); }
+  if(look==='moon'){ const M=moon(TT(ms)); dir=hz(M.ra,M.dec); }
+  else if(PLANET_IDS.includes(look)){ const p=planet(look,TT(ms),prec); dir=hz(p.ra,p.dec); }
   else if(look.startsWith('con:')){ const c=CONS.find(x=>x.id===look.slice(4)); if(c) dir=conAltAz(c,ms); }
   else if(look.startsWith('radiant:')){
     const [r,d]=look.slice(8).split(',').map(Number);
@@ -1111,13 +1142,13 @@ function openAt(params){
   if(dir){ az0=dir[1]; alt0=dir[0]==null?defaultAlt():clamp(dir[0],defaultAlt()*0.8,70*DEG); }
   else faceDefault();
   const p=localParts(ms,loc.tz);
-  toast(T('linkedToast',p,placeName(loc)));
+  if(id&&!l) noPlace(); else toast(T('linkedToast',p,placeName(loc)));
   return true;
 }
 /** その土地で、その日の夕方（または明け方）に太陽高度が −6° になる時刻。見つからなければ 21 時（明け方は 5 時） */
 function twilightAt(date,evening){
   const sl=Math.sin(loc.lat*DEG), cl=Math.cos(loc.lat*DEG);
-  const sunAlt=ms=>{ const S=sun(ms); return altAz(Math.sin(S.dec),Math.cos(S.dec),S.ra,lstRad(ms,loc.lon),sl,cl)[0]/DEG; };
+  const sunAlt=ms=>{ const S=sun(TT(ms)); return altAz(Math.sin(S.dec),Math.cos(S.dec),S.ra,lstRad(ms,loc.lon),sl,cl)[0]/DEG; };
   const [h0,h1]=evening?[12,24]:[0,12];
   let prev=fromLocal(`${date}T${String(h0).padStart(2,'0')}:00`);
   for(let m=h0*60+10;m<=h1*60;m+=10){

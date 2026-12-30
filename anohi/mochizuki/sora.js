@@ -51,7 +51,8 @@ function mochiAstro() { return { DEG, sun, moon, lstRad, obliquity }; }
   const full = () => turn((t) => Math.sin(A.sun(t + DT).lon - A.moon(t + DT).lon) * -1, uta0 - DAY / 2, uta0 + DAY, -1);
   /** 歌の日の朝の月の入り（中心が地平線。大気差 35′8″） */
   const set = () => turn((t) => look(t).alt + 35.13 / 60, uta0, uta0 + DAY / 2, -1);
-  const hm = (ms) => { const t = new Date(Math.round((ms + JST) / 60000) * 60000); return t.getUTCHours() + '時' + t.getUTCMinutes() + '分'; };
+  /** 京都の地方平均時の字 */
+  const hm = (ms) => { const t = new Date(Math.round(ms / 60000 + PLACE.lon * 4) * 60000); return t.getUTCHours() + '時' + t.getUTCMinutes() + '分'; };
   const pct = (o) => (o.illum * 100).toFixed(o.illum >= .9995 ? 2 : 1) + '%';   // 四捨五入で 100.0% になる夜は 2 桁
 
   /** 目で見た時の丸さ。線は、欠けた幅が視角 1 分の 6 割と 1.5 倍 */

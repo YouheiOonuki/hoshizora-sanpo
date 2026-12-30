@@ -48,11 +48,12 @@ function soraAstro() { return { DEG, sun, lstRad, altAz }; }
       seen: day >= SEEN[0] && day <= SEEN[1] };
   }
   const days = () => { const out = []; for (let k = -SPAN; k <= SPAN; k++) out.push(one(k)); return out; };
-  const hm = (ms) => { const t = new Date(Math.round((ms + JST) / 60000) * 60000); return t.getUTCHours() + '時' + String(t.getUTCMinutes()).padStart(2, '0') + '分'; };
+  /** 摩耶山の地方平均時の字 */
+  const LMT = PLACE.lon * 4 * 60000, hm = (ms) => { const t = new Date(Math.round((ms + LMT) / 60000) * 60000); return t.getUTCHours() + '時' + String(t.getUTCMinutes()).padStart(2, '0') + '分'; };
   /** 日の入りの時に月が出ていれば、その月の出。まだなら次の月の出（next: 翌日か） */
   function rise(o) {
     const R3 = [-1, 0, 1, 2].map((j) => { const d = new Date(MADE + (o.k + j) * DAY), r = R.moonDay(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), PLACE.lat, PLACE.lon).rise; return r && r.ms; }).filter(Boolean);
-    const ms = o.moon.alt > 0 ? R3.filter((t) => t <= o.ms).pop() : R3.find((t) => t > o.ms), day = MADE + o.k * DAY - JST;
+    const ms = o.moon.alt > 0 ? R3.filter((t) => t <= o.ms).pop() : R3.find((t) => t > o.ms), day = MADE + o.k * DAY - LMT;
     return ms == null ? null : { ms, next: ms >= day + DAY };
   }
   const riseText = (o) => { const r = rise(o); return r ? (r.next ? '翌日' : '') + hm(r.ms) : ''; };

@@ -120,12 +120,22 @@ const KEPLER={
   saturn: [[9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448],
            [-0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794]],
 };
+/* 1800 年より前の惑星: 同じ頁の表 2a（紀元前 3000〜3000 年）と、木星・土星の表 2b [b, c, s, f] */
+const OLD_PLANETS=Date.UTC(1800,0,1);
+const KEPLER_OLD={
+ mercury: [[0.38709843, 0.20563661, 7.00559432, 252.25166724, 77.45771895, 48.33961819], [0, 0.00002123, -0.00590158, 149472.67486623, 0.15940013, -0.12214182]],
+ venus: [[0.72332102, 0.00676399, 3.39777545, 181.97970850, 131.76755713, 76.67261496], [-0.00000026, -0.00005107, 0.00043494, 58517.81560260, 0.05679648, -0.27274174]],
+ earth: [[1.00000018, 0.01673163, -0.00054346, 100.46691572, 102.93005885, -5.11260389], [-0.00000003, -0.00003661, -0.01337178, 35999.37306329, 0.31795260, -0.24123856]],
+ mars: [[1.52371243, 0.09336511, 1.85181869, -4.56813164, -23.91744784, 49.71320984], [0.00000097, 0.00009149, -0.00724757, 19140.29934243, 0.45223625, -0.26852431]],
+ jupiter: [[5.20248019, 0.04853590, 1.29861416, 34.33479152, 14.27495244, 100.29282654], [-0.00002864, 0.00018026, -0.00322699, 3034.90371757, 0.18199196, 0.13024619], [-0.00012452, 0.06064060, -0.35635438, 38.35125]],
+ saturn: [[9.54149883, 0.05550825, 2.49424102, 50.07571329, 92.86136063, 113.63998702], [-0.00003065, -0.00032044, 0.00451969, 1222.11494724, 0.54179478, -0.25015002], [0.00025899, -0.13434469, 0.87320147, 38.35125]],
+};
 /** 日心黄道直交座標（J2000, AU） */
-function helio(name,T){
-  const [el,rt]=KEPLER[name];
+function helio(name,T,table=KEPLER){
+  const [el,rt,x]=table[name];
   const a=el[0]+rt[0]*T, e=el[1]+rt[1]*T, I=(el[2]+rt[2]*T)*DEG;
   const L=el[3]+rt[3]*T, wb=el[4]+rt[4]*T, Om=(el[5]+rt[5]*T)*DEG;
-  const w=wb*DEG-Om, M=norm((L-wb)*DEG);
+  const w=wb*DEG-Om, more=x?x[0]*T*T+x[1]*Math.cos(x[3]*T*DEG)+x[2]*Math.sin(x[3]*T*DEG):0, M=norm((L-wb+more)*DEG);
   let E=M+e*Math.sin(M);
   for(let k=0;k<8;k++) E=E-(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
   const xp=a*(Math.cos(E)-e), yp=a*Math.sqrt(1-e*e)*Math.sin(E);
@@ -147,7 +157,7 @@ const MAG={
 const SATURN_POLE=[Math.cos(83.537*DEG)*Math.cos(40.589*DEG),Math.cos(83.537*DEG)*Math.sin(40.589*DEG),Math.sin(83.537*DEG)];
 function planet(name,ms,prec){
   const T=centuries(ms);
-  const p=helio(name,T), e=helio('earth',T);
+  const table=ms<OLD_PLANETS?KEPLER_OLD:KEPLER, p=helio(name,T,table), e=helio('earth',T,table);
   const x=p[0]-e[0], y=p[1]-e[1], z=p[2]-e[2];
   const eps=23.43928*DEG, ce=Math.cos(eps), se=Math.sin(eps);
   const xq=x, yq=y*ce-z*se, zq=y*se+z*ce;
@@ -163,4 +173,4 @@ function planet(name,ms,prec){
 const PLANET_IDS=['mercury','venus','mars','jupiter','saturn'];
 
 if(typeof module!=='undefined') module.exports={DEG,TAU,norm,jd,gmstHours,lstRad,altAz,precessor,
-  eclToEq,obliquity,sun,moon,planet,PLANET_IDS};
+  eclToEq,obliquity,sun,moon,planet,PLANET_IDS,KEPLER_OLD};

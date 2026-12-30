@@ -192,6 +192,8 @@ html[lang="en"] .sh-kana,html[lang="en"] #helpCard .tag{letter-spacing:.12em;}
              letter-spacing:.1em;text-align:center;}
 #locList{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;}
 #locList .tbtn{padding:10px 6px;}
+#locList h3{grid-column:1/-1;margin:8px 0 0;font-size:12px;font-weight:400;color:var(--ink-dim);text-align:center;}
+#locPanel{max-height:calc(100vh - 140px);overflow-y:auto;}
 #locHere{width:100%;margin-top:8px;}
 #locNote{font-size:12px;color:var(--ink-dim);text-align:center;margin-top:8px;line-height:1.6;}
 

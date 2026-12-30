@@ -12,7 +12,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'hoshizora-sanpo-';
-const CACHE_NAME   = `${CACHE_PREFIX}v9`; // キャッシュする中身の構成を変えたら上げる
+const CACHE_NAME   = `${CACHE_PREFIX}v10`; // キャッシュする中身の構成を変えたら上げる
 
 /** 初回インストール時に取得しておくファイル（プラネタリウム本体。図鑑は開いたページから順に保存される） */
 const PRECACHE_URLS = [
@@ -23,6 +23,7 @@ const PRECACHE_URLS = [
   './data.js',
   './catalog.js',
   './text.js',
+  './old-sky.js',
   './main.js',
   './sky-share.js',
   './share-card.js',

@@ -4,12 +4,14 @@
    ja = おとな用、kana = ひらがなモード（無い文言は ja を使う）、en = 英語版（en/index.html）
    値は文字列か、引数を受け取って文字列を返す関数。HTML 側の固定の文言は各 index.html に書く
    ================================================================= */
+const nb=s=>[...s].join('\u2060');   // 語の途中で行を替えない
 const TEXT = {
   ja: {
     correct:'○ せいかい！', wrong:'✕ ざんねん',
     dirs:['北','北東','東','南東','南','南西','西','北西'],
     dirsLong:['北','北東','東','南東','南','南西','西','北西'],
-    localTime:'（現地時刻）', traveling:'（日時指定）',
+    localTime:'（現地時刻）', traveling:'（日時指定）', oldTime:julian=>julian?nb('（ユリウス暦・地方時）'):'（地方時）',
+    oldPlaces:'古典の空の場所', noPlace:(id,place)=>`「${id}」は一覧に無い場所です。${place}の空を開きました`,
     where:(place,dir)=>`${place}の空 ・ ${dir}を向いています`,
     conKind:c=>c.kana+'ざ',
     seasonChip:s=>`${s}の星座`,
@@ -54,7 +56,8 @@ const TEXT = {
   kana: {
     dirs:['きた','','ひがし','','みなみ','','にし',''],
     dirsLong:['きた','ほくとう','ひがし','なんとう','みなみ','なんせい','にし','ほくせい'],
-    localTime:'（げんちの じかん）', traveling:'（じかんを かえたよ）',
+    localTime:'（げんちの じかん）', traveling:'（じかんを かえたよ）', oldTime:julian=>julian?nb('（ユリウスれき・むかしの じこく）'):'（むかしの じこく）',
+    oldPlaces:'むかしの うたや にっきの ばしょ', noPlace:(id,place)=>`「${id}」と いう ばしょは ないよ。${place}の そらを ひらいたよ`,
     where:(place,dir)=>`${place}の そら ・ ${dir}を むいているよ`,
     conKind:()=>'せいざ',
     seasonChip:s=>`${s}の せいざ`,
@@ -98,7 +101,8 @@ const TEXT = {
     correct:'✓ Correct!', wrong:'✕ Not quite',
     dirs:['N','NE','E','SE','S','SW','W','NW'],
     dirsLong:['north','northeast','east','southeast','south','southwest','west','northwest'],
-    localTime:'', traveling:' · time travel',
+    localTime:'', traveling:' · time travel', oldTime:julian=>julian?' (Julian calendar, local mean time)':' (local mean time)',
+    oldPlaces:'Places from the classics', noPlace:(id,place)=>`“${id}” is not a place on the list. Now showing the sky over ${place}`,
     where:(place,dir)=>`Sky over ${place} · facing ${dir}`,
     conKind:()=>'Constellation',
     seasonChip:s=>s,
