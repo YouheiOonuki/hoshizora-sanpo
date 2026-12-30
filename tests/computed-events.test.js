@@ -119,8 +119,13 @@ test('惑星の頁に明るさと高さ、接近の表が在る', () => {
   assert.ok(html.includes('id="sekkin"'));
 });
 
-test('ics: 十三夜・伝統的七夕・星の食・半影月食は入り、接近は入らない', () => {
+test('惑星・月食・日食・お月見の表は、狭い画面で縦に積む形（stack）', () => {
+  for (const f of ['calendar/planets.html', 'calendar/lunar-eclipse.html', 'calendar/solar-eclipse.html', 'calendar/full-moon.html', 'en/calendar/planets.html', 'en/calendar/lunar-eclipse.html', 'en/calendar/solar-eclipse.html']) assert.ok(read(f).includes('<table class="evtable stack">'), f);
+  assert.match(read('pages.css'), /@media \(max-width:600px\)\{\s*\.scroll>table\.stack/);
+});
+
+test('ics: 中秋の名月・十三夜・伝統的七夕・星の食・半影月食は入り、接近は入らない', () => {
   const ids = B.events().map(e => e.uid);
-  for (const u of ['tenmon-jusanya-2027-10-12', 'tenmon-tanabata-2027-08-08', 'tenmon-occultation-2027-07-29-pleiades', 'tenmon-penumbral-2027-07-19']) assert.ok(ids.includes(u), u);
+  for (const u of ['tenmon-meigetsu-2027-09-15', 'tenmon-jusanya-2027-10-12', 'tenmon-tanabata-2027-08-08', 'tenmon-occultation-2027-07-29-pleiades', 'tenmon-penumbral-2027-07-19']) assert.ok(ids.includes(u), u);
   assert.ok(!B.events().some(e => /接近/.test(e.summary)));
 });

@@ -206,7 +206,7 @@ const ICS_PATH = 'yorozu-craft.com/hoshizora-sanpo/data/tenmon.ics';
 function subscribeBox() {
   return `<section class="box cal-sub no-print" id="calendar-subscribe" aria-labelledby="h-cal-sub">
 <p><b id="h-cal-sub">カレンダーに登録</b></p>
-<p>新月・上弦・満月・下弦、流星群の極大、日食・月食、星の食、十三夜、伝統的七夕を、スマホやパソコンのカレンダーで購読できます。国立天文台の発表を見て予定を足すと、登録したカレンダーにも入ります。</p>
+<p>新月・上弦・満月・下弦、流星群の極大、日食・月食、星の食、中秋の名月、十三夜、伝統的七夕を、スマホやパソコンのカレンダーで購読できます。国立天文台の発表を見て予定を足すと、登録したカレンダーにも入ります。</p>
 <p><a class="btn" href="webcal://${ICS_PATH}">カレンダーに登録する</a></p>
 <p><label for="ics-url">URL（Google カレンダーの「URL で追加」に貼る）</label><br><input id="ics-url" type="text" readonly value="https://${ICS_PATH}" onfocus="this.select()"></p>
 <p class="lead"><a href="../../calendar-help.html">Google カレンダー・iPhone・Outlook での登録のしかた。</a>データは CC0 で、各予定の説明に出典があります。</p>
@@ -284,7 +284,7 @@ ${sourceList(inRange.flatMap(e => e.src), esc)}`;
   {
     const nf = nextOf('full');
     const viewings = events.filter(e => e.kind === 'moonview' && e.look === 'moon');
-    const views = viewings.map(e => `<tr data-date="${e.date}"><td>${dayLabel(e.date)}</td><td>${esc(e.title)}</td><td class="num">${minute(K.moonriseOn(e.date).ms)}</td><td>${esc(e.rec && e.rec.note || '')}</td><td><a href="${skyLink(e.view, e.look)}">星空を見る →</a></td></tr>`).join('');
+    const views = viewings.map(e => `<tr data-date="${e.date}"><td>${dayLabel(e.date)}</td><td>${esc(e.title)}</td><td class="num" data-th="月の出（東京）">${minute(K.moonriseOn(e.date).ms)}</td><td>${esc(e.rec && e.rec.note || '')}</td><td><a href="${skyLink(e.view, e.look)}">星空を見る →</a></td></tr>`).join('');
     const body = `${crumbs('満月カレンダー')}
 <h1>満月カレンダー<small>次の満月はいつ？ ${yFrom}–${yTo}年の満月の日時</small></h1>
 <div class="box next"><div><span class="chip">次の満月</span> <span data-next="full">${esc(summaryOf(nf))}</span></div></div>
@@ -296,7 +296,7 @@ ${moonTable('full')}
 <p>月の通り道（軌道）は少しだけ楕円なので、地球との距離は満月ごとに変わります。地球に近いときの満月は少し大きく明るく見え、「スーパームーン」と呼ばれることもあります。表のメモ欄に、その年でいちばん近い・遠い満月を書いています。</p>
 <h2 id="otsukimi">お月見（中秋の名月・十三夜）</h2>
 <p>「中秋の名月」は、明治5年まで使われていた暦（太陰太陽暦）の8月15日の夜の月です。この日は新月の日を1日目として数えるため、天文学でいう満月の日と1〜2日ずれることがよくあります。「十三夜」は同じ暦の9月13日の夜の月で、日本独自のお月見の風習です。</p>
-<div class="scroll" tabindex="0" data-empty="次のお月見の日付は、国立天文台の発表を確認してから掲載します。"><table class="evtable"><thead><tr><th>日付</th><th>名前</th><th>月の出（東京）</th><th>メモ</th><th><span class="visually-hidden">プラネタリウム</span></th></tr></thead><tbody>${views}</tbody></table></div>
+<div class="scroll" tabindex="0" data-empty="次のお月見の日付は、国立天文台の発表を確認してから掲載します。"><table class="evtable stack"><thead><tr><th>日付</th><th>名前</th><th>月の出（東京）</th><th>メモ</th><th><span class="visually-hidden">プラネタリウム</span></th></tr></thead><tbody>${views}</tbody></table></div>
 <h2>月を観察するときは</h2>
 <p>月は道具がなくても楽しめますが、双眼鏡を使うとクレーターや「うさぎのもちつき」の模様がよく見えます。満月より、半月のころのほうが、影のおかげでクレーターの凹凸がくっきり見えます。<a href="./new-moon.html">新月カレンダー</a>もあわせてどうぞ。</p>
 ${sourceList([...O.MOON_PHASES.map(r => r.src), ...O.MOON_NOTES.map(n => n.src), ...viewings.flatMap(e => e.src)], esc)}`;
@@ -482,9 +482,9 @@ ${sourceList(all.map(e => e.src[0]), esc)}`;
   /* ---- 日食・月食 ---- */
   const eclipseTable = (body) => {
     const rows = events.filter(e => e.kind === 'eclipse' && e.rec.body === body);
-    return `<div class="scroll" tabindex="0" data-empty="次の予定は、国立天文台の発表を確認してから掲載します。"><table class="evtable"><thead><tr><th>日付</th><th>種類</th><th>日本での見え方</th></tr></thead><tbody>${rows.map(e => {
+    return `<div class="scroll" tabindex="0" data-empty="次の予定は、国立天文台の発表を確認してから掲載します。"><table class="evtable stack"><thead><tr><th>日付</th><th>種類</th><th>日本での見え方</th></tr></thead><tbody>${rows.map(e => {
       const r = e.rec, half = r.type === '半影月食', vis = half ? '見た目では分からない' : r.japan === 'visible' ? '<b>見られる</b>' : r.japan === 'central' ? '<b>中心食が見られる地域がある</b>' : '見られない';
-      return `<tr data-date="${e.date}" data-kind="${body}-eclipse${r.japan !== 'none' && !half ? '-jp' : ''}" data-summary="${esc(`${e.dateLabel || dayLabel(e.date)}　${r.type}`)}"><td>${esc(e.dateLabel || dayLabel(e.date))}</td><td>${esc(r.type)}</td><td>${vis}</td></tr>`;
+      return `<tr data-date="${e.date}" data-kind="${body}-eclipse${r.japan !== 'none' && !half ? '-jp' : ''}" data-summary="${esc(`${e.dateLabel || dayLabel(e.date)}　${r.type}`)}"><td>${esc(e.dateLabel || dayLabel(e.date))}</td><td>${esc(r.type)}</td><td data-th="日本での見え方">${vis}</td></tr>`;
     }).join('')}</tbody></table></div>`;
   };
   const nextJp = body => events.find(e => e.kind === 'eclipse' && e.rec.body === body && e.rec.japan !== 'none' && e.rec.type !== '半影月食' && upcoming(e));
@@ -492,8 +492,8 @@ ${sourceList(all.map(e => e.src[0]), esc)}`;
     const nx = nextJp('moon');
     const ex = O.ECLIPSES.find(e => e.tokyo);
     const exRow = ex ? `<h2>例：${dayLabel(ex.date)}の${esc(ex.type)}（東京）</h2>
-<div class="scroll" tabindex="0"><table class="evtable"><thead><tr><th>食の始め</th><th>皆既の始め</th><th>食の最大</th><th>皆既の終り</th><th>食の終り</th></tr></thead>
-<tbody><tr>${['start', 'totalStart', 'max', 'totalEnd', 'end'].map(k => `<td class="num">${ex.tokyo[k].replace(/(\d+):(\d+)\.(\d)/, '$1時$2.$3分')}</td>`).join('')}</tr></tbody></table></div>
+<div class="scroll" tabindex="0"><table class="evtable stack"><thead><tr><th>食の始め</th><th>皆既の始め</th><th>食の最大</th><th>皆既の終り</th><th>食の終り</th></tr></thead>
+<tbody><tr>${Object.entries({ start: '食の始め', totalStart: '皆既の始め', max: '食の最大', totalEnd: '皆既の終り', end: '食の終り' }).map(([k, th]) => `<td class="num" data-th="${th}">${ex.tokyo[k].replace(/(\d+):(\d+)\.(\d)/, '$1時$2.$3分')}</td>`).join('')}</tr></tbody></table></div>
 <p class="lead">国立天文台の暦要項より（食分 ${ex.tokyo.mag}）。月食の時刻は日本のどこで見てもほぼ同じで、見られるかどうかは、その時刻に月が地平線の上にあるかで決まります。</p>` : '';
     const body = `${crumbs('月食')}
 <h1>月食カレンダー<small>次に日本で見られる月食・皆既月食はいつ？</small></h1>
@@ -531,8 +531,8 @@ ${sourceList(O.ECLIPSES.filter(e => e.body === 'sun').map(e => e.src), esc)}`;
   /* ---- 惑星 ---- */
   {
     const rows = events.filter(e => e.kind === 'planet');
-    const table = `<div class="scroll" tabindex="0" data-empty="次の予定は、国立天文台の発表を確認してから掲載します。"><table class="evtable"><thead><tr><th>日付</th><th>現象</th><th>高さ（東京）</th><th>明るさ</th><th>見え方</th><th><span class="visually-hidden">プラネタリウム</span></th></tr></thead><tbody>${rows.map(e =>
-      `<tr data-date="${e.date}" data-kind="planet" data-summary="${esc(summaryOf(e))}"><td>${dayLabel(e.date)}</td><td>${esc(e.title)}</td><td class="num">${e.sight.alt.toFixed(1)}°<br><small>${e.sight.when}</small></td><td class="num">${magLabel(e.sight.mag)}</td><td class="memo">${esc(e.sub.replace(/（東京では.*?）$/, ''))}</td><td><a href="${skyLink(e.view, e.look)}">星空を見る →</a></td></tr>`).join('')}</tbody></table></div>`;
+    const table = `<div class="scroll" tabindex="0" data-empty="次の予定は、国立天文台の発表を確認してから掲載します。"><table class="evtable stack"><thead><tr><th>日付</th><th>現象</th><th>高さ（東京）</th><th>明るさ</th><th>見え方</th><th><span class="visually-hidden">プラネタリウム</span></th></tr></thead><tbody>${rows.map(e =>
+      `<tr data-date="${e.date}" data-kind="planet" data-summary="${esc(summaryOf(e))}"><td>${dayLabel(e.date)}</td><td>${esc(e.title)}</td><td class="num" data-th="高さ（東京）">${e.sight.alt.toFixed(1)}° <small>${e.sight.when}</small></td><td class="num" data-th="明るさ">${magLabel(e.sight.mag)}</td><td class="memo">${esc(e.sub.replace(/（東京では.*?）$/, ''))}</td><td><a href="${skyLink(e.view, e.look)}">星空を見る →</a></td></tr>`).join('')}</tbody></table></div>`;
     const meets = events.filter(e => e.kind === 'meet');
     const body = `${crumbs('惑星の見ごろ')}
 <h1>惑星の見ごろカレンダー<small>火星・木星・土星の衝と、水星・金星の最大離角</small></h1>

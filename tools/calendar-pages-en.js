@@ -107,8 +107,8 @@ function eventsEn() {
       x.more = e.kind === 'full' ? 'full-moon.html' : 'new-moon.html';
     } else if (e.kind === 'moonview') {
       const star = e.id === 'tanabata';
-      x.chip = star ? 'Tanabata' : 'Tsukimi'; x.title = star ? 'Traditional Tanabata (star festival) in Japan' : `Moon viewing in Japan: ${TSUKIMI[e.title]}`;
-      x.sub = star ? 'The seventh night of the old lunar calendar, with Vega and Altair high in the evening sky' : e.rec && e.rec.en || '';
+      x.chip = star ? 'Tanabata' : 'Tsukimi'; x.title = star ? 'Traditional Tanabata (Star Festival)' : `Moon viewing in Japan: ${TSUKIMI[e.title]}`;
+      x.sub = star ? 'The seventh night of the seventh month in the old lunar calendar, with Vega and Altair high in the evening sky' : e.rec && e.rec.en || '';
       x.link = sky({ lt: `${e.date}T21:00`, look: e.look }); x.more = star ? '' : 'full-moon.html#tsukimi';
     } else if (e.kind === 'meteor') {
       const s = SHOWERS_EN[e.shower], r = e.rec;
@@ -131,7 +131,7 @@ function eventsEn() {
         : r.kind === 'elong-east' ? `${p} at greatest eastern elongation` : `${p} at greatest western elongation`;
       x.sub = (r.kind === 'opposition' ? 'Up all night, and at its brightest and largest for the year'
         : r.kind === 'brightest' ? `At its brightest${r.en ? ' (' + r.en + ')' : ''}`
-        : e.sight.alt < K.LOW ? `Low and hard to spot (in Tokyo, ${e.sight.alt.toFixed(1)}° up 30 minutes ${r.kind === 'elong-east' ? 'after sunset' : 'before sunrise'})`
+        : e.sight.alt < K.LOW ? `Low and hard to spot (from Tokyo, only ${e.sight.alt.toFixed(1)}° above the horizon 30 minutes ${r.kind === 'elong-east' ? 'after sunset' : 'before sunrise'})`
         : r.kind === 'elong-east' ? 'Farthest from the Sun in the evening sky, low in the west after sunset'
         : 'Farthest from the Sun in the morning sky, low in the east before sunrise')
         + (r.en && r.kind !== 'brightest' ? `. ${r.en}` : '');
@@ -228,7 +228,7 @@ ${script === false ? '' : PAGE_SCRIPT + script + '\n'}${BEACON}
   function sources(keys) {
     const uniq = [...new Set(keys)].filter(Boolean);
     return `<h2>Sources</h2><ul class="src">${uniq.map(k => { const [n, u] = srcEn(k); return `<li><a href="${u}" hreflang="ja">${esc(n)}</a> (in Japanese)</li>`; }).join('')}</ul>
-<p class="lead">Credit: National Astronomical Observatory of Japan (NAOJ). Dates and times are from NAOJ, checked on ${O.CHECKED}. NAOJ bases meteor shower peaks on predictions by the International Meteor Organization (IMO). Moon illumination, radiant heights, planet heights, the dates of Jūsan-ya and traditional Tanabata, and the “See the sky” times are calculated by this site.</p>`;
+<p class="lead">Credit: National Astronomical Observatory of Japan (NAOJ). Dates and times are from NAOJ, checked on ${O.CHECKED}. NAOJ bases meteor shower peaks on predictions by the International Meteor Organization (IMO). Moon illumination, radiant and planet heights, the dates of Jūsan-ya and traditional Tanabata, and the “See the sky” times are calculated by this site.</p>`;
   }
   function eventItem(e) {
     const date = e.ms ? utcLabel(e.ms, false) : (e.dateText ? e.dateText.replace(/, \d{4}$/, '') : jstDateLabel(e.date, false));
@@ -380,17 +380,17 @@ ${sources(all.map(e => e.src[0]))}`;
   }
 
   /* ---- 日食・月食 ---- */
-  const eclipseTable = bodyId => `<div class="scroll" tabindex="0" data-empty="The next dates will be added after checking NAOJ’s announcement."><table class="evtable"><thead><tr><th>Date (JST)</th><th>Type</th><th>From Japan</th></tr></thead><tbody>${events.filter(e => e.kind === 'eclipse' && e.rec.body === bodyId).map(e => {
+  const eclipseTable = bodyId => `<div class="scroll" tabindex="0" data-empty="The next dates will be added after checking NAOJ’s announcement."><table class="evtable stack"><thead><tr><th>Date (JST)</th><th>Type</th><th>From Japan</th></tr></thead><tbody>${events.filter(e => e.kind === 'eclipse' && e.rec.body === bodyId).map(e => {
     const r = e.rec, vis = r.japan === 'visible' ? '<b>Visible</b>' : r.japan === 'central' ? '<b>Central eclipse in part of the area</b>' : 'Not visible';
-    return `<tr data-date="${e.date}" data-kind="${bodyId}-eclipse${r.japan !== 'none' ? '-jp' : ''}" data-summary="${esc(`${e.dateText || jstDateLabel(e.date)} (JST): ${e.title}`)}"><td>${esc(e.dateText || jstDateLabel(e.date))}</td><td>${esc(e.title)}</td><td>${vis}</td></tr>`;
+    return `<tr data-date="${e.date}" data-kind="${bodyId}-eclipse${r.japan !== 'none' ? '-jp' : ''}" data-summary="${esc(`${e.dateText || jstDateLabel(e.date)} (JST): ${e.title}`)}"><td>${esc(e.dateText || jstDateLabel(e.date))}</td><td>${esc(e.title)}</td><td data-th="From Japan">${vis}</td></tr>`;
   }).join('')}</tbody></table></div>`;
   const nextJp = bodyId => events.find(e => e.kind === 'eclipse' && e.rec.body === bodyId && e.rec.japan !== 'none' && upcoming(e));
   const nasa = '<a href="https://science.nasa.gov/eclipses/future-eclipses/">NASA’s future eclipses page</a>';
   {
     const nx = nextJp('moon'), ex = O.ECLIPSES.find(e => e.tokyo);
     const exRow = ex ? `<h2>Example: ${esc(ECLIPSE_TYPE[ex.type].toLowerCase())} of ${jstDateLabel(ex.date)} (Tokyo, JST)</h2>
-<div class="scroll" tabindex="0"><table class="evtable"><thead><tr><th>Begins</th><th>Totality begins</th><th>Maximum</th><th>Totality ends</th><th>Ends</th></tr></thead>
-<tbody><tr>${['start', 'totalStart', 'max', 'totalEnd', 'end'].map(k => `<td class="num">${ex.tokyo[k]}</td>`).join('')}</tr></tbody></table></div>
+<div class="scroll" tabindex="0"><table class="evtable stack"><thead><tr><th>Begins</th><th>Totality begins</th><th>Maximum</th><th>Totality ends</th><th>Ends</th></tr></thead>
+<tbody><tr>${Object.entries({ start: 'Begins', totalStart: 'Totality begins', max: 'Maximum', totalEnd: 'Totality ends', end: 'Ends' }).map(([k, th]) => `<td class="num" data-th="${th}">${ex.tokyo[k]}</td>`).join('')}</tr></tbody></table></div>
 <p class="lead">Times in hours:minutes (JST) from NAOJ’s Rekiyōkō; magnitude ${ex.tokyo.mag}. A lunar eclipse happens at the same moment everywhere; you can see it if the Moon is above your horizon then.</p>` : '';
     const body = `${crumbs('Lunar eclipses')}
 <h1>Lunar eclipse calendar<small>Dates to 2030, and whether each can be seen from Japan</small></h1>
@@ -428,7 +428,7 @@ ${sources(O.ECLIPSES.filter(e => e.body === 'sun').map(e => e.src))}`;
   /* ---- 惑星 ---- */
   {
     const rows = events.filter(e => e.kind === 'planet');
-    const table = `<div class="scroll" tabindex="0" data-empty="The next dates will be added after checking NAOJ’s announcement."><table class="evtable"><thead><tr><th>Date (JST)</th><th>Event</th><th>What you see</th><th><span class="visually-hidden">Planetarium</span></th></tr></thead><tbody>${rows.map(e =>
+    const table = `<div class="scroll" tabindex="0" data-empty="The next dates will be added after checking NAOJ’s announcement."><table class="evtable stack"><thead><tr><th>Date (JST)</th><th>Event</th><th>What you see</th><th><span class="visually-hidden">Planetarium</span></th></tr></thead><tbody>${rows.map(e =>
       `<tr data-date="${e.date}" data-kind="planet" data-summary="${esc(summaryOf(e))}"><td>${jstDateLabel(e.date)}</td><td>${esc(e.title)}</td><td>${esc(e.sub)}</td><td><a href="${e.link}">See the sky →</a></td></tr>`).join('')}</tbody></table></div>`;
     const body = `${crumbs('Planets')}
 <h1>Planet viewing calendar<small>Oppositions of Mars, Jupiter and Saturn; greatest elongations of Mercury and Venus</small></h1>

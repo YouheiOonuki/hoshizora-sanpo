@@ -1,9 +1,9 @@
 {
-  "title": "天文カレンダー（朔弦望・流星群の極大・日食と月食・星の食・十三夜・伝統的七夕）",
+  "title": "天文カレンダー（朔弦望・流星群の極大・日食と月食・星の食・中秋の名月・十三夜・伝統的七夕）",
   "license": "CC0-1.0",
   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
   "publisher": "yorozu-craft（Youhei Oonuki）",
-  "credit": "国立天文台（日時は国立天文台の発表を書き写したもの。星の食・半影月食・十三夜・伝統的七夕は計算したもの）",
+  "credit": "国立天文台（日時は国立天文台の発表を書き写したもの。星の食・半影月食・中秋の名月・十三夜・伝統的七夕は計算したもの）",
   "homepage": "https://yorozu-craft.com/hoshizora-sanpo/calendar/",
   "data_url": "https://yorozu-craft.com/hoshizora-sanpo/data/tenmon.json",
   "ics_url": "https://yorozu-craft.com/hoshizora-sanpo/data/tenmon.ics",
@@ -16,10 +16,10 @@
   },
   "generated": "2026-12-30",
   "source": [
-    "https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou263.html",
-    "https://www.nao.ac.jp/astro/sky/2026/10.html",
     "https://yorozu-craft.com/hoshizora-sanpo/about.html",
     "https://www.nao.ac.jp/astro/sky/2026/09-topics03.html",
+    "https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou263.html",
+    "https://www.nao.ac.jp/astro/sky/2026/10.html",
     "https://www.nao.ac.jp/astro/sky/2026/11.html",
     "https://www.nao.ac.jp/astro/sky/2026/12-topics02.html",
     "https://www.nao.ac.jp/astro/sky/2026/12.html",
@@ -34,6 +34,7 @@
     "https://www.nao.ac.jp/astro/sky/2027/07-topics03.html",
     "https://www.nao.ac.jp/astro/sky/2027/08.html",
     "https://www.nao.ac.jp/astro/sky/2027/08-topics01.html",
+    "https://www.nao.ac.jp/astro/sky/2027/09.html",
     "https://www.nao.ac.jp/astro/sky/2027/10.html",
     "https://www.nao.ac.jp/astro/sky/2027/11.html",
     "https://www.nao.ac.jp/astro/sky/2027/12.html"
@@ -43,8 +44,25 @@
     "to": "2027-12-31",
     "note": "日食・月食はデータベースの日付まで"
   },
-  "note": "時刻のある予定の start は UTC の ISO 8601（日本時間は +9 時間）、日付だけの予定（流星群の「このころ」・日食・月食）は日本の日付。中秋の名月・惑星の見ごろ・接近は入れていない。",
+  "note": "時刻のある予定の start は UTC の ISO 8601（日本時間は +9 時間）、日付だけの予定（流星群の「このころ」・日食・月食）は日本の日付。惑星の見ごろ・接近は入れていない。",
   "events": [
+    {
+      "id": "tenmon-meigetsu-2026-09-25",
+      "date": "2026-09-25",
+      "summary": "中秋の名月",
+      "description": "月の出 16時43分（東京）。満月（9月27日）と日付が2日ずれる。",
+      "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html#otsukimi",
+      "sources": [
+        {
+          "label": "ほしぞらさんぽの計算（東京）",
+          "url": "https://yorozu-craft.com/hoshizora-sanpo/about.html"
+        },
+        {
+          "label": "国立天文台「中秋の名月（2026年9月）」",
+          "url": "https://www.nao.ac.jp/astro/sky/2026/09-topics03.html"
+        }
+      ]
+    },
     {
       "id": "tenmon-moon-2026-09-27-full",
       "start": "2026-09-26T16:49:00Z",
@@ -915,6 +933,23 @@
         {
           "label": "国立天文台 暦計算室「令和9年（2027）暦要項 朔弦望」",
           "url": "https://eco.mtk.nao.ac.jp/koyomi/yoko/2027/rekiyou273.html"
+        }
+      ]
+    },
+    {
+      "id": "tenmon-meigetsu-2027-09-15",
+      "date": "2027-09-15",
+      "summary": "中秋の名月",
+      "description": "月の出 17時17分（東京）。満月は翌16日。",
+      "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html#otsukimi",
+      "sources": [
+        {
+          "label": "ほしぞらさんぽの計算（東京）",
+          "url": "https://yorozu-craft.com/hoshizora-sanpo/about.html"
+        },
+        {
+          "label": "国立天文台「ほしぞら情報 2027年9月」",
+          "url": "https://www.nao.ac.jp/astro/sky/2027/09.html"
         }
       ]
     },

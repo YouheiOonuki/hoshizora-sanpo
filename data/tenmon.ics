@@ -7,36 +7,53 @@ X-WR-CALNAME:天文カレンダー（yorozu-craft）
 X-WR-TIMEZONE:Asia/Tokyo
 X-WR-CALDESC:天文カレンダー（yorozu-craft ほしぞらさんぽ）
  。新月・上弦・満月・下弦（朔弦望）、流星群の極大
- 、日食・月食、星の食、十三夜、伝統的七夕。日時は
- 日本時間で、国立天文台の発表を書き写したもの（ク
- レジット: 国立天文台）。星の食・半影月食・十三夜・
- 伝統的七夕は計算したもの。\nライセンス: CC0 1.0（パブ
- リック・ドメイン提供） https://creativecommons.org/publicdomain
- /zero/1.0/deed.ja\n確認日: 2026-11-13（新月・満月・流星群・
- 日食・月食）、2026-11-13（上弦・下弦）。新月・上弦・
- 満月・下弦は自前の計算（Meeus）と2分以内で一致する
- ことを確かめた\n生成日: 2026-12-30（このファイルの中身
- が変わった日）\n範囲: 2026-09-23〜2027-12-31（日食・月食
- はデータベースの日付まで）。先の分は国立天文台の
- 発表のあとに足す\nページ: https://yorozu-craft.com/hoshizora-sa
- npo/calendar/\n出典（各予定の説明欄にも）:\nhttps://eco.mtk.n
- ao.ac.jp/koyomi/yoko/2026/rekiyou263.html\nhttps://www.nao.ac.jp/astro/sky
- /2026/10.html\nhttps://yorozu-craft.com/hoshizora-sanpo/about.html\nhttps:
- //www.nao.ac.jp/astro/sky/2026/09-topics03.html\nhttps://www.nao.ac.jp/ast
- ro/sky/2026/11.html\nhttps://www.nao.ac.jp/astro/sky/2026/12-topics02.html
- \nhttps://www.nao.ac.jp/astro/sky/2026/12.html\nhttps://www.nao.ac.jp/astr
- o/sky/2027/01-topics03.html\nhttps://eco.mtk.nao.ac.jp/koyomi/yoko/2027/re
- kiyou273.html\nhttps://www.nao.ac.jp/astro/sky/2027/01.html\nhttps://eco.m
- tk.nao.ac.jp/koyomi/yoko/2027/rekiyou275.html\nhttps://www.nao.ac.jp/astro
- /sky/2027/04.html\nhttps://www.nao.ac.jp/astro/sky/2027/05.html\nhttps://w
- ww.nao.ac.jp/astro/sky/2027/07.html\nhttps://eco.mtk.nao.ac.jp/cgi-bin/koy
- omi/eclipsedb.cgi\nhttps://www.nao.ac.jp/astro/sky/2027/07-topics03.html\n
- https://www.nao.ac.jp/astro/sky/2027/08.html\nhttps://www.nao.ac.jp/astro/
- sky/2027/08-topics01.html\nhttps://www.nao.ac.jp/astro/sky/2027/10.html\nh
- ttps://www.nao.ac.jp/astro/sky/2027/11.html\nhttps://www.nao.ac.jp/astro/s
- ky/2027/12.html
+ 、日食・月食、星の食、中秋の名月、十三夜、伝統的
+ 七夕。日時は日本時間で、国立天文台の発表を書き写
+ したもの（クレジット: 国立天文台）。星の食・半影月
+ 食・中秋の名月・十三夜・伝統的七夕は計算したもの
+ 。\nライセンス: CC0 1.0（パブリック・ドメイン提供） ht
+ tps://creativecommons.org/publicdomain/zero/1.0/deed.ja\n確認日: 2026-1
+ 1-13（新月・満月・流星群・日食・月食）、2026-11-13（上
+ 弦・下弦）。新月・上弦・満月・下弦は自前の計算（Me
+ eus）と2分以内で一致することを確かめた\n生成日: 2026-1
+ 2-30（このファイルの中身が変わった日）\n範囲: 2026-09-2
+ 3〜2027-12-31（日食・月食はデータベースの日付まで）。
+ 先の分は国立天文台の発表のあとに足す\nページ: https:/
+ /yorozu-craft.com/hoshizora-sanpo/calendar/\n出典（各予定の説明
+ 欄にも）:\nhttps://yorozu-craft.com/hoshizora-sanpo/about.html\nhttps:
+ //www.nao.ac.jp/astro/sky/2026/09-topics03.html\nhttps://eco.mtk.nao.ac.jp
+ /koyomi/yoko/2026/rekiyou263.html\nhttps://www.nao.ac.jp/astro/sky/2026/10
+ .html\nhttps://www.nao.ac.jp/astro/sky/2026/11.html\nhttps://www.nao.ac.jp
+ /astro/sky/2026/12-topics02.html\nhttps://www.nao.ac.jp/astro/sky/2026/12.
+ html\nhttps://www.nao.ac.jp/astro/sky/2027/01-topics03.html\nhttps://eco.m
+ tk.nao.ac.jp/koyomi/yoko/2027/rekiyou273.html\nhttps://www.nao.ac.jp/astro
+ /sky/2027/01.html\nhttps://eco.mtk.nao.ac.jp/koyomi/yoko/2027/rekiyou275.h
+ tml\nhttps://www.nao.ac.jp/astro/sky/2027/04.html\nhttps://www.nao.ac.jp/a
+ stro/sky/2027/05.html\nhttps://www.nao.ac.jp/astro/sky/2027/07.html\nhttps
+ ://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsedb.cgi\nhttps://www.nao.ac.jp/a
+ stro/sky/2027/07-topics03.html\nhttps://www.nao.ac.jp/astro/sky/2027/08.ht
+ ml\nhttps://www.nao.ac.jp/astro/sky/2027/08-topics01.html\nhttps://www.nao
+ .ac.jp/astro/sky/2027/09.html\nhttps://www.nao.ac.jp/astro/sky/2027/10.htm
+ l\nhttps://www.nao.ac.jp/astro/sky/2027/11.html\nhttps://www.nao.ac.jp/ast
+ ro/sky/2027/12.html
 REFRESH-INTERVAL;VALUE=DURATION:P1W
 X-PUBLISHED-TTL:P1W
+BEGIN:VEVENT
+UID:tenmon-meigetsu-2026-09-25@yorozu-craft.com
+DTSTAMP:20261113T000000Z
+DTSTART;VALUE=DATE:20260925
+DTEND;VALUE=DATE:20260926
+SUMMARY:中秋の名月
+DESCRIPTION:月の出 16時43分（東京）。満月（9月27日）と日
+ 付が2日ずれる。\n出典: ほしぞらさんぽの計算（東京）
+  https://yorozu-craft.com/hoshizora-sanpo/about.html\n出典: 国立天文
+ 台「中秋の名月（2026年9月）」 https://www.nao.ac.jp/astro/sky/
+ 2026/09-topics03.html\nくわしく: https://yorozu-craft.com/hoshizora-sa
+ npo/calendar/full-moon.html#otsukimi
+URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html#otsuki
+ mi
+TRANSP:TRANSPARENT
+END:VEVENT
 BEGIN:VEVENT
 UID:tenmon-moon-2026-09-27-full@yorozu-craft.com
 DTSTAMP:20261113T000000Z
@@ -947,6 +964,21 @@ DESCRIPTION:国立天文台の暦要項による上弦の時刻は、日本
  暦要項 朔弦望」 https://eco.mtk.nao.ac.jp/koyomi/yoko/2027/rekiyou2
  73.html\nくわしく: https://yorozu-craft.com/hoshizora-sanpo/calendar/
 URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tenmon-meigetsu-2027-09-15@yorozu-craft.com
+DTSTAMP:20261113T000000Z
+DTSTART;VALUE=DATE:20270915
+DTEND;VALUE=DATE:20270916
+SUMMARY:中秋の名月
+DESCRIPTION:月の出 17時17分（東京）。満月は翌16日。\n出典
+ : ほしぞらさんぽの計算（東京） https://yorozu-craft.com/hosh
+ izora-sanpo/about.html\n出典: 国立天文台「ほしぞら情報 2027
+ 年9月」 https://www.nao.ac.jp/astro/sky/2027/09.html\nくわしく: htt
+ ps://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html#otsukimi
+URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html#otsuki
+ mi
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT

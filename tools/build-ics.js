@@ -3,8 +3,8 @@
  *   node tools/build-ics.js          書き出す
  *   node tools/build-ics.js --check  書き出した結果とファイルが違えば終了コード 1（テストと同じ確認）
  * data/tenmon.ics は手で直さない。日付は official-events.js に書くか computed-events.js で計算し、これを走らせる
- * 入れるもの: 朔弦望（新月・上弦・満月・下弦）、流星群の極大、日食・月食（COVERAGE.from 以降）、十三夜・伝統的七夕・星の食・東京で見える半影月食（計算）。
- *   中秋の名月・惑星・接近は入れない（接近は年に 30 件を超え、購読している人の予定が急に増えるため）
+ * 入れるもの: 朔弦望（新月・上弦・満月・下弦）、流星群の極大、日食・月食（COVERAGE.from 以降）、中秋の名月・十三夜・伝統的七夕・星の食・東京で見える半影月食（計算）。
+ *   惑星・接近は入れない（接近は年に 30 件を超え、購読している人の予定が急に増えるため）
  * - UID は現象と日付から作る（同じ現象なら書き出し直しても同じ UID。購読している端末で予定が重ならない）
  * - DTSTAMP は確認日（同じデータなら同じファイル）。時刻のある現象は UTC（末尾 Z）で書き、VTIMEZONE を持たない
  * - 各予定の説明は 1 文＋出典（名前と URL）＋くわしいページ
@@ -96,7 +96,7 @@ function events() {
   }
   // 計算で出す現象。字は天文カレンダーの行と同じ
   for (const e of computedEvents()) {
-    const kind = e.kind === 'moonview' ? (e.id === 'meigetsu' ? null : e.id) : { occult: 'occultation', eclipse: 'penumbral' }[e.kind];
+    const kind = e.kind === 'moonview' ? e.id : { occult: 'occultation', eclipse: 'penumbral' }[e.kind];
     if (!kind) continue;
     ev.push({ sort: e.at || e.date + 'T00:00+09:00', uid: `tenmon-${kind}-${e.date}${e.kind === 'occult' ? '-' + e.rec.star : ''}`,
       start: e.at ? { time: e.at } : { date: e.date }, summary: e.title, desc: `${e.sub}。`, srcs: ['calc', ...e.src],
@@ -115,7 +115,7 @@ function today() {
 function calDesc(ev, generated = today()) {
   const urls = [...new Set(ev.flatMap(e => e.srcs.map(k => src(k).url)))];
   return [
-    '天文カレンダー（yorozu-craft ほしぞらさんぽ）。新月・上弦・満月・下弦（朔弦望）、流星群の極大、日食・月食、星の食、十三夜、伝統的七夕。日時は日本時間で、国立天文台の発表を書き写したもの（クレジット: 国立天文台）。星の食・半影月食・十三夜・伝統的七夕は計算したもの。',
+    '天文カレンダー（yorozu-craft ほしぞらさんぽ）。新月・上弦・満月・下弦（朔弦望）、流星群の極大、日食・月食、星の食、中秋の名月、十三夜、伝統的七夕。日時は日本時間で、国立天文台の発表を書き写したもの（クレジット: 国立天文台）。星の食・半影月食・中秋の名月・十三夜・伝統的七夕は計算したもの。',
     'ライセンス: CC0 1.0（パブリック・ドメイン提供） https://creativecommons.org/publicdomain/zero/1.0/deed.ja',
     `確認日: ${O.CHECKED}（新月・満月・流星群・日食・月食）、${O.CHECKED_QUARTERS}（上弦・下弦）。新月・上弦・満月・下弦は自前の計算（Meeus）と2分以内で一致することを確かめた`,
     `生成日: ${generated}（このファイルの中身が変わった日）`,
@@ -161,11 +161,11 @@ function buildJson(generated = today()) {
   const ev = events();
   const urls = [...new Set(ev.flatMap(e => e.srcs.map(k => src(k).url)))];
   const data = {
-    title: '天文カレンダー（朔弦望・流星群の極大・日食と月食・星の食・十三夜・伝統的七夕）',
+    title: '天文カレンダー（朔弦望・流星群の極大・日食と月食・星の食・中秋の名月・十三夜・伝統的七夕）',
     license: 'CC0-1.0',
     license_url: 'https://creativecommons.org/publicdomain/zero/1.0/deed.ja',
     publisher: 'yorozu-craft（Youhei Oonuki）',
-    credit: '国立天文台（日時は国立天文台の発表を書き写したもの。星の食・半影月食・十三夜・伝統的七夕は計算したもの）',
+    credit: '国立天文台（日時は国立天文台の発表を書き写したもの。星の食・半影月食・中秋の名月・十三夜・伝統的七夕は計算したもの）',
     homepage: BASE + 'calendar/',
     data_url: JSON_URL,
     ics_url: ICS_URL,
@@ -176,7 +176,7 @@ function buildJson(generated = today()) {
     generated,
     source: urls,
     coverage: { from: O.COVERAGE.from, to: O.COVERAGE.to, note: '日食・月食はデータベースの日付まで' },
-    note: '時刻のある予定の start は UTC の ISO 8601（日本時間は +9 時間）、日付だけの予定（流星群の「このころ」・日食・月食）は日本の日付。中秋の名月・惑星の見ごろ・接近は入れていない。',
+    note: '時刻のある予定の start は UTC の ISO 8601（日本時間は +9 時間）、日付だけの予定（流星群の「このころ」・日食・月食）は日本の日付。惑星の見ごろ・接近は入れていない。',
     events: ev.map(e => ({
       id: e.uid,
       ...(e.start.time ? { start: new Date(Date.parse(e.start.time)).toISOString().replace(/\.000Z$/, 'Z') } : { date: e.start.date }),
