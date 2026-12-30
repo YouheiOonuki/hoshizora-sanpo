@@ -4,7 +4,7 @@
     "shinwa/index.html": "tools/shinwa-data.js#CHECKED",
     "shinwa/kamigami.html": "tools/shinwa-data.js#CHECKED",
     "shinwa/keizu.html": "tools/shinwa-data.js#CHECKED",
-    "shinwa/namae.html": "tools/shinwa-data.js#CHECKED",
+    "shinwa/namae.html": ["tools/shinwa-data.js#CHECKED", "tools/shinwa-data.js#CHECKED", "tools/shinwa-data.js#WAMEI_CHECKED"],
     "shinwa/seiza/ari.html": "tools/shinwa-data.js#CHECKED",
     "shinwa/seiza/cen.html": "tools/shinwa-data.js#CHECKED",
     "shinwa/seiza/crb.html": "tools/shinwa-data.js#CHECKED",

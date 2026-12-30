@@ -299,7 +299,7 @@ td.variant{color:var(--ink-dim);}
 .kz-find select{font:inherit;font-size:14px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:4px 8px;}
 tr:target{background:rgba(240,200,110,.1);}
 
-table.gods{min-width:760px;} table.kz-table{min-width:620px;} table.els{min-width:600px;} table.wakusei{min-width:620px;} table.wakusei td:nth-child(-n+3){white-space:nowrap;}
+table.gods{min-width:760px;} table.kz-table{min-width:620px;} table.els{min-width:600px;} table.wakusei{min-width:620px;} table.wamei td:first-child,table.wamei small a{white-space:nowrap;} table.wamei td:last-child{min-width:13em;} table.wakusei td:nth-child(-n+3){white-space:nowrap;}
 .scroll{-webkit-overflow-scrolling:touch;}
 details.kz-all{margin:18px 0;} details.kz-all summary{cursor:pointer;color:var(--line);font-family:var(--serif);font-size:17px;}
 
