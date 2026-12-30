@@ -1,0 +1,158 @@
+/* 吾妻鏡の日食・月食の記事と、鎌倉の空
+   1. 主役は選んだ夜の空。横に「記事」と「計算」を 2 行で並べる
+   2. 下の年の帯は、置く段が記事の字（見えた・見えず・字なし・記事なし）、印の形が計算の答え
+   色: 日食は金、月食は銀、皆既は銅。段の地は、見えたが青、見えずが夜の色 */
+:root{color-scheme:light;--kami:#f3f1ea;--sumi:#1b2130;--usu:#535b6b;--sen:#cbc8bb;--shu:#b3361b;--ao:#23607f;--yoru:#1a2140;--kin:#f6b42c;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif;--m:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif;--x:clamp(16px,4.4vw,64px);}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--kami);color:var(--sumi);font:400 16px/1.65 var(--f);}
+a{color:inherit;text-underline-offset:3px;}
+p{margin:0;}
+[hidden]{display:none !important;}
+:focus-visible{outline:3px solid var(--sumi);outline-offset:3px;}
+#mincho{font-family:var(--m);}
+.nw{white-space:nowrap;}
+.bar{padding:0 var(--x);}
+.bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;}
+h1{margin:0;padding:0 var(--x);font-size:24px;line-height:1.35;}
+.lead{padding:2px var(--x) 10px;font-size:16px;line-height:1.6;}
+
+
+/* 2 つの夜の札 */
+.fuda{display:flex;padding:0 var(--x);gap:4px;}
+.fuda button{flex:0 1 300px;text-align:left;border:0;border-radius:6px 6px 0 0;background:#dcd9cc;color:var(--sumi);padding:7px 16px 8px;min-height:56px;font:400 14px/1.35 var(--f);cursor:pointer;}
+.fuda b{display:block;font-size:16px;}
+.fuda span{display:block;}
+.fuda [aria-pressed=true]{background:var(--yoru);color:#fff;}
+
+/* 選んだ日の空 */
+.sora{display:grid;grid-template-columns:minmax(0,1fr) 408px;scroll-margin-top:0;}
+.scene{position:relative;min-height:556px;overflow:hidden;background:var(--yoru);}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.panel{padding:4px var(--x) 0 24px;display:flex;flex-direction:column;}
+.date{line-height:1.4;}
+.date b{display:block;font-size:25px;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.date span{font-size:15px;}
+.kura{margin:6px 0 0;}
+.kura>div{display:grid;grid-template-columns:44px 1fr;align-items:baseline;border-top:1px solid var(--sen);min-height:44px;padding:4px 0;}
+.kura dt{font-size:14px;color:var(--usu);}
+.kura dd{margin:0;font-weight:700;font-size:17px;line-height:1.35;}
+.kura dd b{font-size:26px;line-height:1.25;color:var(--shu);margin:0 3px;font-variant-numeric:tabular-nums;}
+.kura dd b:first-child{margin-left:0;}
+#kiroku b{color:var(--sumi);}
+#kiroku b{margin:0 10px 0 0;}
+#kiroku span{font-size:15px;font-weight:400;display:inline-block;}
+.sub{font-size:14.5px;line-height:1.5;min-height:44px;border-top:1px solid var(--sen);padding-top:5px;}
+#ji{margin-top:4px;font-size:14px;line-height:1.5;color:var(--usu);min-height:78px;}
+#ji b{display:block;font:400 17px/1.55 var(--m);color:var(--sumi);}
+#ji .k{display:block;margin-top:2px;}
+.jikan{min-height:116px;}
+.jikan[data-off]>*{visibility:hidden;}
+#keika{display:block;width:100%;height:44px;margin-top:2px;}
+.jikan label{display:flex;justify-content:space-between;font-size:14px;color:var(--usu);}
+.jikan output{font-weight:700;color:var(--shu);font-variant-numeric:tabular-nums;}
+#toki{display:block;width:100%;height:44px;margin:0;accent-color:var(--shu);cursor:pointer;}
+.acts{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:8px;margin-top:4px;}
+.acts button{min-height:46px;padding:6px 4px;border:2px solid var(--sumi);border-radius:4px;background:transparent;color:var(--sumi);font:700 15px/1.3 var(--f);cursor:pointer;}
+.acts button:disabled{opacity:.4;cursor:default;}
+.acts .main{background:var(--sumi);color:var(--kami);}
+.msg{font-size:15px;min-height:24px;overflow-wrap:anywhere;}
+
+
+/* 年の帯。段が記事の字、印の形が計算の答え */
+.hyo{padding:12px var(--x) 0;}
+.dan{display:grid;grid-template-columns:286px minmax(0,1fr);color:#fff;margin-bottom:2px;}
+.mieta{background:var(--ao);}.mienu{background:var(--yoru);}.hoka{background:#4a4f5f;}.nai{background:#e4e1d5;color:var(--sumi);}
+.na{padding:7px 10px 7px 14px;display:flex;flex-direction:column;justify-content:center;}
+.na p{font-weight:700;font-size:15px;line-height:1.25;white-space:nowrap;}
+.na p b{font-size:22px;margin:0 3px;font-variant-numeric:tabular-nums;}
+.mieta .na p:first-child b,.mienu .na p:first-child b{font-size:34px;line-height:1.05;}
+.na .uchi{list-style:none;margin:2px 0 0;padding:0;font-size:13.5px;font-weight:400;line-height:1.5;}
+.na .uchi b{font-size:inherit;margin:0 1px;}
+.na .uchi li b{display:inline-block;min-width:1.4em;margin-right:6px;text-align:right;}
+.lane{position:relative;min-height:40px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,transparent 1px);background-size:0 0;}
+.lane i{position:absolute;top:0;bottom:0;width:1px;background:currentColor;opacity:.16;}
+.in{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border:0;padding:0;background:none;border-radius:50%;cursor:pointer;color:inherit;}
+.in span{display:none;position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);padding:4px 7px;border-radius:3px;background:var(--sumi);color:#fff;font:700 13px/1 var(--f);white-space:nowrap;z-index:5;pointer-events:none;}
+.in:hover span,.in:focus-visible span,.in[aria-pressed=true] span{display:block;}
+.in:hover{z-index:4;}
+.in[aria-pressed=true]{z-index:3;}
+.in[aria-pressed=true] span{background:var(--shu);}
+.in[aria-pressed=true]::after{content:"";position:absolute;inset:-3px;border:3px solid #ff7a55;border-radius:50%;}
+.in:focus-visible{outline-color:#ff7a55;}
+.nen{position:relative;height:24px;margin-left:286px;font-size:13px;color:var(--usu);font-variant-numeric:tabular-nums;}
+.nen span{position:absolute;transform:translateX(-50%);line-height:24px;white-space:nowrap;}
+.hanrei{list-style:none;margin:2px 0 0;padding:6px 12px;display:flex;flex-wrap:wrap;gap:2px 20px;font-size:14px;background:var(--yoru);color:#fff;}
+.hanrei li{display:flex;align-items:center;gap:7px;min-height:28px;}
+
+.setsu{padding:20px var(--x) 0;max-width:1080px;}
+.setsu h2,.notes h2{font-size:20px;line-height:1.4;margin:24px 0 8px;}
+.setsu p{margin:0 0 10px;}
+.notes{padding:0 var(--x) 32px;max-width:1080px;}
+.notes ul{margin:0;padding-left:1.2em;font-size:15px;}
+.notes li{margin:0 0 6px;}
+table{border-collapse:collapse;width:100%;max-width:760px;font-variant-numeric:tabular-nums;}
+.gen{font-family:var(--m);font-size:17px;}
+.setsu table,.notes table{max-width:980px;}
+.awa th a,.hare th a,.nashi th a,#ichiran th a{display:inline-flex;align-items:center;min-height:44px;}
+.awa tr:first-child th,.awa tbody tr:first-child td{border-top:3px solid var(--shu);}
+.awa thead tr:first-child th{border-top:0;}
+.awa td,.hare td,.nashi td,.notes td{padding-top:17px;}
+.awa th,.hare th,.nashi th,.notes th{padding-top:4px;}
+th a{white-space:nowrap;}
+th span.sei span{display:inline-block;margin-right:10px;white-space:nowrap;}
+th span.sei{display:block;font-size:13px;color:var(--usu);}
+th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--sen);vertical-align:top;font-weight:400;}
+thead th{font-size:14px;color:var(--usu);}
+tbody th{white-space:nowrap;}
+td span{display:inline-block;margin-right:10px;white-space:nowrap;}
+.cap{margin-top:6px;font-size:14px;line-height:1.55;color:var(--usu);}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;}
+summary::before{content:"＋";margin-right:8px;}
+details[open]>summary::before{content:"－";}
+.ichi a{display:inline-flex;align-items:center;min-height:44px;}
+.ichi td{padding-top:17px;}
+.ichi th{padding-top:4px;padding-bottom:4px;}
+footer{padding:12px var(--x) 28px;border-top:1px solid var(--sen);}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
+footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
+
+@media (min-width:981px) and (max-width:1180px){.sora{grid-template-columns:minmax(0,1fr) 380px;}}
+/* 幅の狭い画面 */
+@media (max-width:980px){
+  h1{font-size:20px;}
+  .lead{font-size:15px;line-height:1.55;}
+  .fuda{padding:0;}
+  .fuda button{flex:1 1 0;padding:7px 8px 8px var(--x);border-radius:0;font-size:13px;}
+  .fuda button+button{padding-left:12px;}
+  .fuda b{font-size:14px;}
+  .sora{display:block;}
+  .scene{min-height:0;height:clamp(280px,42vh,430px);}
+  .panel{padding:8px var(--x) 0;}
+  .date b{font-size:23px;}
+  #ji{min-height:0;}
+  .sub{min-height:0;padding-bottom:4px;}
+  .jikan{min-height:0;}
+  .jikan[data-off]{display:none;}
+  .hyo{padding:14px 0 0;}
+  .dan{display:block;}
+  .na{padding:7px var(--x) 0;}
+  .na .uchi{font-size:13px;}
+  .mieta .na p:first-child b,.mienu .na p:first-child b{font-size:28px;}
+  .lane{margin:0 10px;min-height:32px;}
+  .nen{margin:0 10px;}
+  .hanrei{padding:6px var(--x);gap:0 14px;font-size:13px;}
+  .in[aria-pressed=true]::after{inset:-2px;}
+  th,td{padding-right:8px;font-size:14px;}
+  tbody th{white-space:normal;}
+  .gen{font-size:15px;}
+  th span.sei{font-size:12px;white-space:normal;max-width:8em;}
+  #ichiran tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--sen);padding:4px 0 8px;}
+  #ichiran th{grid-column:1/-1;border:0;padding:0;}
+  #ichiran td{border:0;padding:0 8px 0 0;}
+  #ichiran td:last-child{grid-column:1/-1;}
+  .ichi thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+}
+@media (max-width:350px){.date b{white-space:normal;}.fuda b{font-size:13px;}.na p{white-space:normal;}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;}}
+@media (max-width:350px){#kurabe th,#kurabe td{font-size:12.5px;padding-right:5px;}#kurabe td span{display:block;}}

@@ -50,9 +50,9 @@
 | `tests/astro.test.js` | 天文計算を PyEphem の値と照合するテスト |
 | `tests/hayamiban.test.js` | 早見盤の目盛りを合わせたときの星の位置を、プラネタリウムと同じ計算（歳差・恒星時・高度方位）の空と比べるテスト（2026〜2050 年・5 地点で 1° 以内、窓の内外が地平線の上下と一致） |
 | `tests/old-eclipses.test.js` | 599〜2035 年の日食 10 件の最大の時刻を NASA の表と照合（昔の月と太陽の位置。599 年で 20 分、1600 年より後で 7 分以内） |
-| `anohi/index.html`・`ichiran.css`・`ichiran.js`・`next.css`・`e/` | 古典に書かれた空の再現（13 枚の一覧）。端末の記録から、印と見た日を出す。印が付くのは、蕪村は合う日に止めた時、道長は歌の夜と前の夜の両方を見た時、明月記は 2 つの記録の印を両方押した時、西行は 15 日と 16 日の両方を見た時、赤壁賦は斗と牛の間の日に止めた時、土佐日記は 1 月 20 日に山から出る点と海から出る点の両方を見た時、本能寺の変の前日の日食は 6 月 1 日の欠けた太陽と食のない日の両方を見た時（開いただけでは付かない）。`e/` の絵は `node tools/anohi-thumbs.mjs <playwright の在るフォルダ>` で各ページから作る（共有の絵 `og/` も）。`next.css` は各ページに共通の、ほかの 10 枚への入口。ほしぞらさんぽの使い方カードからリンクしている |
+| `anohi/index.html`・`ichiran.css`・`ichiran.js`・`next.css`・`e/` | 古典に書かれた空の再現（14 枚の一覧）。端末の記録から、印と見た日を出す。印が付くのは、蕪村は合う日に止めた時、道長は歌の夜と前の夜の両方を見た時、明月記は 2 つの記録の印を両方押した時、西行は 15 日と 16 日の両方を見た時、赤壁賦は斗と牛の間の日に止めた時、土佐日記は 1 月 20 日に山から出る点と海から出る点の両方を見た時、本能寺の変の前日の日食は 6 月 1 日の欠けた太陽と食のない日の両方を見た時（開いただけでは付かない）。`e/` の絵は `node tools/anohi-thumbs.mjs <playwright の在るフォルダ>` で各ページから作る（共有の絵 `og/` も）。`next.css` は各ページに共通の、ほかの 13 枚への入口。ほしぞらさんぽの使い方カードからリンクしている |
 | `eclipse.js` | 日食と月食の形（食分・向き・影の大きさ）。`astro.js` より項の多い式で、食の前後の空の頁の絵だけが使う。国立天文台の値・古典の空の頁との照らしは `tests/eclipse-shape.test.js` |
-| `anohi/sora-link.js` | 13 枚の「この夜の空を開く」（昼は「この時の空を開く」）。頁の場面から空の頁の URL を作る。頁ごとの日付・時刻・場所・話に出る太陽や月の向きは `SCENE`。日食の 2 枚は一覧の行にも「空を開く」。試験は `tests/sora-link.test.js` |
+| `anohi/sora-link.js` | 14 枚の「この夜の空を開く」（昼は「この時の空を開く」）。頁の場面から空の頁の URL を作る。頁ごとの日付・時刻・場所・話に出る太陽や月の向きは `SCENE`。日食の 2 枚は一覧の行にも「空を開く」。試験は `tests/sora-link.test.js` |
 | `anohi/muki.js` | 月の光っている側の向き。月と太陽の高さと方位から、球の上の式で出す。菜の花・明月記・赤壁賦・土佐日記の絵が使う（道長・西行は `sora.js` の `sunward`） |
 | `tests/anohi-muki.test.js` | 月の形が出る 6 枚の、月の光っている側の向きを、別の求め方と照合 |
 | `anohi/nanohana/`（`sora.js`・`ku.js`・`app.js`・`nanohana.css`・`index.html`） | 「菜の花や月は東に日は西に」の空。1774-05-03 の前後 60 日の日の入りの月と太陽。`?d=1774-04-25` で日付を渡す。月が東・日が西の日で止まると記録に残る（`hoshizora-sanpo_anohi-nanohana`）。シェアの画像は canvas で作る。`ku.js` は `tools/build-ku.py`（Noto Serif JP、OFL 1.1）の生成物 |
@@ -74,6 +74,8 @@
 | `anohi/shokunihongi/`（`kiji.js`・`sora.js`・`miyako.js`・`app.js`・`shokunihongi.css`・`index.html`） | 続日本紀の日食の記事 72 件と、記事の無い食 14 件を、697〜791 年の帯に並べる。都で欠けた日は帯の上、都では見えない日は下。`?d=734-12-30`（ユリウス暦）で 1 件を渡す。`kiji.js` は `tools/build-shokunihongi.mjs` の生成物（NASA の日食の表のベッセル要素）、`miyako.js` は藤原・平城・恭仁・長岡の景色の絵（寺は `TERA` に書いた年から描く）。端末には何も残さない |
 | `tests/anohi-shokunihongi.test.js` | 72 件の分類・食分・時刻と、記事の無い 14 件を、下調べの表（`tests/fixtures/shokunihongi-*`）と照合。国立天文台の値、画面の字の数、出典、絵の寺の年 |
 | `anohi/rikkokushi/`（`kiji.js`・`sora.js`・`miyako.js`・`app.js`・`rikkokushi.css`・`index.html`） | 日本後紀・続日本後紀・文徳実録・三代実録の日食の記事 89 件と、記事の無い食 4 件を、792〜887 年の帯に並べる。作りは `anohi/shokunihongi/` と同じ。`?d=873-07-28`（ユリウス暦）で 1 件を渡す。`kiji.js` は `tools/build-rikkokushi.mjs` の生成物（記事の字は国史大系の画像と照らした物）。`miyako.js` は長岡・平安の景色の絵 |
+| `anohi/azumakagami/`（`kiji.js`・`sora.js`・`kamakura.js`・`app.js`・`azumakagami.css`・`index.html`） | 吾妻鏡の日食 22 件・月食 37 件の記事と、鎌倉の空。`?d=1215-09-09`（記事の日のユリウス暦）で 1 件を渡す。`kiji.js` は `tools/build-azumakagami.mjs` の生成物（原文は吉川本の画像と照らした物）。月食は `eclipse.js` で計算する。建長 4 年 2 月 1 日の 1 件（`S追`）は数に入れない |
+| `tests/anohi-azumakagami.test.js` | 記事の一覧（`tests/fixtures/azumakagami-hyo.tsv`）と、区分・食分・時刻・合う合わないを照合。国立天文台の値、湯浅の値の在る 6 件、画面の数 |
 | `tools/build-nisshoku.js` | 六国史の日食の記事 172 件の表（`data/nisshoku.json`、CC0）を、日本書紀・続日本紀・日本後紀〜三代実録の 3 ページの計算から書き出す |
 | `tests/anohi-rikkokushi.test.js` | 89 件の分類・食分・時刻と、記事の無い 4 件を、下調べの表（`tests/fixtures/rikkokushi-*`）と照合。六国史の表（3 ページで同じか）、`data/nisshoku.json`、国立天文台の値、記事の字、画面の字の数、絵の寺の年 |
 | `anohi/mizushima/`（`sora.js`・`ku.js`・`app.js`・`mizushima.css`・`index.html`） | 水島の戦いの日（1183-11-17、ユリウス暦）の日食と、空の明るさ。残る光（隠れていない面積）と、晴れた空の照度（米海軍天文台 Circular No. 171 の式）が同じになる夕方の時刻を並べる。`?t=1143` で時刻を渡す。絵の明るさは照度の対数。保存しない |
