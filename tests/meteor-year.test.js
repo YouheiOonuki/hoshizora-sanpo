@@ -117,7 +117,7 @@ test('頁の帯: 過ぎていない年ごとに 6 か所が並び、見ごろの
     const all = big.filter(m => m.shower === id), ahead = all.filter(m => m.view.slice(0, 10) >= modified), rows = ahead.length ? ahead : all.slice(-1);
     assert.equal(charts.length, rows.length, id);
     for (const c of charts) assert.deepEqual([...c.matchAll(/<li><a [^>]*>([^<]+)</g)].map(x => x[1]), ['札幌', '仙台', '東京', '大阪', '福岡', '那覇']);
-    for (const m of rows) assert.ok(html.includes(`<div data-date="${m.view.slice(0, 10)}"${m === rows.at(-1) ? ' data-last' : ''}><h3>`), m.view);
+    for (const m of rows) assert.match(html, new RegExp(`<div data-date="${m.view.slice(0, 10)}"(?: data-end="[^"]+")?${m === rows.at(-1) ? ' data-last' : ''}><h3>`), m.view);
   }
 });
 
@@ -205,7 +205,7 @@ test('作る日が 2027-01-05: 次の値がまだ無いしぶんぎ座の頁は�
   const q = build('2027-01-05')('quadrantids');
   assert.deepEqual(years(q), same(2027));
   // 6 か所すべてが data-last（過ぎても隠れない）
-  assert.equal((q.body.match(/data-date="2027-01-04" data-last/g) || []).length, 6);
+  assert.equal((q.body.match(/data-date="2027-01-04" data-end="2027-01-04T05:56[^"]*" data-last/g) || []).length, 6);
 });
 
 test('過ぎたかどうかの境目は見ごろの夜の日: 当日は残り、翌日に次の年へ', () => {
@@ -218,8 +218,24 @@ test('一覧の頁も同じ夜を境目にする（「次の流星群」と、�
   for (const id of ['index', 'meteor-showers']) {
     const next = d => build(d)(id).body.match(/data-next="meteor">([^<]*)</)[1];
     assert.match(next('2026-12-15'), /ふたご座流星群/, id);
-    assert.match(next('2026-12-29'), /しぶんぎ座流星群.*2027年1月4日/, id);
-    assert.match(build('2026-12-29')(id).body, /data-date="2026-12-15" data-kind="meteor"/, id);
+    assert.match(next('2026-12-29'), /しぶんぎ座流星群.*2027年1月3日の夜〜4日の明け方/, id);
+    assert.match(build('2026-12-29')(id).body, /data-date="2026-12-15" data-end="2026-12-15T05:47[^"]*" data-kind="meteor"/, id);
+  }
+});
+
+test('日本で見る夜: 見ごろの字から夜と終わりの時刻が決まり、天文カレンダーと tenmon.json（星空の入口が読む）で同じ', () => {
+  const night = (s, y) => Y.watchNight(O.METEOR_PEAKS.find(m => m.shower === s && m.peak.startsWith(String(y))));
+  assert.deepEqual([night('quadrantids', 2027).from, night('quadrantids', 2027).label], ['2027-01-03', '1月3日の夜〜4日の明け方']);
+  assert.equal(night('geminids', 2026).label, '12月14日の夜〜15日の明け方');      // 「14日深夜」は 14 日の夜から
+  assert.equal(night('eta-aquariids', 2027).label, '5月5日の夜〜8日の明け方');
+  assert.equal(night('leonids', 2027).label, '11月17日の夜〜19日の明け方');
+  assert.equal(night('orionids', 2026).label, null);                              // 日にちの無い見ごろ
+  const j = require('../data/tenmon.json').events.filter(e => e.watch);
+  assert.equal(j.length, O.METEOR_PEAKS.length);
+  for (const m of O.METEOR_PEAKS) {
+    const n = Y.watchNight(m), h = new Date(n.end + 9 * 3600e3).getUTCHours();
+    assert.ok(n.end > Date.parse(m.view) && h >= 4 && h < 6, m.shower + m.view);
+    assert.ok(j.some(e => e.watch.from === n.from && Date.parse(e.watch.end) === n.end && (e.watch.label || null) === n.label), m.shower);
   }
 });
 
@@ -257,7 +273,7 @@ test('英語版の境目と一覧も日本語版と同じ夜', () => {
     const next = d => buildE(d)(id).match(/data-next="meteor">([^<]*)</)[1];
     assert.match(next('2026-12-15'), /Geminids/, id);
     assert.match(next('2026-12-29'), /Jan 4, 2027.*Quadrantids/, id);
-    const nights = h => [...h.matchAll(/data-date="([0-9-]+)" data-kind="meteor"/g)].map(m => m[1]).sort();
+    const nights = h => [...h.matchAll(/data-date="([0-9-]+)"(?: data-end="[^"]+")? data-kind="meteor"/g)].map(m => m[1]).sort();
     assert.deepEqual(nights(buildE('2026-12-29')(id)), nights(build('2026-12-29')(id).body), id);
   }
 });

@@ -1459,13 +1459,14 @@ UID:tenmon-eclipse-2029-12-21-moon@yorozu-craft.com
 DTSTAMP:20261113T000000Z
 DTSTART;VALUE=DATE:20291221
 DTEND;VALUE=DATE:20291222
-SUMMARY:皆既月食（日本で見られる）
+SUMMARY:皆既月食（日本では欠けたまま沈む）
 DESCRIPTION:国立天文台の発表による皆既月食の日で、日本
- で見られます。\n出典: 国立天文台 暦計算室「日月食等
- データベース」（2026〜2030年、中央標準時、日本付近で
- の見え方） https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsedb.cgi\n
- くわしく: https://yorozu-craft.com/hoshizora-sanpo/calendar/lunar-ecli
- pse.html
+ では欠けたまま月が沈みます（皆既が見えるのは福岡
+ ・石垣島などだけで、沈む前の6〜10分）。\n出典: 国立
+ 天文台 暦計算室「日月食等データベース」（2026〜2030
+ 年、中央標準時、日本付近での見え方） https://eco.mtk.nao
+ .ac.jp/cgi-bin/koyomi/eclipsedb.cgi\nくわしく: https://yorozu-craft.co
+ m/hoshizora-sanpo/calendar/lunar-eclipse.html
 URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/lunar-eclipse.html
 TRANSP:TRANSPARENT
 END:VEVENT
@@ -1476,11 +1477,12 @@ DTSTART;VALUE=DATE:20300601
 DTEND;VALUE=DATE:20300602
 SUMMARY:金環日食（日本付近で中心食）
 DESCRIPTION:国立天文台の発表による金環日食の日で、日本
- 付近で中心食になります。\n出典: 国立天文台 暦計算室
- 「日月食等データベース」（2026〜2030年、中央標準時、
- 日本付近での見え方） https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/ec
- lipsedb.cgi\nくわしく: https://yorozu-craft.com/hoshizora-sanpo/calend
- ar/solar-eclipse.html
+ 付近で中心食になります（札幌・旭川・釧路などで金
+ 環。函館・稚内と、本州から南は部分日食）。\n出典: 
+ 国立天文台 暦計算室「日月食等データベース」（2026〜
+ 2030年、中央標準時、日本付近での見え方） https://eco.mtk
+ .nao.ac.jp/cgi-bin/koyomi/eclipsedb.cgi\nくわしく: https://yorozu-craf
+ t.com/hoshizora-sanpo/calendar/solar-eclipse.html
 URL:https://yorozu-craft.com/hoshizora-sanpo/calendar/solar-eclipse.html
 TRANSP:TRANSPARENT
 END:VEVENT

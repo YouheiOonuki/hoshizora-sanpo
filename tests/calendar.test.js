@@ -88,9 +88,9 @@ test('頭の「次の流星群」は、極大でなく見ごろを出す（入�
   const fs = require('fs'), path = require('path');
   for (const f of ['index.html', 'meteor-showers.html']) {
     const html = fs.readFileSync(path.join(__dirname, '..', 'calendar', f), 'utf8');
-    assert.ok(html.includes('data-summary="しぶんぎ座流星群　見ごろは2027年1月4日未明（最も多いのは5時ごろ）。東京では2時40分〜5時20分が見やすい"'), f);
+    assert.ok(html.includes('data-summary="しぶんぎ座流星群　2027年1月3日の夜〜4日の明け方。見ごろは4日未明（最も多いのは5時ごろ）。東京では2時40分〜5時20分が見やすい"'), f);
     const all = [...html.matchAll(/data-kind="meteor" data-summary="([^"]*)"/g)].map(m => m[1]);
     assert.strictEqual(all.length, O.METEOR_PEAKS.length, f);
-    for (const s of [...all, html.match(/data-next="meteor">([^<]*)</)[1]]) assert.match(s, /見ごろは\d{4}年\d+月\d+日/, s);
+    for (const s of [...all, html.match(/data-next="meteor">([^<]*)</)[1]]) assert.match(s, /　\d{4}年\d+月\d+日の夜〜(\d+月)?\d+日の明け方。見ごろは\d+(日|月\d+日)|　見ごろは\d{4}年\d+月\d+日（.）ごろ（/, s);
   }
 });

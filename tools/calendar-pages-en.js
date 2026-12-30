@@ -40,7 +40,7 @@ const SHOWERS_EN = {
 };
 const ECLIPSE_TYPE = { '皆既月食': 'Total lunar eclipse', '部分月食': 'Partial lunar eclipse', '皆既日食': 'Total solar eclipse',
   '金環日食': 'Annular solar eclipse', '部分日食': 'Partial solar eclipse' };
-const JAPAN_VIS = { visible: 'Visible from Japan', none: 'Not visible from Japan', central: 'Central eclipse near Japan (annular or total in part of the area)' };
+const JAPAN_VIS = { visible: 'Visible from Japan', partial: 'From Japan the Moon sets partly eclipsed', none: 'Not visible from Japan', central: 'Central eclipse near Japan (annular or total in part of the area)' };
 const TSUKIMI = { '中秋の名月': 'Chūshū no meigetsu (mid-autumn moon)', '十三夜': 'Jūsan-ya (13th-night moon)' };
 
 /** 出典の英語表記（キーから。国立天文台のページはどれも日本語） */
@@ -325,7 +325,7 @@ ${sources(O.MOON_PHASES.map(r => r.src))}`;
 <p class="lead">Height of the radiant above the horizon on the night of ${(d => `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`)(new Date(base - DAY))}–${+date.slice(8)}, ${date.slice(0, 4)}, calculated by this site. Times are local solar time, usually within an hour of standard clock time (add an hour under daylight saving time). The higher the radiant, the more meteors you see.</p>`;
   }
   for (const id of ['perseids', 'geminids', 'quadrantids']) {
-    const s = SHOWERS_EN[id], { live, when, one, script } = showing(meteorRows(id));
+    const s = SHOWERS_EN[id], { live, when, one, script } = showing(meteorRows(id), e => ` data-date="${C.endOf(e)}"`);
     const yearOf = e => e.date.slice(0, 4), year = yearOf(live[0]);
     const radiant = C.SHOWERS[id].cons.map(con).join(' and ');
     const body = `${crumbs(s.name)}
@@ -379,7 +379,8 @@ ${sources(all.map(e => e.src[0]))}`;
 
   /* ---- 日食・月食 ---- */
   const eclipseTable = bodyId => `<div class="scroll" tabindex="0" data-empty="The next dates will be added after checking NAOJ’s announcement."><table class="evtable stack"><thead><tr><th>Date (JST)</th><th>Type</th><th>From Japan</th></tr></thead><tbody>${events.filter(e => e.kind === 'eclipse' && e.rec.body === bodyId).map(e => {
-    const r = e.rec, vis = r.japan === 'visible' ? '<b>Visible</b>' : r.japan === 'central' ? '<b>Central eclipse in part of the area</b>' : 'Not visible';
+    const r = e.rec, note = r.japan === 'partial' || r.japan === 'central' ? `<br><small>${esc(r.en)}</small>` : '';
+    const vis = (r.japan === 'visible' ? '<b>Visible</b>' : r.japan === 'partial' ? '<b>Moon sets partly eclipsed</b>' : r.japan === 'central' ? '<b>Central eclipse in part of the area</b>' : 'Not visible') + note;
     return `<tr data-date="${e.date}" data-kind="${bodyId}-eclipse${r.japan !== 'none' ? '-jp' : ''}" data-summary="${esc(`${e.dateText || jstDateLabel(e.date)} (JST): ${e.title}`)}"><td>${esc(e.dateText || jstDateLabel(e.date))}</td><td>${esc(e.title)}</td><td data-th="From Japan">${vis}</td></tr>`;
   }).join('')}</tbody></table></div>`;
   const nextJp = bodyId => events.find(e => e.kind === 'eclipse' && e.rec.body === bodyId && e.rec.japan !== 'none' && upcoming(e));

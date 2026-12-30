@@ -44,7 +44,7 @@
     "to": "2027-12-31",
     "note": "日食・月食はデータベースの日付まで"
   },
-  "note": "時刻のある予定の start は UTC の ISO 8601（日本時間は +9 時間）、日付だけの予定（流星群の「このころ」・日食・月食）は日本の日付。惑星の見ごろ・接近は入れていない。",
+  "note": "時刻のある予定の start は UTC の ISO 8601（日本時間は +9 時間）、日付だけの予定（流星群の「このころ」・日食・月食）は日本の日付。流星群の watch は日本で見る夜（from は夜の始まる日、end は見ごろの過ぎる時刻、label は夜の言い方）。惑星の見ごろ・接近は入れていない。",
   "events": [
     {
       "id": "tenmon-meigetsu-2026-09-25",
@@ -118,6 +118,10 @@
     {
       "id": "tenmon-meteor-orionids-2026",
       "date": "2026-10-22",
+      "watch": {
+        "from": "2026-10-22",
+        "end": "2026-10-22T20:16:00Z"
+      },
       "summary": "オリオン座流星群が極大",
       "description": "極大は2026年10月22日ごろで、見ごろは極大を中心とした前後数日間の夜半から未明、流星数のめやすは1時間に5〜10個程度です（未明に月が沈んだ後は条件が良い）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/meteor-showers.html#orionids",
@@ -174,6 +178,10 @@
     {
       "id": "tenmon-meteor-taurids-s-2026",
       "date": "2026-11-06",
+      "watch": {
+        "from": "2026-11-06",
+        "end": "2026-11-06T20:24:00Z"
+      },
       "summary": "おうし座南流星群が極大",
       "description": "極大は2026年11月6日ごろで、見ごろは11月上旬で、ほぼ一晩中見える、流星数のめやすは1時間に2〜3個程度です（夜半前は月の条件が良い）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/meteor-showers.html#taurids-s",
@@ -200,6 +208,10 @@
     {
       "id": "tenmon-meteor-taurids-n-2026",
       "date": "2026-11-13",
+      "watch": {
+        "from": "2026-11-13",
+        "end": "2026-11-13T20:28:00Z"
+      },
       "summary": "おうし座北流星群が極大",
       "description": "極大は2026年11月13日ごろで、見ごろは11月上旬から中旬で、ほぼ一晩中見える、流星数のめやすは1時間に2個程度です（月の条件は比較的良い）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/meteor-showers.html#taurids-n",
@@ -226,6 +238,11 @@
     {
       "id": "tenmon-meteor-leonids-2026",
       "start": "2026-11-18T00:00:00Z",
+      "watch": {
+        "from": "2026-11-17",
+        "end": "2026-11-17T20:30:00Z",
+        "label": "11月17日の夜〜18日の明け方"
+      },
       "summary": "しし座流星群が極大",
       "description": "極大は日本時間で2026年11月18日 9時00分ごろで、見ごろは11月18日未明、流星数のめやすは1時間に5個程度です（月の条件は良い）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/meteor-showers.html#leonids",
@@ -291,6 +308,11 @@
     {
       "id": "tenmon-meteor-geminids-2026",
       "start": "2026-12-14T14:00:00Z",
+      "watch": {
+        "from": "2026-12-14",
+        "end": "2026-12-14T20:47:00Z",
+        "label": "12月14日の夜〜15日の明け方"
+      },
       "summary": "ふたご座流星群が極大",
       "description": "極大は日本時間で2026年12月14日 23時00分ごろで、見ごろは14日深夜から15日未明（最も多いのは15日0時から2時ごろ）、流星数のめやすは1時間に60個程度です（月明かりがなく、極大時刻も良いため絶好の条件）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/geminids.html",
@@ -347,6 +369,11 @@
     {
       "id": "tenmon-meteor-quadrantids-2027",
       "start": "2027-01-04T03:00:00Z",
+      "watch": {
+        "from": "2027-01-03",
+        "end": "2027-01-03T20:56:00Z",
+        "label": "1月3日の夜〜4日の明け方"
+      },
       "summary": "しぶんぎ座流星群が極大",
       "description": "極大は日本時間で2027年1月4日 12時00分ごろで、見ごろは4日未明（最も多いのは5時ごろ）、流星数のめやすは1時間に15〜20個程度です（月の条件は良い。流星数は年による当たり外れが大きい）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/quadrantids.html",
@@ -572,6 +599,11 @@
     {
       "id": "tenmon-meteor-lyrids-2027",
       "start": "2027-04-23T02:00:00Z",
+      "watch": {
+        "from": "2027-04-22",
+        "end": "2027-04-22T19:39:00Z",
+        "label": "4月22日の夜〜23日の明け方"
+      },
       "summary": "4月こと座流星群が極大",
       "description": "極大は日本時間で2027年4月23日 11時00分ごろで、見ごろは23日未明、流星数のめやすは1時間に5個程度です（月が明るく条件は悪い）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/meteor-showers.html#lyrids",
@@ -611,6 +643,11 @@
     {
       "id": "tenmon-meteor-eta-aquariids-2027",
       "start": "2027-05-06T15:00:00Z",
+      "watch": {
+        "from": "2027-05-05",
+        "end": "2027-05-07T19:24:00Z",
+        "label": "5月5日の夜〜8日の明け方"
+      },
       "summary": "みずがめ座η（エータ）流星群が極大",
       "description": "極大は日本時間で2027年5月7日 0時00分ごろで、見ごろは6日〜8日の未明、流星数のめやすは1時間に5〜10個程度です（月明かりがなく絶好の条件）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/meteor-showers.html#eta-aquariids",
@@ -805,6 +842,10 @@
     {
       "id": "tenmon-meteor-delta-aquariids-s-2027",
       "date": "2027-08-01",
+      "watch": {
+        "from": "2027-08-01",
+        "end": "2027-08-01T19:31:00Z"
+      },
       "summary": "みずがめ座δ（デルタ）南流星群が極大",
       "description": "極大は2027年8月1日ごろで、見ごろは極大を中心とした数日間の深夜から未明、流星数のめやすは1時間に5個程度です（月の条件は良い）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/meteor-showers.html#delta-aquariids-s",
@@ -874,6 +915,11 @@
     {
       "id": "tenmon-meteor-perseids-2027",
       "start": "2027-08-13T08:00:00Z",
+      "watch": {
+        "from": "2027-08-13",
+        "end": "2027-08-13T19:39:00Z",
+        "label": "8月13日の夜〜14日の明け方"
+      },
       "summary": "ペルセウス座流星群が極大",
       "description": "極大は日本時間で2027年8月13日 17時00分ごろで、見ごろは14日未明、流星数のめやすは1時間に35個程度です（未明に月が沈んだ後は条件が良い）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/perseids.html",
@@ -1047,6 +1093,10 @@
     {
       "id": "tenmon-meteor-orionids-2027",
       "date": "2027-10-22",
+      "watch": {
+        "from": "2027-10-22",
+        "end": "2027-10-22T20:15:00Z"
+      },
       "summary": "オリオン座流星群が極大",
       "description": "極大は2027年10月22日ごろで、見ごろは極大を中心とした前後数日間の夜半から未明、流星数のめやすは1時間に3〜5個程度です（月が明るく条件は悪い）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/meteor-showers.html#orionids",
@@ -1086,6 +1136,10 @@
     {
       "id": "tenmon-meteor-taurids-s-2027",
       "date": "2027-11-06",
+      "watch": {
+        "from": "2027-11-06",
+        "end": "2027-11-06T20:23:00Z"
+      },
       "summary": "おうし座南流星群が極大",
       "description": "極大は2027年11月6日ごろで、見ごろは11月上旬で、ほぼ一晩中見える、流星数のめやすは1時間に3〜4個程度です（夜半後は月の条件が良い）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/meteor-showers.html#taurids-s",
@@ -1112,6 +1166,10 @@
     {
       "id": "tenmon-meteor-taurids-n-2027",
       "date": "2027-11-13",
+      "watch": {
+        "from": "2027-11-13",
+        "end": "2027-11-13T20:28:00Z"
+      },
       "summary": "おうし座北流星群が極大",
       "description": "極大は2027年11月13日ごろで、見ごろは11月上旬から中旬で、ほぼ一晩中見える、流星数のめやすは1時間に1〜2個程度です（月が明るく条件は悪い）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/meteor-showers.html#taurids-n",
@@ -1151,6 +1209,11 @@
     {
       "id": "tenmon-meteor-leonids-2027",
       "start": "2027-11-18T06:00:00Z",
+      "watch": {
+        "from": "2027-11-17",
+        "end": "2027-11-18T20:31:00Z",
+        "label": "11月17日の夜〜19日の明け方"
+      },
       "summary": "しし座流星群が極大",
       "description": "極大は日本時間で2027年11月18日 15時00分ごろで、見ごろは18日未明と19日未明、流星数のめやすは1時間に3〜5個程度です（月が明るく条件は悪い）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/meteor-showers.html#leonids",
@@ -1216,6 +1279,11 @@
     {
       "id": "tenmon-meteor-geminids-2027",
       "start": "2027-12-14T20:00:00Z",
+      "watch": {
+        "from": "2027-12-14",
+        "end": "2027-12-14T20:47:00Z",
+        "label": "12月14日の夜〜15日の明け方"
+      },
       "summary": "ふたご座流星群が極大",
       "description": "極大は日本時間で2027年12月15日 5時00分ごろで、見ごろは14日深夜から15日未明、流星数のめやすは1時間に25個程度です（月がたいへん明るく悪条件）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/geminids.html",
@@ -1385,8 +1453,8 @@
     {
       "id": "tenmon-eclipse-2029-12-21-moon",
       "date": "2029-12-21",
-      "summary": "皆既月食（日本で見られる）",
-      "description": "国立天文台の発表による皆既月食の日で、日本で見られます。",
+      "summary": "皆既月食（日本では欠けたまま沈む）",
+      "description": "国立天文台の発表による皆既月食の日で、日本では欠けたまま月が沈みます（皆既が見えるのは福岡・石垣島などだけで、沈む前の6〜10分）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/lunar-eclipse.html",
       "sources": [
         {
@@ -1399,7 +1467,7 @@
       "id": "tenmon-eclipse-2030-06-01-sun",
       "date": "2030-06-01",
       "summary": "金環日食（日本付近で中心食）",
-      "description": "国立天文台の発表による金環日食の日で、日本付近で中心食になります。",
+      "description": "国立天文台の発表による金環日食の日で、日本付近で中心食になります（札幌・旭川・釧路などで金環。函館・稚内と、本州から南は部分日食）。",
       "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/solar-eclipse.html",
       "sources": [
         {
