@@ -52,7 +52,8 @@ test('日付: 旧暦と西暦、URL の読み取り', () => {
 test('画面: 記事の字の札が 8 つ、本文と計算の値、日本書紀の日食の頁と行き来できる', () => {
   for (const k of S.KIJI) { const m = new RegExp(`data-k="${k.id}"><b>([^<]+)</b><span>(.*?)</span>`).exec(html); assert.equal(m[1], k.ji); assert.equal(m[2].replace(/<[^>]+>/g, ''), S.date(S.NEN[k.nen], k.i).old.replace(/^.*年/, '') + ' ' + S.clock(k.t)); }
   const a = at('tounan').comet, b = at('koubou').comet, c = at('gekkou'), d = at('seihoku').comet, r = Math.round;
-  for (const s of [`南東（方位${r(a.az)}°）、高さ${r(a.air)}°`, `高さ${r(b.air)}°`, `彗星から${r(c.gap)}°の所に半月（明るい部分${r(c.moon.illum * 100)}%）`, `北西（方位${r(d.az)}°）、高さ${r(d.air)}°`, '尾の長さは計算できない', '837年と684年の記事に時刻は書かれていない', '湯浅吉美', '斉藤国治', '西へ1〜11°外れる', ...[['inu', (o) => `方位${r(o.comet.az)}°、高さ${r(o.comet.air)}°。戌の方`], ['isshaku', (o) => `西（方位${r(o.comet.az)}°）、高さ${r(o.comet.air)}°。月は東の空、高さ${r(o.moon.air)}°`]].map(([k, g]) => g(at(k))), '『続日本紀』に彗星の記事はない']) assert.ok(words.includes(s), s);
+  for (const s of [`南東（方位${r(a.az)}°）、高さ${r(a.air)}°`, `高さ${r(b.air)}°`, `彗星から${r(c.gap)}°の所に半月（明るい部分${r(c.moon.illum * 100)}%）`, `北西（方位${r(d.az)}°）、高さ${r(d.air)}°`, '尾の長さは計算できない', '837年と684年の記事に時刻は書かれていない', '湯浅吉美', '斉藤国治', '『吾妻鏡 吉川本』中巻', '2日に「戌刻」の字がない', '西へ1〜11°外れる', ...[['inu', (o) => `方位${r(o.comet.az)}°、高さ${r(o.comet.air)}°。戌の方`], ['isshaku', (o) => `西（方位${r(o.comet.az)}°）、高さ${r(o.comet.air)}°。月は東の空、高さ${r(o.moon.air)}°`]].map(([k, g]) => g(at(k))), '『続日本紀』に彗星の記事はない']) assert.ok(words.includes(s), s);
+  assert.ok(html.includes('https://dl.ndl.go.jp/pid/1920991/1/97'));
   assert.match(html, /<p><a href="\.\.\/nihonshoki\/">/); assert.match(fs.readFileSync(path.join(DIR, '../nihonshoki/index.html'), 'utf8'), /684年の彗星の記事: <a href="\.\.\/halley\/">/);
 });
 test('書かない事: 中国の記録との一致、等級、868 年・877 年の記事。端末に保存しない・送らない', () => {
