@@ -45,6 +45,9 @@ LONE.forEach(s=>addStar(s[0],s[1],s[2],s[3],s[4],s[5],null,s[6]));
     addStar(raH, decD, mag, bv);
   }
 })();
+/* 1054 年の超新星（客星。かに星雲の所）。明るさは「大如歳星」（木星ほど）から、宋史の「没」の 1056-04-06 まで下げる。出すのは古典の空の「1054年の超新星」の初めの日から */
+const guest=stars[addStar(5+34/60+31.94/3600, 22+52.2/3600, -2, 0.3, '客星（1054年の超新星）')];
+guest.from=OldSky.read('1054-05-20T00:00Z',0); guest.to=OldSky.read('1056-04-06T00:00Z',0);
 /** 星座の中心（星の方向の平均） */
 const conCenters=()=>CONS.forEach(c=>{
   let x=0,y=0,z=0;
@@ -197,12 +200,16 @@ function render(now){
   const S=sun(TT(simMs));
   const [sAlt,sAz]=altAz(Math.sin(S.dec),Math.cos(S.dec),S.ra,lst,sinLat,cosLat);
   const sAltD=sAlt/DEG;
-  const dayF=smooth(-9,5,sAltD);           // 0 夜 → 1 昼
-  const starF=1-smooth(-9,-1,sAltD);       // 星の見えやすさ
   const M=moon(TT(simMs));
+  const near=M.illum<0.003?Eclipse.solar(loc,simMs):null;       // 太陽と月が近い（日食の前後）
+  const shade=M.illum>0.997?Eclipse.lunar(loc,simMs):null;      // 月が地球の影に近い（月食の前後）
+  const total=near&&sAltD>-1?1-smooth(0,0.002,near.rest):0;      // 皆既の間だけ、空を暗くして星を出す
+  const dayF=smooth(-9,5,sAltD)*(1-0.7*total);           // 0 夜 → 1 昼
+  const starF=Math.max(1-smooth(-9,-1,sAltD),0.4*total);       // 星の見えやすさ
   let [mAlt,mAz]=altAz(Math.sin(M.dec),Math.cos(M.dec),M.ra,lst,sinLat,cosLat);
   mAlt-=M.parallax*Math.cos(mAlt);          // 地表から見る月は少し低い（視差）
-  const moonF=M.illum*smooth(-2,10,mAlt/DEG)*(1-dayF);   // 月明かりの強さ
+  const lit=shade?1-0.97*Eclipse.area(shade.gap,shade.k):1;     // 月食で影に入っていない所
+  const moonF=lit*M.illum*smooth(-2,10,mAlt/DEG)*(1-dayF);   // 月明かりの強さ
   bodies=[{id:'sun',alt:sAlt,az:sAz,mag:-26.7},{id:'moon',alt:mAlt,az:mAz,mag:-12*M.illum,M}];
   for(const id of PLANET_IDS){
     const p=planet(id,TT(simMs),prec);
@@ -247,10 +254,12 @@ function render(now){
   }
 
   // 星の画面位置
+  const guestOn=simMs>=guest.from&&simMs<guest.to;
+  if(guestOn) guest.mag=lerp(-2,6,(simMs-guest.from)/(guest.to-guest.from));
   for(const s of stars){
     const [a,z]=toHz(s);
     s.alt=a;
-    if(a<-0.01){ s.vis=false; continue; }
+    if(a<-0.01||(s===guest&&!guestOn)){ s.vis=false; continue; }
     const p=project(a,z,f,sinA0,cosA0);
     if(!p||p[0]<-60||p[0]>W+60||p[1]<-60||p[1]>H+60){ s.vis=false; continue; }
     s.vis=true; s.sx=p[0]; s.sy=p[1];
@@ -361,20 +370,22 @@ function render(now){
     }
   }
 
-  // 太陽
-  const sb=bodies[0];
+  // 太陽と月。日食の前後は 2 つを同じ倍率で描き、欠けの深さと向きを Eclipse.solar に合わせる
+  const sb=bodies[0], mb=bodies[1];
+  if(sb.vis) sb.r=Math.max(9,0.53*DEG*f*2);
+  if(mb.vis) mb.r=Math.max(9,0.26*DEG*f*2.4);
+  const joined=!!near&&sb.vis&&joinDiscs(sb,mb,near,f,sinA0,cosA0);
   if(sb.vis){
-    const r=Math.max(9,0.53*DEG*f*2);
+    const r=sb.r, a=joined?Math.sqrt(near.rest):1;
     const sg=ctx.createRadialGradient(sb.sx,sb.sy,0,sb.sx,sb.sy,r*5);
-    sg.addColorStop(0,'rgba(255,244,214,0.95)'); sg.addColorStop(0.25,'rgba(255,220,140,0.5)');
+    sg.addColorStop(0,`rgba(255,244,214,${0.95*a})`); sg.addColorStop(0.25,`rgba(255,220,140,${0.5*a})`);
     sg.addColorStop(1,'rgba(255,220,140,0)');
     ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(sb.sx,sb.sy,r*5,0,TAU); ctx.fill();
+    if(joined) drawMoon(mb,sAlt,sAz,f,sinA0,cosA0,dayF);
     ctx.fillStyle='#fff6dc'; ctx.beginPath(); ctx.arc(sb.sx,sb.sy,r,0,TAU); ctx.fill();
-    sb.r=r;
+    if(joined&&near.mag>0) drawBite(sb,mb,total,dayF);
   }
-  // 月
-  const mb=bodies[1];
-  if(mb.vis){ mb.r=Math.max(9,0.26*DEG*f*2.4); drawMoon(mb,sAlt,sAz,f,sinA0,cosA0,dayF); }
+  if(mb.vis&&!joined){ drawMoon(mb,sAlt,sAz,f,sinA0,cosA0,dayF,lit); if(shade) drawShadow(mb,shade,f,sinA0,cosA0); }
 
   if(!reduceMotion) drawMeteors(now,starF*(1-moonF*0.5));
   drawGround(f,dayF);
@@ -401,7 +412,7 @@ function render(now){
         ctx.font='10.5px '+FONT_S; ctx.textAlign='left';
         ctx.fillStyle=`rgba(232,236,247,${0.6*starF})`;
         for(const s of stars){
-          if(!s.vis||!s.name||s.mag>2.3) continue;
+          if(!s.vis||!s.name||s.mag>2.3||s===guest) continue;
           const label=EN?starLabel(s).split(' (')[0]:s.name.split('（')[0];
           if(onTitle(label, s.sx+7, s.sy+3)) continue;
           ctx.fillText(label, s.sx+7, s.sy+3);
@@ -410,6 +421,7 @@ function render(now){
       }
     }
     ctx.font='12px '+FONT_S; ctx.textAlign='left';
+    if(guest.vis&&starF>0.05){ ctx.fillStyle=`rgba(255,228,170,${0.9*starF})`; ctx.fillText(EN?STAR_EN['客星']:kids?'きゃくせい':guest.name, guest.sx+10, guest.sy+4); }
     for(const b of bodies){
       if(!b.vis||b.alt<0) continue;
       const lit=b.id==='sun'||b.id==='moon'||b.mag<-3.5;
@@ -417,6 +429,7 @@ function render(now){
       const info=BODY_INFO[b.id];
       ctx.fillStyle=dayF>0.5&&lit?'rgba(40,40,60,0.85)':`rgba(255,228,170,${0.9*a})`;
       const off=(b.r||6)+6;
+      if(joined&&b===mb){ ctx.fillText(bodyLabel(info), sb.sx+sb.r+6, sb.sy+20); continue; }   // 日食の前後の「月」は「太陽」の下の行に
       ctx.fillText(bodyLabel(info), b.sx+off, b.sy+4);
       if(radiant) keepClear(bodyLabel(info), b.sx+off, b.sy+4);
     }
@@ -438,8 +451,39 @@ function drawGlow(s,sizeDeg,rgb,alpha){
 
 /* 高度・方位 → 地平座標の単位ベクトル（x=北, y=東, z=上） */
 const hzVec=(alt,az)=>[Math.cos(alt)*Math.cos(az), Math.cos(alt)*Math.sin(az), Math.sin(alt)];
+/** 太陽と月の丸が、絵の上で重なるほど近い時に、月を太陽と同じ倍率の大きさと離れ方に置き直す。遠ければ何もしない（false）
+ *  離れている間は、太陽の丸の外に触れない所へ置く（丸は実際より大きいので、本当の間隔では欠けて見えてしまう） */
+function joinDiscs(sb,mb,e,f,sinA0,cosA0){
+  const s=project(...e.sun,f,sinA0,cosA0), m=project(...e.moon,f,sinA0,cosA0); if(!s||!m) return false;
+  const dx=m[0]-s[0], dy=m[1]-s[1], d=Math.hypot(dx,dy)||1e-6, r0=Math.max(9,0.26*DEG*f*2.4), R=sb.r; if(d>=R+r0) return false;
+  const touch=1+e.k, thin=e.k>1&&e.gap>e.k-1?touch-1.96:0, far=Math.max(d,(e.mag>0?Math.max(e.gap,thin):touch*1.05)*R);   // thin: 皆既にならない細い太陽を、消えない太さ（直径の 2%）で残す
+  mb.r=lerp(R*e.k,r0,smooth(touch*d/e.gap,R+r0,d)); mb.sx=sb.sx+dx/d*far; mb.sy=sb.sy+dy/d*far; mb.vis=true;
+  return true;
+}
+/** 日食で月に隠れた所を、空の色で抜く。皆既の間は、黒い月のまわりにコロナ */
+function drawBite(sb,mb,total,dayF){
+  if(total>0){
+    const c=ctx.createRadialGradient(mb.sx,mb.sy,mb.r*0.9,mb.sx,mb.sy,mb.r*3.2);
+    c.addColorStop(0,`rgba(240,244,255,${0.9*total})`); c.addColorStop(0.3,`rgba(220,230,255,${0.35*total})`); c.addColorStop(1,'rgba(220,230,255,0)');
+    ctx.fillStyle=c; ctx.beginPath(); ctx.arc(mb.sx,mb.sy,mb.r*3.2,0,TAU); ctx.fill();
+  }
+  ctx.save(); ctx.beginPath(); ctx.arc(sb.sx,sb.sy,sb.r+0.5,0,TAU); ctx.clip();
+  ctx.fillStyle=`rgb(${mixc([16,22,42],[64,104,150],dayF*(1-total))})`; ctx.beginPath(); ctx.arc(mb.sx,mb.sy,mb.r,0,TAU); ctx.fill(); ctx.restore();
+  if(total>0){ ctx.fillStyle=`rgba(16,22,42,${total})`; ctx.beginPath(); ctx.arc(mb.sx,mb.sy,mb.r,0,TAU); ctx.fill(); }
+}
+/** 月食の地球の影。本影は、部分食の間は暗い灰色、皆既に近づくと赤銅色。まわりの半影は薄い */
+function drawShadow(mb,e,f,sinA0,cosA0){
+  if(e.gap>=1+e.half) return;
+  const m=project(...e.moon,f,sinA0,cosA0), a=project(...e.axis,f,sinA0,cosA0); if(!m||!a) return;
+  const r=mb.r, d=Math.hypot(a[0]-m[0],a[1]-m[1])||1e-6, x=mb.sx+(a[0]-m[0])/d*e.gap*r, y=mb.sy+(a[1]-m[1])/d*e.gap*r, red=smooth(0.75,1.02,e.mag);
+  ctx.save(); ctx.beginPath(); ctx.arc(mb.sx,mb.sy,r+0.5,0,TAU); ctx.clip();
+  const p=ctx.createRadialGradient(x,y,e.k*r,x,y,e.half*r); p.addColorStop(0,'rgba(40,36,44,0.45)'); p.addColorStop(1,'rgba(40,36,44,0)');
+  ctx.fillStyle=p; ctx.beginPath(); ctx.arc(x,y,e.half*r,0,TAU); ctx.fill();
+  const u=ctx.createRadialGradient(x,y,0,x,y,e.k*r); u.addColorStop(0,`rgb(${mixc([40,30,38],[120,44,28],red)})`); u.addColorStop(1,`rgb(${mixc([66,54,62],[196,98,62],red)})`);
+  ctx.fillStyle=u; ctx.beginPath(); ctx.arc(x,y,e.k*r,0,TAU); ctx.fill(); ctx.restore();
+}
 /** 月: 太陽のある向きが光る。満ち欠けの形は光っている割合 illum で決まる */
-function drawMoon(mb,sAlt,sAz,f,sinA0,cosA0,dayF){
+function drawMoon(mb,sAlt,sAz,f,sinA0,cosA0,dayF,lit=1){
   const M=mb.M, r=mb.r, x=mb.sx, y=mb.sy;
   // 画面上で太陽のある向き: 月から太陽へ少しだけ進んだ点を投影して角度を求める
   const m=hzVec(mb.alt,mb.az), s=hzVec(sAlt,sAz), d=m[0]*s[0]+m[1]*s[1]+m[2]*s[2];
@@ -450,7 +494,7 @@ function drawMoon(mb,sAlt,sAz,f,sinA0,cosA0,dayF){
   const k=M.illum;
   // ぼんやりした光
   const gl=ctx.createRadialGradient(x,y,r*0.8,x,y,r*6);
-  gl.addColorStop(0,`rgba(235,238,255,${0.28*k*(1-dayF*0.7)})`); gl.addColorStop(1,'rgba(235,238,255,0)');
+  gl.addColorStop(0,`rgba(235,238,255,${0.28*k*lit*(1-dayF*0.7)})`); gl.addColorStop(1,'rgba(235,238,255,0)');
   ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(x,y,r*6,0,TAU); ctx.fill();
   ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
   // 影の部分（地球照でうっすら見える）
@@ -676,7 +720,7 @@ function handleTap(x,y){
   if(b){ openBody(b); return; }
   let bs=null,bd=22;
   for(const s of stars){
-    if(!s.vis||!s.name) continue;
+    if(!s.vis||!s.name||s===guest) continue;
     const d=Math.hypot(s.sx-x,s.sy-y);
     if(d<bd){bd=d;bs=s;}
   }
@@ -1003,7 +1047,7 @@ let toastTimer=0;
 function placeToast(){
   const t=$('toast'); t.style.top='';
   const a=t.getBoundingClientRect(); let top=a.top;
-  for(const el of document.querySelectorAll('#plate .sub,#pRadiant')){
+  for(const el of document.querySelectorAll('#plate .sub,#pRadiant,#backLink')){
     const p=el.getBoundingClientRect();
     if(p.height&&p.right>a.left&&p.left<a.right&&p.top<top+a.height&&p.bottom+8>top) top=p.bottom+8;
   }
@@ -1095,6 +1139,7 @@ function openShared(sh,home){
   const params=new URLSearchParams(location.search);
   const target=shared?null:CONS.find(c=>c.id===params.get('c'));
   const linked=shared?(openShared(shared,loc),true):openAt(params);
+  if(linked) backTo(params.get('from'));
   if(linked){ /* カレンダーから: 指定の日時・方角で開いた */ }
   else if(target){ focusCon(target); }
   else if(!nightNow()){
@@ -1105,16 +1150,23 @@ function openShared(sh,home){
   requestAnimationFrame(render);
 })();
 
+/** 古典の空の頁から開いた時の、元の頁へ戻るリンク。from は 頁の名前＋?d= など（anohi/sora-link.js）。BACK に無い名前では出さない */
+function backTo(from){
+  const q=/^([a-z]+)(\?[\w=&-]*)?$/.exec(from||''); if(!q||!Object.hasOwn(BACK,q[1])) return;
+  const a=document.createElement('a'); a.id='backLink'; a.textContent=T('back',BACK[q[1]]);
+  a.href=`${ROOT}anohi/${q[1]}/${q[2]||''}${q[1]==='nihonshoki'||q[1]==='shokunihongi'?'#scene':''}`;   // 日食の 2 頁は、場面の図が記事の一覧の下に在る
+  document.querySelector('#plate .sub').after(a);
+}
 /** 天文カレンダーからのリンク: ?t=<日時>&loc=<場所ID>&look=<向き> で、その日時・方角の空を開く
- *  look: moon / 惑星ID（jupiter など）/ con:<星座ID> / radiant:<赤経°>,<赤緯°>（J2000）/ az:<方位°>
+ *  look: moon / 惑星ID（jupiter など）/ con:<星座ID> / radiant:<赤経°>,<赤緯°>（J2000）/ az:<方位°> / at:<方位°>,<高さ°>[;…]（全部が画面に入る広さにする）
  *    radiant: のときは、その位置に放射点の印と流星群の名前を出す
  *  1887 年までの日付は old-sky.js が読む: 1582-10-14 まではユリウス暦、t・lt に Z や +09:00 が無ければその場所の地方平均時
- *  一覧に無い loc は、いつもの場所で開いて、その名前を知らせる。loc=<緯度>,<経度>（1 度単位）も読む
+ *  一覧に無い loc は、いつもの場所で開いて、その名前を知らせる。loc=<緯度>,<経度>（1 度か 0.01 度単位）も読む
  *  英語版は場所を指定せず、見る人の場所の現地時刻で開く: ?lt=<YYYY-MM-DDTHH:MM>（その場所の時刻）
  *    または ?d=<YYYY-MM-DD>&tw=evening|morning（その日の夕方・明け方に空が暗くなるころ＝太陽高度 −6°）
  *  場所はそのときだけ使い、保存している「いつもの場所」は変えない */
 function openAt(params){
-  const id=params.get('loc')||'', at=/^(-?\d{1,2}),(-?\d{1,3})$/.exec(id);   // 数字 2 つは、一覧に無い場所の共有（1 度単位）
+  const id=params.get('loc')||'', at=/^(-?\d{1,2}(?:\.\d\d)?),(-?\d{1,3}(?:\.\d\d)?)$/.exec(id);   // 数字 2 つは、一覧に無い場所の共有（1 度単位）と、古典の空の頁の場所（0.01 度単位）
   let l=PLACES.find(x=>x.id===id);
   if(!l&&at&&Math.abs(at[1])<=90&&Math.abs(at[2])<=180){
     const d={lat:+at[1],lon:+at[2]};
@@ -1131,7 +1183,7 @@ function openAt(params){
   const lst=lstRad(ms,loc.lon), sl=Math.sin(loc.lat*DEG), cl=Math.cos(loc.lat*DEG);
   const hz=(ra,dec)=>altAz(Math.sin(dec),Math.cos(dec),ra,lst,sl,cl);
   const look=params.get('look')||'';
-  let dir=null;
+  let dir=null, placed=false;
   if(look==='moon'){ const M=moon(TT(ms)); dir=hz(M.ra,M.dec); }
   else if(PLANET_IDS.includes(look)){ const p=planet(look,TT(ms),prec); dir=hz(p.ra,p.dec); }
   else if(look.startsWith('con:')){ const c=CONS.find(x=>x.id===look.slice(4)); if(c) dir=conAltAz(c,ms); }
@@ -1139,11 +1191,27 @@ function openAt(params){
     const [r,d]=look.slice(8).split(',').map(Number);
     if(isFinite(r)&&isFinite(d)){ setRadiant(r,d); dir=radiantAltAz(ms); }
   }else if(look.startsWith('az:')){ const a=Number(look.slice(3)); if(isFinite(a)) dir=[null,a*DEG]; }
-  if(dir){ az0=dir[1]; alt0=dir[0]==null?defaultAlt():clamp(dir[0],defaultAlt()*0.8,70*DEG); }
+  else if(look.startsWith('at:')){
+    const see=look.slice(3).split(';').map(s=>s.split(',').map(Number)).filter(q=>q.length===2&&q.every(isFinite)).map(([z,a])=>[clamp(a,0,90)*DEG,z*DEG]);
+    if(see.length){ faceAll(see); placed=true; }
+  }
+  if(placed){ /* 向きと広さは faceAll が決めた */ }
+  else if(dir){ az0=dir[1]; alt0=dir[0]==null?defaultAlt():clamp(dir[0],defaultAlt()*0.8,70*DEG); }
   else faceDefault();
   const p=localParts(ms,loc.tz);
   if(id&&!l) noPlace(); else toast(T('linkedToast',p,placeName(loc)));
   return true;
+}
+/** 並べた [高度, 方位] が全部、左上の題と下のボタンに隠れない所へ入る向きと広さにする。1 つなら広さは変えない。いちばん広くしても入らなければ、後ろの物から外す */
+function faceAll(see){
+  const z0=see[0][1], dz=see.map(q=>{ const d=((q[1]-z0)%TAU+TAU)%TAU; return d>Math.PI?d-TAU:d; }), as=see.map(q=>q[0]);
+  az0=z0+(Math.min(...dz)+Math.max(...dz))/2;
+  for(fov=80;;fov+=4){
+    alt0=clamp((Math.min(...as)+Math.max(...as))/2,defaultAlt()*0.8,70*DEG);
+    const f=focal(), s=Math.sin(alt0), c=Math.cos(alt0);
+    if(see.every(q=>{ const p=project(q[0],q[1],f,s,c); return p&&p[0]>20&&p[0]<W-20&&p[1]>150&&p[1]<H-80; })) return;
+    if(fov>=120){ if(see.length>1) faceAll(see.slice(0,-1)); else fov=80; return; }
+  }
 }
 /** その土地で、その日の夕方（または明け方）に太陽高度が −6° になる時刻。見つからなければ 21 時（明け方は 5 時） */
 function twilightAt(date,evening){

@@ -169,7 +169,7 @@
     $('moon').textContent = under ? S.moonText(o) : S.moonText(o) + '、日は西';
     $('sky-t').textContent = `1774年${o.m}月${o.d}日の日の入りの空。${S.moonText(o)}、日は西の地平線。`;
     range.value = k; range.setAttribute('aria-valuetext', `${o.m}月${o.d}日、${S.moonText(o)}`);
-    $('prev').disabled = k <= -N; $('next').disabled = k >= N;
+    $('prev').disabled = k <= -N; $('next').disabled = k >= N; SoraLink.set('nanohana', '?d=' + o.iso, S, o);
   }
 
   function go(to, jump) {

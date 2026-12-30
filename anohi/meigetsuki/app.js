@@ -183,7 +183,7 @@
     $('rec').setAttribute('aria-pressed', String(inRec(k))); $('song').setAttribute('aria-pressed', String(k === S.SONG)); $('guest').textContent = t;
     cv.setAttribute('aria-label', `${long(o)}（${west(o)}）、${clock(s)}の京都の東の空。${t}。`);
     dr.value = k; dr.setAttribute('aria-valuetext', `${long(o)}、${t}`); tr.value = Math.round(h * 60); tr.setAttribute('aria-valuetext', `午前${S.hm(h)}、${t}`);
-    $('prev').disabled = k <= 0; $('next').disabled = k >= N - 1;
+    $('prev').disabled = k <= 0; $('next').disabled = k >= N - 1; SoraLink.set('meigetsuki', query(), S, k, h);
   }
   const query = () => '?d=' + DAYS[k].iso + '&t=0' + Math.floor(h) + String(Math.round(h * 60) % 60).padStart(2, '0');
   function go(i, hh, jump) {

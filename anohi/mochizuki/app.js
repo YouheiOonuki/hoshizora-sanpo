@@ -144,7 +144,7 @@
     $('date').textContent = day(o); $('lunar').textContent = old(o); $('lit').textContent = S.pct(o);
     $('eye').textContent = down ? '午後7時、月は地平線の下' : S.eyeText(o); $('gap').textContent = gapText(o);
     $('paint').setAttribute('aria-label', `${day(o)}午後7時の月。光っている面は${S.pct(o)}。${gapText(o)}`);
-    range.value = k; range.setAttribute('aria-valuetext', `${o.m}月${o.d}日、${S.pct(o)}`);
+    range.value = k; range.setAttribute('aria-valuetext', `${o.m}月${o.d}日、${S.pct(o)}`); SoraLink.set('mochizuki', '?d=' + o.iso, S, o);
   }
 
   function go(to, slide) {

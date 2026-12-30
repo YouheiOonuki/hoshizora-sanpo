@@ -7,3 +7,9 @@
 .src{margin:6px 0 0;font-size:13px;line-height:1.5;}
 .next a:hover span,.next a:focus-visible span{text-decoration:underline;text-underline-offset:3px;}
 @media (max-width:640px){.next{gap:10px;}.next a{font-size:15px;}}
+/* 場面の図のそばの「この夜の空を開く」と、一覧の行の「空を開く」（sora-link.js） */
+.sora-l{margin:0;}
+.e>.sora-l{padding:0 var(--x);}
+figure.e>.sora-l{padding:0;}
+.sora-l a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:16px;}
+th .sora-r{display:flex;align-items:center;min-height:44px;width:max-content;}

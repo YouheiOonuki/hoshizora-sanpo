@@ -24,6 +24,7 @@ const PRECACHE_URLS = [
   './catalog.js',
   './text.js',
   './old-sky.js',
+  './eclipse.js',
   './main.js',
   './sky-share.js',
   './share-card.js',

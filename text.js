@@ -5,12 +5,15 @@
    値は文字列か、引数を受け取って文字列を返す関数。HTML 側の固定の文言は各 index.html に書く
    ================================================================= */
 const nb=s=>[...s].join('\u2060');   // 語の途中で行を替えない
+/** 古典の空の頁の短い名前（「戻る」の字） */
+const BACK = { araumi:'芭蕉の天の川', honnoji:'本能寺の変の前日の日食', meigetsuki:'1054年の超新星', mizushima:'水島の戦いの日の日食', mochizuki:'道長の望月の歌', nanohana:'蕪村の菜の花',
+  nihonshoki:'日本書紀の日食', saigyo:'西行が亡くなった日の月', sekiheki:'赤壁賦の月', shokunihongi:'続日本紀の日食', tosa:'土佐日記の月' };
 const TEXT = {
   ja: {
     correct:'○ せいかい！', wrong:'✕ ざんねん',
     dirs:['北','北東','東','南東','南','南西','西','北西'],
     dirsLong:['北','北東','東','南東','南','南西','西','北西'],
-    localTime:'（現地時刻）', traveling:'（日時指定）', oldTime:julian=>julian?nb('（ユリウス暦・地方時）'):'（地方時）',
+    back:name=>`← ${name}に戻る`, localTime:'（現地時刻）', traveling:'（日時指定）', oldTime:julian=>julian?nb('（ユリウス暦・地方時）'):'（地方時）',
     oldPlaces:'古典の空の場所', noPlace:(id,place)=>`「${id}」は一覧に無い場所です。${place}の空を開きました`,
     where:(place,dir)=>`${place}の空 ・ ${dir}を向いています`,
     conKind:c=>c.kana+'ざ',
@@ -98,7 +101,7 @@ const TEXT = {
     focusToast:(c,p)=>`${c.kana}ざが よく みえる ${+p.month}がつ${+p.day}にち よる9じの そらだよ`,
   },
   en: {
-    correct:'✓ Correct!', wrong:'✕ Not quite',
+    back:name=>`← ${name}`, correct:'✓ Correct!', wrong:'✕ Not quite',
     dirs:['N','NE','E','SE','S','SW','W','NW'],
     dirsLong:['north','northeast','east','southeast','south','southwest','west','northwest'],
     localTime:'', traveling:' · time travel', oldTime:julian=>julian?' (Julian calendar, local mean time)':' (local mean time)',
