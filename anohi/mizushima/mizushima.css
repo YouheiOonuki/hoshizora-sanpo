@@ -1,0 +1,89 @@
+/* 水島の戦いの日の日食と、空の明るさ。見た目の方針:
+   1. 合戦の絵巻。生成りの紙に、群青の海と緑の島、赤い旗と白い旗の船
+   2. 日食の空・同じ明るさの夕方・月のない夜の 3 つを、同じ景色と同じ明るさの決まりで並べる。夜だけが暗い
+   3. 朱は、残る光と、今の時刻の明るさにだけ使う
+   4. 明るさは照度の対数に合わせ、強めない */
+:root{color-scheme:light;--kami:#f4efe3;--sumi:#1b2333;--usu:#555b66;--sen:#d3cbb8;--shu:#b3361b;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif;--x:clamp(16px,4.4vw,72px);}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--kami);color:var(--sumi);font:400 16px/1.65 var(--f);}
+a{color:inherit;text-underline-offset:3px;}
+p{margin:0;}
+:focus-visible{outline:3px solid var(--sumi);outline-offset:3px;}
+.bar{padding:0 var(--x);}
+.bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;}
+.ttl{padding:0 var(--x) 4px;}
+.ttl h1{margin:0;font-size:22px;line-height:1.4;}
+.lead{padding:0 var(--x) 8px;font-size:15px;line-height:1.55;}
+.lead b{font-size:16px;}
+.scene{position:relative;height:clamp(350px,calc(100vh - 440px),600px);overflow:hidden;}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.panel{padding:8px var(--x) 0;}
+.read{min-height:34px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 28px;}
+.nw{white-space:nowrap;}
+.shoku span{display:inline-block;}
+.shoku{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;}
+.shoku i{font-style:normal;color:var(--shu);font-size:26px;line-height:1;margin:0 2px;}
+.onaji{font-size:18px;font-variant-numeric:tabular-nums;}
+.onaji span{display:inline-block;}
+.sub{font-size:15px;}
+.strips{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 40px;margin-top:4px;}
+.strips h2{margin:0;font-size:14px;line-height:1.4;}
+.strip{position:relative;height:92px;touch-action:pan-y;}
+.strip svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.strip text{font:400 13px var(--f);fill:var(--usu);}
+.strip text.mk{fill:var(--sumi);font-weight:700;}
+.strip text.sh{fill:var(--shu);font-weight:700;}
+.strip input{appearance:none;-webkit-appearance:none;position:absolute;left:-8px;top:0;width:calc(100% + 16px);height:58px;margin:0;opacity:0;cursor:ew-resize;}
+.strip input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:58px;}
+.strip input::-moz-range-thumb{width:16px;height:58px;border:0;}
+.strip:has(input:focus-visible){outline:3px solid var(--sumi);outline-offset:4px;}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.acts button,.acts a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:46px;padding:6px 16px;border:2px solid var(--sumi);border-radius:4px;background:transparent;color:var(--sumi);font:700 16px/1.3 var(--f);cursor:pointer;}
+.acts button:disabled{opacity:.4;cursor:default;}
+.acts .main{background:var(--sumi);color:var(--kami);margin-left:auto;}
+.card{margin-top:12px;}
+.card img{display:block;width:100%;max-width:640px;height:auto;border:1px solid var(--sen);}
+.msg:empty{display:none;}
+.msg{margin-top:4px;font-size:15px;}
+.kurabe{padding:18px var(--x) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px 48px;align-items:start;}
+.kurabe h2{font-size:20px;margin:0 0 6px;}
+blockquote{margin:0 0 8px;padding:4px 0 4px 16px;border-left:3px solid var(--sumi);font-size:17px;line-height:1.8;}
+.cap{font-size:14px;line-height:1.5;color:var(--usu);}
+.tight tbody td{white-space:nowrap;}
+#okure th{white-space:nowrap;}
+.kyo{table-layout:fixed;}
+.kurabe .cap,.notes .cap{margin-top:6px;}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;}
+th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--sen);vertical-align:top;font-weight:400;}
+thead th{font-size:15px;color:var(--usu);}
+.notes{padding:20px var(--x) 32px;max-width:1080px;}
+.notes h2{font-size:20px;margin:24px 0 8px;}
+.notes h3{font-size:16px;margin:14px 0 2px;}
+.notes table{max-width:720px;}
+.notes ul{margin:0;padding-left:1.2em;font-size:15px;}
+.notes li{margin:0 0 6px;}
+footer{padding:12px var(--x) 28px;border-top:1px solid var(--sen);}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
+footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
+@media (max-width:1000px){.kurabe{grid-template-columns:minmax(0,1fr);gap:20px;}}
+@media (max-width:760px){.strips{grid-template-columns:minmax(0,1fr);gap:4px;}}
+@media (max-width:640px){
+  .ttl h1{font-size:20px;}
+  .scene{height:clamp(340px,46vh,420px);}
+  .shoku{font-size:17px;}
+  .read{gap:0 12px;}
+  .shoku i{font-size:22px;margin:0 1px;}
+  .onaji{font-size:15px;}
+  .sub{font-size:14px;}
+  .acts button,.acts a{padding:6px 8px;flex:1 1 40%;}
+  .acts .main{margin-left:0;}
+  th,td{padding-right:8px;font-size:15px;}
+  thead th{font-size:13px;}
+  .tight td{font-size:14px;padding-right:6px;}
+  .tight th{font-size:14px;padding-right:6px;}
+  .kyo td,.kyo tbody th,#okure td,#okure th{font-size:13px;padding-right:4px;}
+  .tight thead th{font-size:13px;}
+}
+@media (max-width:360px){.tight tbody td{white-space:normal;}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;}}

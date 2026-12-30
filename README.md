@@ -48,7 +48,7 @@
 | `tests/astro.test.js` | 天文計算を PyEphem の値と照合するテスト |
 | `tests/hayamiban.test.js` | 早見盤の目盛りを合わせたときの星の位置を、プラネタリウムと同じ計算（歳差・恒星時・高度方位）の空と比べるテスト（2026〜2050 年・5 地点で 1° 以内、窓の内外が地平線の上下と一致） |
 | `tests/old-eclipses.test.js` | 599〜2035 年の日食 10 件の最大の時刻を NASA の表と照合（昔の月と太陽の位置。599 年で 20 分、1600 年より後で 7 分以内） |
-| `anohi/index.html`・`ichiran.css`・`ichiran.js`・`next.css`・`e/` | 古典に書かれた空の再現（9 枚の一覧）。端末の記録から、印と見た日を出す。印が付くのは、蕪村は合う日に止めた時、道長は歌の夜と前の夜の両方を見た時、明月記は 2 つの記録の印を両方押した時、西行は 15 日と 16 日の両方を見た時、赤壁賦は斗と牛の間の日に止めた時、土佐日記は 1 月 20 日に山から出る点と海から出る点の両方を見た時、本能寺の変の前日の日食は 6 月 1 日の欠けた太陽と食のない日の両方を見た時（開いただけでは付かない）。`e/` の絵は `node tools/anohi-thumbs.mjs <playwright の在るフォルダ>` で各ページから作る（共有の絵 `og/` も）。`next.css` は各ページに共通の、ほかの 7 枚への入口。ほしぞらさんぽの使い方カードからリンクしている |
+| `anohi/index.html`・`ichiran.css`・`ichiran.js`・`next.css`・`e/` | 古典に書かれた空の再現（10 枚の一覧）。端末の記録から、印と見た日を出す。印が付くのは、蕪村は合う日に止めた時、道長は歌の夜と前の夜の両方を見た時、明月記は 2 つの記録の印を両方押した時、西行は 15 日と 16 日の両方を見た時、赤壁賦は斗と牛の間の日に止めた時、土佐日記は 1 月 20 日に山から出る点と海から出る点の両方を見た時、本能寺の変の前日の日食は 6 月 1 日の欠けた太陽と食のない日の両方を見た時（開いただけでは付かない）。`e/` の絵は `node tools/anohi-thumbs.mjs <playwright の在るフォルダ>` で各ページから作る（共有の絵 `og/` も）。`next.css` は各ページに共通の、ほかの 9 枚への入口。ほしぞらさんぽの使い方カードからリンクしている |
 | `anohi/muki.js` | 月の光っている側の向き。月と太陽の高さと方位から、球の上の式で出す。菜の花・明月記・赤壁賦・土佐日記の絵が使う（道長・西行は `sora.js` の `sunward`） |
 | `tests/anohi-muki.test.js` | 月の形が出る 6 枚の、月の光っている側の向きを、別の求め方と照合 |
 | `anohi/nanohana/`（`sora.js`・`ku.js`・`app.js`・`nanohana.css`・`index.html`） | 「菜の花や月は東に日は西に」の空。1774-05-03 の前後 60 日の日の入りの月と太陽。`?d=1774-04-25` で日付を渡す。月が東・日が西の日で止まると記録に残る（`hoshizora-sanpo_anohi-nanohana`）。シェアの画像は canvas で作る。`ku.js` は `tools/build-ku.py`（Noto Serif JP、OFL 1.1）の生成物 |
@@ -67,6 +67,10 @@
 | `tests/anohi-nihonshoki.test.js` | 記事の件数と日付、食の時刻・食分・面積を国立天文台の値と、ベッセル要素を NASA の表の食の最大と照合、ΔT を 3000〜5000 秒で変えた時の分け方、693-10-05 の西の稜線と太陽が隠れる時刻、noindex |
 | `anohi/araumi/`（`sora.js`・`ginga.js`・`umi.js`・`riku.js`・`ku.js`・`app.js`・`araumi.css`・`index.html`） | 芭蕉「荒海や佐渡によこたふ天河」の、3 つの説の場所と日の天の川の向き。`riku.js` は `tools/build-araumi.py` の生成物（標高タイル）。端末には何も残さない |
 | `tests/anohi-araumi.test.js` | 天の川の方位と高さ、佐渡の方位、月の入り、画面の字と出典 |
+| `anohi/shokunihongi/`（`kiji.js`・`sora.js`・`miyako.js`・`app.js`・`shokunihongi.css`・`index.html`） | 続日本紀の日食の記事 72 件と、記事の無い食 14 件を、697〜791 年の帯に並べる。都で欠けた日は帯の上、都では見えない日は下。`?d=734-12-30`（ユリウス暦）で 1 件を渡す。`kiji.js` は `tools/build-shokunihongi.mjs` の生成物（NASA の日食の表のベッセル要素）、`miyako.js` は藤原・平城・恭仁・長岡の景色の絵（寺は `TERA` に書いた年から描く）。端末には何も残さない |
+| `tests/anohi-shokunihongi.test.js` | 72 件の分類・食分・時刻と、記事の無い 14 件を、下調べの表（`tests/fixtures/shokunihongi-*`）と照合。国立天文台の値、画面の字の数、出典、絵の寺の年 |
+| `anohi/mizushima/`（`sora.js`・`ku.js`・`app.js`・`mizushima.css`・`index.html`） | 水島の戦いの日（1183-11-17、ユリウス暦）の日食と、空の明るさ。残る光（隠れていない面積）と、晴れた空の照度（米海軍天文台 Circular No. 171 の式）が同じになる夕方の時刻を並べる。`?t=1143` で時刻を渡す。絵の明るさは照度の対数。保存しない。noindex で、一覧・サイトマップには載せていない |
+| `tests/anohi-mizushima.test.js` | 食の時刻・食分・面積を国立天文台の値と照合、ΔT を変えた時の残る光、照度の式を元の資料の例と照合、日の入りとの換算、画面の数字 |
 | `tests/anohi-tosa.test.js` | 月の位置を JPL Horizons の値と、稜線の高さを別の式と照合、海か山かの答え、点の表、絵の字と拡大図の重なり、説の日付と人、出典の字、URL の日と点 |
 | `tests/anohi-saigyo.test.js` | 光っている面・高さ・方位を JPL Horizons の値と照合、満月の瞬間、亡くなった時刻と月の出、旧暦と今の暦、URL の日付 |
 | `tests/anohi-sekiheki.test.js` | 月の位置を JPL Horizons の値と、月の出と高さを簡錦松の論文の値と照合、斗・牛からの角度、斗と牛の間に在る日、画面の字の値、空の字の重なりと切れ（全部の日と時刻）、URL の日付と時刻 |
