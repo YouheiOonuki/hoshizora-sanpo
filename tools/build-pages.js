@@ -19,7 +19,7 @@ const ROOT = path.join(__dirname, '..');
 const OUT = process.argv.includes('--out') ? path.resolve(process.argv[process.argv.indexOf('--out') + 1]) : ROOT;
 const BASE = 'https://yorozu-craft.com/hoshizora-sanpo/';
 const UPDATED = require('./official-events.js').CHECKED;   // 確認日。「これから」の絞りは、これと流星群のページを作り直した日の遅いほう（calendar-pages.js の ahead）（Q-224、日付を 2 か所に持たない）
-const ZUKAN_UPDATED = '2026-10-04';   // 星座図鑑に「見つけ方」「見ごろの季節と時刻」「明るい星」の計算値を足した日
+const ZUKAN_UPDATED = '2026-12-30';   // 星座図鑑のページの中身を最後に変えた日
 const TOKYO = { lat: 35.681, lon: 139.767 };
 const DEG = A.DEG;
 
@@ -334,6 +334,7 @@ function conPage(c, i) {
 <a class="cta" href="../?c=${c.id}">プラネタリウムで${esc(c.jp)}を見る →</a>
 <h2>見つけ方</h2>
 <p>${esc(findText(c))}</p>
+<p class="lead">腕をまっすぐ伸ばした握りこぶし1個分が約10°</p>
 <h2>見ごろの季節と時刻</h2>
 <p>${esc(seasonText(c))}</p>
 <p class="lead"><a href="./#keisan">計算のしかた</a></p>
@@ -379,6 +380,7 @@ ${sections}
 <li>高さと時刻は星座のまんなか（線でつないだ星の方向の平均）のもの</li>
 <li>「20〜21時に高く見える」: 毎月15日の20時と21時の両方で、最も高いときより${Z.HIGH_MARGIN}°以上低くならない月</li>
 <li>見つけ方と近くの星座の向き: その星座が最も高くなったころに、2つの星の中ほどを見上げたときの上下左右（上は天頂の側）</li>
+<li>握りこぶしで測る角度: 相模原市立博物館「<a href="https://sagamiharacitymuseum.jp/plane/kongetu_hosizora/seizu_kakudo/">星図の使い方・角度の測り方</a>」</li>
 <li>明るさ・距離・色は、ほしぞらさんぽの星のデータ（線でつないだ星）の値</li>
 </ul>`;
   const description = `黄道12星座やオリオン座・北斗七星・南十字星など${CONS.length}星座の見つけ方と神話を、星図・見ごろ・主な星つきで紹介。見ごろは東京で夜9時に見たときのめやす。子ども向けのひらがな解説も。`;

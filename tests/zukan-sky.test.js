@@ -105,3 +105,14 @@ test('三大流星群のページ同士の重なりが小さい（直す前は�
 test('星座図鑑の各ページに広告の script が無い（審査中、所有確認の meta だけ）', () => {
   for (const c of CONS) assert.ok(!read(`zukan/${c.id}.html`).includes('adsbygoogle.js'), c.id);
 });
+
+test('星座のページの「見つけ方」に、角度を手で測る目安が 1 か所ずつ在る', () => {
+  const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'zukan');
+  const pages = fs.readdirSync(dir).filter(f => f.endsWith('.html') && f !== 'index.html');
+  assert.ok(pages.length >= 32);
+  for (const f of pages) {
+    const html = fs.readFileSync(path.join(dir, f), 'utf8'), find = html.slice(html.indexOf('<h2>見つけ方</h2>')).split('<h2>')[1];
+    assert.ok(find.includes('握りこぶし1個分が約10°'), f);
+    assert.strictEqual(html.split('握りこぶし').length, 2, f);
+  }
+});
