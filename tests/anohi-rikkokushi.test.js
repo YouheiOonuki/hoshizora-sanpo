@@ -62,6 +62,12 @@ test('説は、名・題・年・ページつきで論文の節にだけ書く�
   assert.match(text, /吉田拓矢「日本古代における日蝕予報」（時間学研究 第11巻、2020年、19〜34ページ）/); assert.match(text, /「夜蝕不奏」/); assert.match(text, /「雖當夜食。不可不奏」/); const ron = /<h2>見えない日食の記事についての論文<\/h2>[^]*?<\/section>/.exec(html)[0];
   assert.doesNotMatch(html.replace(ron, '') + read('app.js') + read('sora.js'), /予報を|予報して|発見|定説|誤り|間違|分かった|的中/); assert.equal((text.match(/天気は分からない/g) || []).length, 1); assert.match(html, /Eclipse Predictions by Fred Espenak and Jean Meeus \(NASA's GSFC\)/);
 });
+test('月食の記事: 17 件 = 見えた 11 + 食の無い 6。見えない 56 回の記事は 0 件。日食の 53 件は計算の数と同じ', () => {
+  const G = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/rikkokushi-gesshoku.json'), 'utf8')), n = (f) => G.shoku.filter(f).length;
+  assert.equal(G.shoku.length, 142); assert.equal(n((x) => x.mieta), 86); assert.equal(n((x) => !x.mieta), 56); assert.equal(n((x) => x.kiji && x.mieta), 11); assert.equal(n((x) => x.kiji && !x.mieta), 0); assert.equal(G.nashi.length, 6);
+  assert.ok(text.includes('月食の記事は17件。11件は都で見えた月食、6件は月食のない日の記事。都で見えない月食は792年〜887年に56回起きたが、その記事はない。日食は、都で見えなかった53件も記事になっている。')); assert.ok(text.includes('皆既・部分月食142回'));
+  assert.equal(J((r) => r.j.kind === 'yoru' || r.j.kind === 'hiru').length, 53); assert.ok(html.includes('（天文月報 第9巻第5号、1916年、52〜55ページ）'));
+});
 test('リンクと絵の先が在る。前の 2 書のページから、文の中のリンクが 1 本ずつ在る', () => {
   for (const a of ['shokunihongi', 'nihonshoki']) assert.equal((fs.readFileSync(path.join(ROOT, 'anohi', a, 'index.html'), 'utf8').match(/<a href="\.\.\/rikkokushi\/">[^<]/g) || []).length, 1, a);
   for (const [, u] of html.matchAll(/(?:href|src)="(\.[^"]+)"/g)) { const t = path.resolve(DIR, u); if (path.relative(ROOT, t).startsWith('..')) continue; assert.ok(fs.existsSync(u.endsWith('/') ? path.join(t, 'index.html') : t), u); } assert.ok(fs.existsSync(path.join(ROOT, 'anohi/og/rikkokushi.jpg')));
