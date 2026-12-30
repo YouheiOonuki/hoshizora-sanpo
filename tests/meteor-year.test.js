@@ -218,7 +218,7 @@ test('一覧の頁も同じ夜を境目にする（「次の流星群」と、�
   for (const id of ['index', 'meteor-showers']) {
     const next = d => build(d)(id).body.match(/data-next="meteor">([^<]*)</)[1];
     assert.match(next('2026-12-15'), /ふたご座流星群/, id);
-    assert.match(next('2026-12-29'), /2027年1月4日.*しぶんぎ座流星群/, id);
+    assert.match(next('2026-12-29'), /しぶんぎ座流星群.*2027年1月4日/, id);
     assert.match(build('2026-12-29')(id).body, /data-date="2026-12-15" data-kind="meteor"/, id);
   }
 });

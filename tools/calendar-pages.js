@@ -126,8 +126,6 @@ function computedEvents() {
   return computed = ev;
 }
 
-/* 新月の行の説明。どの新月も同じ文なので行ごとに出さず、一覧の頭に 1 回だけ置く（yorozu-plans D879・Q-1121） */
-const NEW_MOON_SUB = '月明かりがなく、星空の観察に向いた時期';
 
 /* ---------------- 全イベントを1本の日付順リストに ---------------- */
 function allEvents() {
@@ -136,7 +134,7 @@ function allEvents() {
   for (const r of O.MOON_PHASES) {
     const p = parts(r.at), full = r.type === 'full', note = full && noteOf(p.date);
     ev.push({ date: p.date, at: r.at, kind: full ? 'full' : 'new', chip: full ? '満月' : '新月',
-      title: full ? '満月' : '新月', sub: full ? [moonriseText(p.date), note && note.note].filter(Boolean).join('。') : '',   // 新月の行ごとの同じ文は、一覧の頭に 1 回だけ（NEW_MOON_SUB。D879・Q-1121）
+      title: full ? '満月' : '新月', sub: full ? [moonriseText(p.date), note && note.note].filter(Boolean).join('。') : '',   // 新月はどの行も同じ文になるので、副題を持たない（D879）
       view: full ? fullMoonView(r.at) : isoJst(midnightJst(p.date) + 21 * HOUR), look: full ? 'moon' : 'az:180',
       more: full ? 'full-moon.html' : 'new-moon.html', src: note ? [r.src, note.src] : [r.src] });
   }
@@ -191,8 +189,17 @@ function sourceList(keys, esc) {
   return `<h2>出典</h2><ul class="src">${uniq.map(k => { const [n, u] = srcOf(k); return `<li><a href="${u}">${esc(n)}</a></li>`; }).join('')}</ul>
 <p class="lead">クレジット：国立天文台。日時はすべて日本時間です（${O.CHECKED} に確認）。流星群の極大日時は、国立天文台が国際流星機構（IMO）の予報をもとに掲載しているものです。プラネタリウムの星空と「見やすい時刻」、月の出、惑星の高さと明るさ、接近、星の食、半影月食、伝統的七夕と十三夜の日付は、ほしぞらさんぽの計算によるめやすです。</p>`;
 }
+/** 頭の「次の流星群」の字: 極大の時刻は昼のことがあるので、空を見る時（見ごろ）を出す。三大流星群は東京の見やすい時間（放射点が 30° より高く、空も暗い）も */
+function meteorSummary(e) {
+  const p = parts(e.rec.view), s = SHOWERS[e.shower], b = e.rec.best;
+  const best = /^\d+月\d+日/.test(b) ? `${p.y}年${b}` : /^\d+日/.test(b) ? `${p.y}年${p.m}月${b}` : `${dayLabel(e.rec.peak)}ごろ（${b}）`;
+  const spans = s.big ? Y.yearCondition(e.rec, s.radiant).radHigh : [];
+  const at = (ms, day) => { const t = parts(isoJst(Math.round(ms / 600000) * 600000)); return `${day ? t.d + '日' : ''}${t.hh}時${t.mm === '00' ? '' : t.mm + '分'}`; };
+  const tokyo = spans.map(x => { const two = Y.jst(x.from).d !== Y.jst(x.to).d; return `${at(x.from, two)}〜${at(x.to, two)}`; }).join('と');
+  return `${s.name}　見ごろは${best}${tokyo ? `。東京では${tokyo}が見やすい` : ''}`;
+}
 function eventItem(e, esc, { withYear = false } = {}) {
-  const summary = `${dayLabel(e.at || e.date, true)}${e.at ? ' ' + timeLabel(e.at) : ''}　${e.title}`;
+  const summary = e.kind === 'meteor' ? meteorSummary(e) : `${dayLabel(e.at || e.date, true)}${e.at ? ' ' + timeLabel(e.at) : ''}　${e.title}`;
   return `<li class="ev ev-${e.kind}" data-date="${endOf(e)}" data-kind="${e.kind}" data-summary="${esc(summary)}">
   <div class="ev-date">${e.dateLabel ? esc(e.dateLabel.replace(/^\d+年/, '')) : dayLabel(e.date, withYear)}${e.at ? `<small>${timeLabel(e.at)}${['meteor', 'meet', 'occult'].includes(e.kind) ? 'ごろ' : ''}</small>` : ''}</div>
   <div class="ev-body"><span class="chip">${e.chip}</span> ${e.kind === 'meet' ? esc(e.title) : `<b>${esc(e.title)}</b>`}${e.kind === 'meet' ? `<span class="ev-links"><a href="${skyLink(e.view, e.look)}">星空を見る →</a></span>` : ''}${e.sub ? `<span class="ev-sub">${esc(e.sub)}</span>` : ''}
@@ -243,7 +250,7 @@ module.exports = function buildCalendar({ page, esc, BASE, UPDATED, BUILT }) {
     { '@type': 'ListItem', position: 2, name: '天文カレンダー', item: BASE + 'calendar/' },
     { '@type': 'ListItem', position: 3, name, item: BASE + file }] });
   const nextOf = kind => events.find(e => e.kind === kind && upcoming(e));
-  const summaryOf = e => e ? `${dayLabel(e.at || e.date)}${e.at ? ' ' + timeLabel(e.at) : ''}　${e.title}` : '';
+  const summaryOf = e => e ? e.kind === 'meteor' ? meteorSummary(e) : `${dayLabel(e.at || e.date)}${e.at ? ' ' + timeLabel(e.at) : ''}　${e.title}` : '';
   const yFrom = O.COVERAGE.from.slice(0, 4), yTo = O.COVERAGE.to.slice(0, 4);
 
   /* ---- 一覧 ---- */
@@ -264,7 +271,6 @@ module.exports = function buildCalendar({ page, esc, BASE, UPDATED, BUILT }) {
   <div><span class="chip">次の流星群</span> <span data-next="meteor">${esc(summaryOf(nm))}</span></div>
 </div>
 <nav class="toc no-print" aria-label="解説ページ"><a href="./full-moon.html">満月カレンダー</a><a href="./new-moon.html">新月カレンダー</a><a href="./meteor-showers.html">流星群カレンダー</a><a href="./perseids.html">ペルセウス座流星群</a><a href="./geminids.html">ふたご座流星群</a><a href="./quadrantids.html">しぶんぎ座流星群</a><a href="./lunar-eclipse.html">月食</a><a href="./solar-eclipse.html">日食</a><a href="./planets.html">惑星の見ごろ</a><a href="../tsuki/">月の出・月の入り</a></nav>
-<p class="ev-body"><b>新月</b><span class="ev-sub">${NEW_MOON_SUB}</span></p>
 ${list}
 ${subscribeBox()}
 <p class="lead">${yTo}年12月より先の現象は、国立天文台が暦要項（毎年2月に翌年分を発表）や「ほしぞら情報」で発表したあとに追加します。</p>
