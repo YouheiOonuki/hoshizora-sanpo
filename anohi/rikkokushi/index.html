@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja" data-skin="base">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日本後紀〜三代実録の日食の記事89件と、都の空｜ほしぞらさんぽ</title>
+<meta name="description" content="日本後紀・続日本後紀・文徳実録・三代実録の日食の記事89件を計算し、都（長岡京・平安京）で太陽が欠けたかを792〜887年の帯に並べた。1件を選ぶと、記事の原文と、その日の都の空が開きます。">
+<link rel="canonical" href="https://yorozu-craft.com/hoshizora-sanpo/anohi/rikkokushi/">
+<meta property="og:title" content="日本後紀〜三代実録の日食の記事89件と、都の空">
+<meta property="og:description" content="日本後紀・続日本後紀・文徳実録・三代実録の日食の記事89件を計算し、都（長岡京・平安京）で太陽が欠けたかを792〜887年の帯に並べた。1件を選ぶと、記事の原文と、その日の都の空が開く。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/rikkokushi/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://yorozu-craft.com/hoshizora-sanpo/anohi/og/rikkokushi.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="yorozu-craft">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f5f2ea">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/hoshizora-sanpo/manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "日本後紀〜三代実録の日食の記事89件と、都の空",
+ "description": "日本後紀・続日本後紀・文徳実録・三代実録の日食の記事89件を計算し、都（長岡京・平安京）で太陽が欠けたかを792〜887年の帯に並べた。1件を選ぶと、記事の原文と、その日の都の空が開く。",
+ "url": "https://yorozu-craft.com/hoshizora-sanpo/anohi/rikkokushi/",
+ "image": "https://yorozu-craft.com/hoshizora-sanpo/anohi/og/rikkokushi.jpg",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "All",
+ "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+ "inLanguage": "ja",
+ "isPartOf": { "@type": "WebSite", "name": "ほしぞらさんぽ", "url": "https://yorozu-craft.com/hoshizora-sanpo/" }
+}
+</script>
+<!-- Google AdSense: サイト所有確認の meta だけ -->
+<meta name="google-adsense-account" content="ca-pub-5375267956079717">
+<link rel="stylesheet" href="./rikkokushi.css">
+<link rel="stylesheet" href="../next.css">
+</head>
+<body>
+<header><nav class="bar" aria-label="上の階層"><a href="../../">ほしぞらさんぽ</a><a href="../">古典に書かれた空の再現</a></nav></header>
+<main>
+  <span id="mincho" hidden></span>
+  <h1>日本後紀〜三代実録の日食の記事89件と、都の空</h1>
+  <p class="lead">792〜887年の日食の記事89件のうち、計算すると都で太陽が欠けたのは<span class="nw">34件。</span>34件は、食が最大のころ、太陽が地平線の下。</p>
+  <ul class="sho" id="sho" aria-label="書ごとの、都で欠けた件数と記事の件数"></ul>
+
+  <section class="hyo" id="hyo" aria-label="792〜887年の日食の記事89件と、記事のない4件">
+    <div class="kazu"><p class="k-kei">89件 = 34 + 53 + 2</p>
+      <div class="k-ue"><p><b data-n="kaketa"></b>都で欠けた</p><ul><li id="l-nai"><span class="j">ほかに、記事なし <b data-n="nai"></b>件</span></li></ul></div>
+      <div class="k-shita"><p><b id="n-mienai"></b>都では見えない</p><ul><li id="l-yoru"><span class="j"><b data-n="yoru"></b> 都は夜</span></li><li id="l-hiru"><span class="j"><b data-n="hiru"></b> 昼だが欠けない</span></li></ul><p class="k-nashi" id="l-nashi"><b data-n="nashi"></b>日食がない日</p></div>
+    </div>
+    <div class="obi" id="obi"></div>
+    <p class="tenki">天気は分からない</p>
+    <div class="nen" id="nen" aria-hidden="true"></div>
+    <div class="narabi" id="narabi" hidden><div class="retsu" id="retsu"></div></div>
+  </section>
+
+  <section class="sora" aria-label="選んだ日の都の空">
+    <div class="scene" id="scene"><canvas id="paint" role="img"></canvas></div>
+    <div class="panel">
+      <div aria-live="polite">
+        <p class="date"><b id="date"></b><span id="west"></span></p>
+        <p class="ans" id="ans"></p>
+        <p class="sub" id="sub"></p>
+      </div>
+      <p id="ji"></p>
+      <svg id="keika" aria-hidden="true"></svg>
+      <div class="acts">
+        <button type="button" id="prev">前の1件</button>
+        <button type="button" id="next">次の1件</button>
+        <button type="button" id="copy" class="main">リンクをコピー</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+  </section>
+
+  <section class="setsu">
+    <h2>六国史の日食の記事</h2>
+    <table class="roku">
+      <thead><tr><th scope="col">書</th><th scope="col">年</th><th scope="col">記事</th><th scope="col">都で欠けた</th><th scope="col">都では見えない</th><th scope="col">日食がない</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="../nihonshoki/">日本書紀</a></th><td>628〜696</td><td>11</td><td>4</td><td>6</td><td>1</td></tr>
+        <tr><th scope="row"><a href="../shokunihongi/">続日本紀</a></th><td>697〜791</td><td>72</td><td>22</td><td>48</td><td>2</td></tr>
+        <tr><th scope="row">日本後紀</th><td>792〜833</td><td>20</td><td>15</td><td>4</td><td>1</td></tr>
+        <tr class="uchi"><th scope="row">うち本文</th><td></td><td>3</td><td>3</td><td>0</td><td>0</td></tr>
+        <tr class="uchi"><th scope="row">うち逸文</th><td></td><td>17</td><td>12</td><td>4</td><td>1</td></tr>
+        <tr><th scope="row">続日本後紀</th><td>833〜850</td><td>12</td><td>7</td><td>5</td><td>0</td></tr>
+        <tr><th scope="row">文徳実録</th><td>850〜858</td><td>10</td><td>3</td><td>7</td><td>0</td></tr>
+        <tr><th scope="row">三代実録</th><td>858〜887</td><td>47</td><td>9</td><td>37</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <p class="cap">日本後紀は40巻のうち10巻だけが残る。逸文は、本文が失われた巻の記事で、日本紀略に残る。日本書紀の693年10月5日は、太陽が山に隠れるころの日食なので「都では見えない」に数えた。</p>
+    <p><a href="../../data/nisshoku.json" download>六国史の日食の記事172件の表をダウンロード（JSON、CC0）</a></p>
+    <h2>夜の日食についての877年の議論</h2>
+    <p>三代実録 巻31に、877年（元慶元年）4月1日の夜の日食で政務を休むかどうかを、朝廷が博士らに議論させた記録がある。日食は、陰陽寮が前もって知らせていた。<a href="?d=877-05-17">この日の空</a>では、太陽は地平線の下にある。</p>
+    <p>この時の陰陽寮の答えには、831年（天長8年）4月1日の夜の日食が出てくる。陰陽寮は、壁書に「夜蝕不奏」（夜の日食は奏上しない）とあることを理由に、前もって知らせなかった。参議の南淵弘貞は「雖當夜食。不可不奏」（夜の日食でも、奏上しなければならない）と命じた。近年は、夜の日食も前もって中務省に知らせているという。</p>
+    <p>都が夜だった日食のうち、記事があるのは、792年〜831年3月が49件中2件、831年4月〜861年が38件中12件、宣明暦を使った862〜887年が31件中20件。</p>
+    <h2>月食の記事</h2>
+    <p>この4つの歴史書で、月食の記事は17件。11件は都で見えた月食、6件は月食のない日の記事。都で見えない月食は792年〜887年に56回起きたが、その記事はない。日食は、都で見えなかった53件も記事になっている。</p>
+    <p>小倉伸吉<a href="https://www.asj.or.jp/geppou/archive_open/1916/pdf/191608.pdf">「我国古代の日月食記録（四）」</a>（天文月報 第9巻第5号、1916年、52〜55ページ）は、日本書紀から976年までの月食の記事20件について、月食が見えたかどうかを1件ずつ計算した。</p>
+    <h2>見えない日食の記事についての論文</h2>
+    <p>吉田拓矢<a href="https://doi.org/10.20740/timestudies.11.0_19">「日本古代における日蝕予報」</a>（時間学研究 第11巻、2020年、19〜34ページ）の抄録は、日本から見えた日食の記事が少ない理由を、暦の役人の計算違いではなく、見えない夜の日食も予報していたためとし、宣明暦に替わった後は的中率が下がったとする。</p>
+    <p>竹迫忍<a href="https://www.wagoyomi.info/senmyoureki_nissyoku_2.html">「宣明暦法による古代の日食の検討」</a>（2008年）は、600〜999年の日食の記録の有無と、都での食分を<a href="https://www.wagoyomi.info/eclipse600to999.html">表－１</a>に並べ、9世紀中ごろから10世紀中ごろは、すべての種類の日食が記録に含まれるとする。</p>
+  </section>
+
+  <section class="notes">
+    <h2>国立天文台の値との比較</h2>
+    <table>
+      <thead><tr><th scope="col">ユリウス暦</th><th scope="col">このページ</th><th scope="col">国立天文台</th></tr></thead>
+      <tbody id="kurabe"></tbody>
+    </table>
+    <p class="cap">都で最も大きく欠けた時刻（日本標準時）と食分。食分は、太陽の直径のうち月に隠れた長さの割合。どちらも、山のない平らな地平線での値。</p>
+    <h2>記事と日食の一覧</h2>
+    <details class="ichi"><summary>93件を表で見る</summary>
+      <table><thead><tr><th scope="col">ユリウス暦</th><th scope="col">書</th><th scope="col">和暦</th><th scope="col">都での食</th></tr></thead><tbody id="ichiran"></tbody></table>
+    </details>
+    <h2>出典と計算</h2>
+    <ul>
+      <li>記事: 『国史大系』（経済雑誌社、国立国会図書館デジタルコレクション）の<a href="https://dl.ndl.go.jp/pid/991093">第3巻</a>（日本後紀・続日本後紀・日本文徳天皇実録）、<a href="https://dl.ndl.go.jp/pid/991094">第4巻</a>（日本三代実録）、<a href="https://dl.ndl.go.jp/pid/991095">第5巻</a>（日本紀略）。</li>
+      <li>794年の記事は、『国史大系』では「四月癸未朔」。前後の月の朔と合わないので、癸卯の朔（5月4日）として計算した。</li>
+      <li>816年は、2月1日と11日の両方に日食の記事がある。11日に日食はない。</li>
+      <li>840年の記事は10月2日。日食は、前の日の1日に起きた。</li>
+      <li>872年の記事の「日」は、『国史大系』の頭注によると、日本紀略から補った字。この日に日食は起きない。夕方、月と金星が0.2°まで近づく計算になる。</li>
+      <li>「記事のない日食」は、792年から887年9月までの世界の日食214件を計算し、都で欠けた38件のうち、記事がない4件。</li>
+      <li>山は入れていない。日の出か日の入りのころに欠けた795・829・834・837・855・864・871年の7件は、山に隠れて見えなかった可能性がある。</li>
+      <li>829年・867年6月の2件は、食分が0.1より小さい。</li>
+      <li>「都は夜」は、地球の全体で見て食が最大になる時刻に、都の太陽が地平線の下にある日。854・858・870・883年の4件は、都で最も欠ける時刻に、太陽が地平線の下にある日。</li>
+      <li>太陽と月の重なり: NASA<a href="https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html">「Five Millennium Catalog of Solar Eclipses」</a>の値（ベッセル要素）から計算。Eclipse Predictions by Fred Espenak and Jean Meeus (NASA's GSFC).</li>
+      <li>月食: NASA<a href="https://eclipse.gsfc.nasa.gov/LEcat5/LEcatalog.html">「Five Millennium Catalog of Lunar Eclipses」</a>の皆既・部分月食142回の時刻と、都での月の高さから計算。半影月食は数えない。834年の記事は、『国史大系』では「日有蝕之」で、頭注に「日、恐月字之誤」とある。都で見えた月食の日と合うので、月食の記事に数えた。</li>
+      <li>昔の地球の自転の遅れ（ΔT）は、NASAの表の値。10分までずらしても、都で欠けたかどうかが変わる記事はない。</li>
+      <li>西暦の日付は、干支と朔から計算し、日食の日と合わせた。ユリウス暦で書いた。</li>
+      <li>国立天文台の値: <a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsedb.cgi">「日月食等データベース」</a>。</li>
+      <li>都の場所: 長岡京は794年11月17日まで（北緯34.94°・東経135.70°）、平安京はその次の日から（35.02°・135.74°）。平安京は、京都市の<a href="https://www2.city.kyoto.lg.jp/somu/rekishi/fm/ishibumi/html/ka024.html">「大極殿遺址碑」</a>の位置。</li>
+      <li>時刻は都の地方時で、日本標準時より約3分進んでいる。</li>
+      <li>絵は上が天頂の方向。太陽と月は実際より大きく描いた。山・川・建物・人・星は絵で、位置と大きさは計算していない。寺は、その年に建っていたことを資料で確かめた東寺の講堂（<a href="https://toji.or.jp/guide/kodo/">東寺</a>）と西寺の金堂・講堂（<a href="https://www.city.kyoto.lg.jp/bunshi/cmsfiles/contents/0000172/172102/saiji041.pdf">京都市</a>）だけを描いた。</li>
+    </ul>
+    <h2>ほかの句と記録の空</h2>
+    <div class="next">
+      <a href="../nanohana/"><img src="../e/nanohana.webp" width="1000" height="500" alt="" loading="lazy"><span>蕪村『菜の花や』の句の日の空</span></a>
+      <a href="../mochizuki/"><img src="../e/mochizuki.webp" width="1000" height="500" alt="" loading="lazy"><span>藤原道長『望月の歌』の夜の月</span></a>
+      <a href="../meigetsuki/"><img src="../e/meigetsuki.webp" width="1000" height="500" alt="" loading="lazy"><span>1054年の超新星はいつ見えたか</span></a>
+      <a href="../saigyo/"><img src="../e/saigyo.webp" width="1000" height="500" alt="" loading="lazy"><span>西行が亡くなった日の月</span></a>
+      <a href="../sekiheki/"><img src="../e/sekiheki.webp" width="1000" height="500" alt="" loading="lazy"><span>赤壁賦に書かれた月の位置</span></a>
+      <a href="../tosa/"><img src="../e/tosa.webp" width="1000" height="500" alt="" loading="lazy"><span>土佐日記に書かれた月の出入りと地形</span></a>
+      <a href="../honnoji/"><img src="../e/honnoji.webp" width="1000" height="500" alt="" loading="lazy"><span>本能寺の変の前日の日食</span></a>
+      <a href="../nihonshoki/"><img src="../e/nihonshoki.webp" width="1000" height="500" alt="" loading="lazy"><span>日本書紀の日食の記事と、飛鳥の空</span></a>
+      <a href="../araumi/"><img src="../e/araumi.webp" width="1000" height="500" alt="" loading="lazy"><span>芭蕉『荒海や』の句の夜の天の川</span></a>
+      <a href="../shokunihongi/"><img src="../e/shokunihongi.webp" width="1000" height="500" alt="" loading="lazy"><span>続日本紀の日食の記事72件と、都の空</span></a>
+      <a href="../mizushima/"><img src="../e/mizushima.webp" width="1000" height="500" alt="" loading="lazy"><span>水島の戦いの日の日食と、空の明るさ</span></a>
+    </div>
+    <p class="src">土佐日記と芭蕉の絵: <a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>（標高タイル（基盤地図情報数値標高モデル））を加工して作成</p>
+  </section>
+</main>
+<footer><nav><a href="https://yorozu-craft.com/">yorozu-craft トップ</a><a href="../../">プラネタリウム</a><a href="../../tsuki/">月の出入り</a><a href="../../../about.html">運営者情報</a><a href="../../../privacy-policy.html">プライバシーポリシー</a></nav></footer>
+<script src="../../used.js"></script>
+<script src="../../astro.js"></script>
+<script src="../shoku.js"></script>
+<script src="../shoku-e.js"></script>
+<script src="./kiji.js"></script>
+<script src="./sora.js"></script>
+<script src="./miyako.js"></script>
+<script src="../../old-sky.js"></script>
+<script src="../sora-link.js"></script>
+<script src="./app.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

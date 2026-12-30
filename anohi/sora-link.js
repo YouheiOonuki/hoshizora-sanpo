@@ -19,6 +19,7 @@
     mochizuki(S, o) { return { lt: lt(o.iso, 1143), loc: 'kyoto', see: 'moon', sun: -90 }; },                    // 日本標準時の午後 7 時は、京都の地方時で午後 7 時 3 分
     nanohana(S, o) { return { lt: O.write(o.ms, S.PLACE.lon), loc: 'maya', see: [of(o.moon.alt > 0 ? o.moon : o.sun)], sun: 0 }; },   // 月と日は反対の方角。月が出ていれば月を向く
     nihonshoki(S, r, t) { const o = S.sky(r, t); return { lt: lt(r.iso, t), loc: 'asuka', see: [of(o)], sun: o.alt }; },
+    rikkokushi(S, r) { const o = S.sky(r, r.j.at); return { lt: lt(r.iso, r.j.at), loc: r.m0.id === 'nagaoka' ? 'nagaoka' : 'kyoto', see: [of(o)], sun: o.alt }; },
     saigyo(S, k) { const o = S.look(k, S.AT); return { lt: lt(S.date(k).iso, S.AT * 60), loc: 'hirokawa', see: [of(o)], sun: -90 }; },
     sekiheki(S, k, h) { const o = S.sky(k, h), star = (q) => of(o.at(q.stars[q.key])); return { lt: lt(S.date(k).iso, h * 60), loc: 'huangzhou', see: [of(o.moon), ...(o.tou < o.gyu ? [S.TOU, S.GYU] : [S.GYU, S.TOU]).map(star)], sun: o.sun.alt }; },
     shokunihongi(S, r) { const o = S.sky(r, r.j.at); return { lt: lt(r.iso, r.j.at), loc: r.m0.id === 'heijo' ? 'nara' : r.m0.id, see: [of(o)], sun: o.alt }; },
