@@ -1154,7 +1154,7 @@ function openShared(sh,home){
 function backTo(from){
   const q=/^([a-z]+)(\?[\w=&-]*)?$/.exec(from||''); if(!q||!Object.hasOwn(BACK,q[1])) return;
   const a=document.createElement('a'); a.id='backLink'; a.textContent=T('back',BACK[q[1]]);
-  a.href=`${ROOT}anohi/${q[1]}/${q[2]||''}${q[1]==='nihonshoki'||q[1]==='shokunihongi'?'#scene':''}`;   // 日食の 2 頁は、場面の図が記事の一覧の下に在る
+  a.href=`${ROOT}anohi/${q[1]}/${q[2]||''}${['nihonshoki','shokunihongi','rikkokushi'].includes(q[1])?'#scene':''}`;   // 日食の記事の 3 頁は、場面の図が記事の一覧の下に在る
   document.querySelector('#plate .sub').after(a);
 }
 /** 天文カレンダーからのリンク: ?t=<日時>&loc=<場所ID>&look=<向き> で、その日時・方角の空を開く

@@ -29,11 +29,11 @@
   /** 帯の全体の絵。d は印の間かく、box は印を置く所。書の名前と年を軸に書く */
   let OBI = null;
   function obi(box, d, jiku, yohaku) {
-    const w = box.clientWidth, IRO = ['#9c4a35', '#4a7f79', '#8a6a9a', '#7d7a3a'], { px, P, up, down } = narabe(w, d), y0 = up * d + yohaku, h = Math.ceil(y0 + jiku + down * d + yohaku), s = svg({ width: w, height: h, viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true' }), pos = P.map((p, k) => [p.x, ue(L[k]) ? y0 - (p.k + .5) * d - 2 : y0 + jiku + (p.k + .5) * d + 2]);
+    const w = box.clientWidth, IRO = ['#9c4a35', '#4a7f79', '#8a6a9a', '#7d7a3a'], { px, P, up, down } = narabe(w, d), y0 = up * d + yohaku, nen = jiku < 24 ? 16 : 0, h = Math.ceil(y0 + jiku + down * d + yohaku) + nen, s = svg({ width: w, height: h, viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true' }), pos = P.map((p, k) => [p.x, ue(L[k]) ? y0 - (p.k + .5) * d - 2 : y0 + jiku + (p.k + .5) * d + 2]);
     box.style.height = h + 'px'; $('hyo').style.setProperty('--y0', y0 + 'px'); $('hyo').style.setProperty('--y1', y0 + jiku + 'px');
     el('rect', { x: 0, y: y0, width: w, height: jiku, fill: '#4a4d5a' }, s); const small = jiku < 24, fs = small ? 13 : 14;
     S.SHO.forEach((m, k) => { const a = k ? px(S.year(m.from)) : 0, b = k === 3 ? w : px(S.year(m.to)); el('rect', { x: a, y: y0, width: b - a - 1, height: jiku, fill: IRO[k] }, s); const nm = [m.name, m.tan].find((t) => t.length * fs + 6 <= b - a); if (nm) el('text', { x: (a + b) / 2, y: y0 + jiku / 2 + fs * .36, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 700, fill: '#fff' }, s, nm); });
-    for (let y = 800; y <= 880; y += 10) { const x = px(y); el('path', { d: `M${x} 0V${y0}M${x} ${y0 + jiku}V${h}`, stroke: 'rgba(255,255,255,.2)', 'stroke-width': 1 }, s); if (small && y % 20 === 0) el('text', { x, y: h - 5, 'text-anchor': 'middle', 'font-size': 13, fill: '#d5daea' }, s, y === 800 ? '800年' : y); }
+    for (let y = 800; y <= 880; y += 10) { const x = px(y); el('path', { d: `M${x} 0V${y0}M${x} ${y0 + jiku}V${h - nen}`, stroke: 'rgba(255,255,255,.2)', 'stroke-width': 1 }, s); if (small && y % 20 === 0) el('text', { x, y: h - 4, 'text-anchor': 'middle', 'font-size': 13, fill: '#d5daea' }, s, y === 800 ? '800年' : y); }
     el('path', { class: 'hari', stroke: SHU, 'stroke-width': small ? 2 : 3 }, s); box.replaceChildren(s); return { s, pos, w, h, y0, y1: y0 + jiku, d };
   }
   const B = [];
@@ -109,6 +109,7 @@
   function text() {
     const r = L[i], q = S.words(r); $('date').textContent = r.kiji ? r.wareki : S.west(r.iso); $('west').textContent = r.kiji ? `${S.west(r.iso)}　${r.kan}` : `${r.s0.name}に記事はない`; $('ji').replaceChildren(...(r.kiji ? [tag('span', '', S.moto(r)), tag('b', '', r.honbun)] : []));
     $('ans').replaceChildren(...(q.ans.length > 1 ? [q.ans[0], tag('b', '', q.ans[1]), q.ans[2]] : q.ans)); $('ans').className = 'ans ' + r.j.kind; $('sub').textContent = q.sub; cv.setAttribute('aria-label', `${S.west(r.iso)}の${r.m0.name}の空。${q.ans.join('')}。${q.sub}。`); $('prev').disabled = i <= 0; $('next').disabled = i >= L.length - 1;
+    SoraLink.set('rikkokushi', '?d=' + r.iso, S, r);
   }
   const link = () => `${location.origin}${location.pathname}?d=${L[i].iso}`;
   function show() { paint(); text(); keika(); }
@@ -125,7 +126,7 @@
   const cell = (a, up) => tag('td', '', ...(a ? [a[0], up, '食分 ' + a[1]].filter(Boolean).map((v) => tag('span', '', v)) : ['見えない']));
   $('kurabe').append(...Object.entries(NAO).map(([d, v]) => { const r = L.find((r) => r.iso === d), j = r.j, n = Math.floor(j.at + 540 - r.m0.lon * 4 + 1e-6), up = j.rising && j.at - j.rise < 1 ? '日の出' : j.setting && j.set - j.at < 1 ? '日の入り' : '', th = tag('th', '', S.west(d)); th.scope = 'row'; return tag('tr', '', th, cell(j.mag ? [`${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`, j.mag.toFixed(3)] : null, up), cell(v, up)); }));
   const WAKE = { yoru: '都は夜', hiru: '昼だが欠けない', nashi: '食がない' };
-  $('ichiran').append(...L.map((r, k) => { const a = tag('a', '', S.west(r.iso)); a.href = '?d=' + r.iso; a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); go(k, false); document.querySelector('.hyo').scrollIntoView({ block: 'start' }); }); const th = tag('th', '', a); th.scope = 'row'; return tag('tr', '', th, tag('td', '', tag('span', '', r.s0.tan), tag('span', '', r.kiji ? (r.maki ? `巻${r.maki}` : '逸文') : '記事なし')), tag('td', '', r.wareki), tag('td', '', r.j.kind === 'kaketa' ? `食分${r.j.mag.toFixed(3)}` : WAKE[r.j.kind])); }));
+  $('ichiran').append(...L.map((r, k) => { const a = tag('a', '', S.west(r.iso)); a.href = '?d=' + r.iso; a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); go(k, false); document.querySelector('.hyo').scrollIntoView({ block: 'start' }); }); const th = tag('th', '', a, SoraLink.row(S.west(r.iso), 'rikkokushi', '?d=' + r.iso, S, r)); th.scope = 'row'; return tag('tr', '', th, tag('td', '', tag('span', '', r.s0.tan), tag('span', '', r.kiji ? (r.maki ? `巻${r.maki}` : '逸文') : '記事なし')), tag('td', '', r.wareki), tag('td', '', r.j.kind === 'kaketa' ? `食分${r.j.mag.toFixed(3)}` : WAKE[r.j.kind])); }));
 
   text(); let last = ''; new ResizeObserver(() => { const w = [scene.clientWidth, scene.clientHeight, $('obi').clientWidth, $('keika').clientWidth, narrow.matches].join(); if (w === last || scene.clientWidth < 200) return; last = w; bands(); show(); }).observe(document.querySelector('main'));
 })();

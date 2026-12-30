@@ -41,7 +41,7 @@ function check(name, args, things, must = () => true, tol = 0.35) {
   }
   return { ...o, up };
 }
-test('11 頁の全部の場面: 開いた空の高さ・方位が頁と合い、話に出る太陽・月が幅 375 と 1280 で画面に入る', () => {
+test('12 頁の全部の場面: 開いた空の高さ・方位が頁と合い、話に出る太陽・月が幅 375 と 1280 で画面に入る', () => {
   const s = S, sun = (o) => [['sun', o.alt, o.az]], text = {}; const see = (k, o) => { (text[k] ||= new Set()).add(o.text); return o; };
   for (const p of Object.values(s.araumi.PLACES)) for (let d = 0; d < s.araumi.N; d += 3) {
     const [a, b] = s.araumi.range(p, d);
@@ -59,6 +59,7 @@ test('11 頁の全部の場面: 開いた空の高さ・方位が頁と合い、
   for (const r of s.nihonshoki.L) for (let t = 360; t <= 1080; t += 15) see('nihonshoki', check('nihonshoki', [r, t], sun(s.nihonshoki.sky(r, t))));
   for (let k = 0; k < s.saigyo.N; k++) { const o = s.saigyo.look(k, s.saigyo.AT); see('saigyo', check('saigyo', [k], [['moon', o.air, o.az]])); }
   for (let k = 0; k < s.sekiheki.N; k++) for (let h = s.sekiheki.H0; h <= s.sekiheki.H1; h += .5) { const o = s.sekiheki.sky(k, h), T = s.sekiheki.TOU, G = s.sekiheki.GYU; see('sekiheki', check('sekiheki', [k, h], [['moon', o.moon.air, o.moon.az], ...[T, G].map((q) => q.stars[q.key]).map((q) => [{ ra: q.ra, dec: q.dec }, o.at(q).air, o.at(q).az])], (id) => id === 'moon' || Math.max(o.tou, o.gyu) < 60)); }   // 月と斗・牛が 60° より離れた夜は、幅 375 に全部は入らない。月を入れる
+  for (const r of s.rikkokushi.L) see('rikkokushi', check('rikkokushi', [r], sun(s.rikkokushi.sky(r, r.j.at))));
   for (const r of s.shokunihongi.L) see('shokunihongi', check('shokunihongi', [r], sun(s.shokunihongi.sky(r, r.j.at))));
   for (const d of [8, 20]) s.tosa.PTS[d].forEach((p, i) => { const o = s.tosa.cross(d, i); see('tosa', check('tosa', [d, i], [['moon', o.moon.air, o.moon.az]])); });
   assert.deepEqual(Object.keys(text).sort(), NAMES.slice().sort()); assert.ok(n > 5000, String(n));
@@ -71,7 +72,7 @@ test('頁の全部に部品が在り、場面の字を替える所で行き先�
     const h = read(`anohi/${d}/index.html`), js = read(`anohi/${d}/app.js`); assert.ok(h.indexOf('old-sky.js') < h.indexOf('../sora-link.js') && h.indexOf('../sora-link.js') < h.indexOf('./app.js') && h.includes('old-sky.js'), d);
     assert.equal(js.split(`SoraLink.set('${d}'`).length, 2, d); assert.match(/function text\(\) \{[\s\S]*?\n  \}/.exec(js)[0], /SoraLink\.set\(/, d);
   }
-  for (const d of ['nihonshoki', 'shokunihongi']) assert.ok(read(`anohi/${d}/app.js`).includes(`SoraLink.row(`), d);
+  for (const d of ['nihonshoki', 'shokunihongi', 'rikkokushi']) assert.ok(read(`anohi/${d}/app.js`).includes(`SoraLink.row(`), d);
 });
 test('戻る: 頁の名前と ?d= だけを受け、ほかの字・外の URL では出さない。共有などの普通の URL では出ない', () => {
   const run = (from) => { const c = vm.createContext({ BACK, ROOT: './', T: (k, v) => v, got: null, document: { createElement: () => ({}), querySelector: () => ({ after: (a) => { c.got = a; } }) } }); vm.runInContext(pick('backTo') + `\nbackTo(${JSON.stringify(from)})`, c); return c.got && c.got.href; };
