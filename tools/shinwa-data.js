@@ -35,6 +35,16 @@ const SOURCES = {
     ed: '「IAU 2006 General Assembly: Result of the IAU Resolution votes」', url: 'https://www.iau.org/IAU/Iau/News/PR2006/iau-2006-general-assembly-resolution-votes.aspx', where: '' },
   nasa: { title: 'NASA Science の各惑星の「Facts」の Namesake の段', short: 'NASA',
     ed: 'science.nasa.gov（水星・金星・火星・木星・土星・天王星・冥王星）', url: 'https://science.nasa.gov/mercury/facts/', where: '' },
+  kahaku: { title: '国立科学博物館「宇宙の質問箱」太陽系の誕生編', short: '国立科学博物館',
+    ed: '惑星の名前と五行説の説明', url: 'https://www.kahaku.go.jp/exhibitions/vm/resource/tenmon/space/solsys/solsys04.html', where: '' },
+  koyomi: { title: '国立天文台 暦計算室「暦Wiki」曜日の名前', short: '国立天文台',
+    ed: '木星・火星・土星・金星・水星の名と五行説', url: 'https://eco.mtk.nao.ac.jp/koyomi/wiki/CDD7C1C72F1BDB5B4D6A4C8A4CFA1A92FCDCBC6FCA4CECCBEC1B0.html', where: '' },
+  tenjiten: { title: '日本天文学会「天文学辞典」天王星', short: '日本天文学会',
+    ed: '「天王星」の訳語の起こり', url: 'https://astro-dic.jp/uranus/', where: '' },
+  tenkai: { title: '山本一清「PLUTO の訳名について」', short: '『天界』257 号',
+    ed: '『天界』第 22 巻 257 号（東亜天文協会、1942）348 ページ', url: 'https://repository.kulib.kyoto-u.ac.jp/server/api/core/bitstreams/a1182603-b513-41d9-a283-4c2b90e6ac5f/content', where: '京都大学 KURENAI' },
+  sakai: { title: '坂井義人「野尻抱影・星の和名研究書簡について」', short: '坂井義人の論文',
+    ed: '野尻抱影が 1930 年 10 月に出した案の年月', url: 'https://repository.kulib.kyoto-u.ac.jp/server/api/core/bitstreams/b486f598-601d-4de9-b8e0-2cadfc4e1287/content', where: '京都大学 KURENAI' },
   ciaaw: { title: 'IUPAC 原子量および同位体存在度委員会（CIAAW）の元素のページ', short: 'CIAAW',
     ed: 'https://www.ciaaw.org/<英語名>.htm の名前の由来の段落', url: 'https://www.ciaaw.org/', where: '' },
   lanl: { title: 'ロスアラモス国立研究所（米国エネルギー省）の周期表', short: 'LANL',
@@ -482,6 +492,18 @@ const PLANETS = [
   { en: 'Neptune', ja: '海王星', roman: 'ネプトゥヌス', god: 'poseidon', src: ['gaz', 'Neptunian System: “characters ... associated with Neptune or Poseidon”'] },
   { en: 'Pluto', ja: '冥王星（準惑星）', roman: 'プルート', god: 'hades', src: ['nasa', 'Pluto: “named for the Roman god of the underworld”（1930 年、11 歳の Venetia Burney の案）'] },
 ];
+// 日本語の名前の由来（PLANETS と同じ順）: [日本語, 由来, 出典の鍵]。確かめた日は WAMEI_CHECKED
+const WAMEI_CHECKED = '2026-12-30';
+const WAMEI = [
+  ['水星', '五行の「水」。太陽のまわりをめまぐるしく動くことから', ['kahaku', 'koyomi']],
+  ['金星', '五行の「金」。明るく白く光ることから', ['kahaku', 'koyomi']],
+  ['火星', '五行の「火」。赤い色から', ['kahaku', 'koyomi']],
+  ['木星', '五行の「木」。ほかの 4 つを割り当てて残った「木」', ['kahaku', 'koyomi']],
+  ['土星', '五行の「土」。くすんだ黄色から', ['kahaku', 'koyomi']],
+  ['天王星', '天空の神の名の訳。中国で作られた', ['kahaku', 'tenjiten']],
+  ['海王星', '海の神の名の訳', ['kahaku']],
+  ['冥王星', '冥界の神の名の訳。1930 年に野尻抱影が「冥王星」と「幽王星」を提案し、天文学者の山本一清たちが「冥王星」を選んだ', ['kahaku', 'tenkai', 'sakai']],
+];
 // 衛星（IAU WGPSN の説明にある神話の人物。話のページがあれば slug）
 const MOONS = [
   { body: 'Jupiter I（Io）', who: 'イオ', note: 'ゼウスが牛に変えた娘', story: null },
@@ -513,4 +535,4 @@ const ELEMENTS = [
   [94, 'Pu', 'プルトニウム', 'plutonium', 'hades', '海王星の次の冥王星（Pluto。ローマの冥府の神プルートの名）から', 'lanl', 'プルート'],
 ];
 
-module.exports = { CHECKED, SOURCES, cite, NAMES, ASTRO, GENERAL, PEOPLE, PARENTS, SPOUSES, GODS, STORIES, PLANETS, MOONS, ELEMENTS };
+module.exports = { CHECKED, SOURCES, cite, NAMES, ASTRO, GENERAL, PEOPLE, PARENTS, SPOUSES, GODS, STORIES, PLANETS, WAMEI, WAMEI_CHECKED, MOONS, ELEMENTS };

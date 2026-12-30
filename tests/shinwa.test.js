@@ -165,6 +165,17 @@ test('系図: 人はすべて表記一覧にあり、親子の id が実在し�
   for (const p of D.PLANETS) assert.ok(ids.has(p.god), p.en);
 });
 
+test('惑星の日本語の名前の由来: PLANETS と同じ 8 つが、出典つきで名前の由来のページに出ている', () => {
+  assert.deepStrictEqual(D.WAMEI.map(w => w[0]), D.PLANETS.map(p => p.ja.replace(/（.*$/, '')));
+  const html = read('shinwa/namae.html');
+  const sec = html.slice(html.indexOf('id="wamei"'), html.indexOf('<h2>衛星の名前の由来'));
+  for (const [ja, txt, src] of D.WAMEI) {
+    assert.ok(sec.includes(`<b>${ja}</b></td><td>${txt}</td>`), ja);
+    assert.ok(src.length > 0 && src.every(k => D.SOURCES[k] && sec.includes(`href="${D.SOURCES[k].url}"`)), `${ja} の出典`);
+  }
+  assert.ok(sec.includes(`出典の確認日 ${D.WAMEI_CHECKED}`));
+});
+
 test('惑星の英語名は IAU 2006 の 8 つと冥王星', () => {
   assert.deepStrictEqual(D.PLANETS.map(p => p.en), ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']);
 });

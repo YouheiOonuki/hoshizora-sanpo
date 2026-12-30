@@ -18,10 +18,10 @@ module.exports = function buildShinwa({ page: frame, esc, CONS }) {
   const storyTitle = s => `${s.title}（${s.sub}）`;
   const crumbs = (rel, here) => `<div class="crumbs"><a href="${rel}../">ほしぞらさんぽ</a> ／ ${here ? `<a href="${rel}">ギリシャ神話</a> ／ ${esc(here)}` : 'ギリシャ神話'}</div>`;
   const SRC_LINE = `原典: ヘシオドス・アポロドーロス・オウィディウス・アラトスの著作権の切れた英訳（版と訳者は下の「原典と版」）。最終確認日 ${D.CHECKED}。`;
-  const srcDetails = (keys) => `<details class="srcs"><summary>原典と版</summary><ul class="src">${keys.map(k => {
+  const srcDetails = (keys, checked = D.CHECKED) => `<details class="srcs"><summary>原典と版</summary><ul class="src">${keys.map(k => {
     const s = D.SOURCES[k];
     return `<li id="src-${k}">${esc(s.title)}: ${esc(s.ed)}。<a href="${s.url}" rel="noopener">${esc(s.where || s.url)}</a></li>`;
-  }).join('')}</ul><p class="lead">最終確認日 ${D.CHECKED}。</p></details>`;
+  }).join('')}</ul><p class="lead">最終確認日 ${checked}。</p></details>`;
   const subnav = (rel, cur) => `<nav class="toc" aria-label="ギリシャ神話の中">${[['', '入口'], ['keizu.html', '系図'], ['kamigami.html', '神の一覧'], ['seiza/', '星座の由来'], ['namae.html', '名前の由来'], ['hyoki.html', '表記一覧']]
     .map(([h, l]) => `<a href="${rel}${h || './'}"${cur === h ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
   const breadcrumbLd = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -142,6 +142,7 @@ ${srcDetails(['hes', 'hh', 'apo', 'ovm', 'ovf', 'gaz', 'nasa', 'ciaaw'])}`;
     const file = 'shinwa/namae.html';
     const K89 = 'https://yorozu-craft.com/quiz-hiroba/genso/';
     const planets = D.PLANETS.map(p => `<tr><td><b>${esc(p.ja)}</b><br><small lang="en">${esc(p.en)}</small></td><td>${p.roman ? esc(p.roman) : '—'}</td><td>${kz(p.god, './')}</td><td><small>${esc(D.SOURCES[p.src[0]].short)}: ${esc(p.src[1])}</small></td></tr>`).join('\n');
+    const wamei = D.WAMEI.map(([ja, txt, src]) => `<tr><td><b>${esc(ja)}</b></td><td>${esc(txt)}</td><td><small>${src.map(k => `<a href="${D.SOURCES[k].url}" rel="noopener">${esc(D.SOURCES[k].short)}</a>`).join('、')}</small></td></tr>`).join('\n');
     const moons = D.MOONS.map(m => `<tr><td lang="en">${esc(m.body)}</td><td>${esc(m.who)}</td><td>${esc(m.note)}${m.story ? `（<a href="./seiza/${m.story}.html">${esc(storyBySlug[m.story].title)}</a>）` : ''}</td></tr>`).join('\n');
     const els = D.ELEMENTS.map(([n, sym, ja, en, who, txt, src]) => `<tr id="el-${sym}"><td class="num">${n}</td><td><b>${esc(sym)}</b></td><td>${esc(ja)}<br><small lang="en">${esc(en)}</small></td><td>${esc(txt)}</td><td><small>${esc(D.SOURCES[src].short)}</small></td></tr>`).join('\n');
     const body = `${crumbs('./', '名前の由来')}
@@ -153,6 +154,12 @@ ${subnav('./', 'namae.html')}
 <div class="scroll" tabindex="0"><table class="wakusei"><thead><tr><th>惑星</th><th>ローマの神</th><th>ギリシャの神</th><th>由来の出典</th></tr></thead><tbody>
 ${planets}
 </tbody></table></div>
+<h3 id="wamei">日本語の名前の由来</h3>
+<p>水星から土星までは、古代中国の五行（木・火・土・金・水）から。天王星・海王星・冥王星は、神の名の訳です。</p>
+<div class="scroll" tabindex="0"><table class="stack wamei"><thead><tr><th>惑星</th><th>日本語の名前の由来</th><th>出典</th></tr></thead><tbody>
+${wamei}
+</tbody></table></div>
+<p class="lead">出典の確認日 ${D.WAMEI_CHECKED}</p>
 <h2>衛星の名前の由来</h2>
 <p>木星の衛星はゼウス（ユピテル）が愛した相手や子孫の名、土星の衛星はティタンなどの名、と IAU が決めています。神話の人物から名づけられた衛星の一部です。</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>衛星（IAU の名）</th><th>神話の人物</th><th>IAU の説明</th></tr></thead><tbody>
@@ -165,9 +172,10 @@ ${els}
 </tbody></table></div>
 <p>トリウム（北欧の神）とバナジウム（北欧の女神）も神の名ですが、ギリシャ・ローマの神話ではないので入れていません。</p>
 <a class="cta" href="${K89}">元素記号クイズ（118）で覚える →</a>
-<p class="lead">${SRC_LINE}元素と惑星の由来は ${D.CHECKED} に各資料を開いて確かめました。</p>
-${srcDetails(['iau06', 'gaz', 'nasa', 'ciaaw', 'lanl'])}`;
-    const description = '水星（Mercury）・金星（Venus）など惑星の英語名と、木星・土星の衛星、チタン・パラジウム・プロメチウムなど元素の名前の由来をギリシャ・ローマ神話から。IAU・CIAAW の説明つき。';
+<p class="lead">${SRC_LINE}元素と、惑星の英語名の由来は ${D.CHECKED} に各資料を開いて確かめました。</p>
+${srcDetails(['iau06', 'gaz', 'nasa', 'ciaaw', 'lanl'])}
+${srcDetails(['kahaku', 'koyomi', 'tenjiten', 'tenkai', 'sakai'], D.WAMEI_CHECKED).replace('原典と版', '日本語の名前の出典')}`;
+    const description = '水星（Mercury）・金星（Venus）など惑星の英語名と日本語の名前、木星・土星の衛星、チタン・パラジウム・プロメチウムなど元素の名前の由来をギリシャ・ローマ神話から。IAU・CIAAW の説明つき。';
     files.push({ file, html: page({ rel: '../', file, title: '惑星と元素の名前の由来｜ギリシャ神話｜ほしぞらさんぽ', description, current: 'shinwa/', body,
       jsonld: [article('惑星と元素の名前の由来', description, file), breadcrumbLd([['ほしぞらさんぽ', BASE], ['ギリシャ神話', BASE + 'shinwa/'], ['名前の由来', BASE + file]])] }) });
   }
