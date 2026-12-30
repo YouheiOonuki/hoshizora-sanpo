@@ -225,6 +225,28 @@ function subscribeBox() {
 </section>`;
 }
 
+/** 次の食の、主な町での見え方（月食・日食のページの頭。英語版と共用）。食ごとに入れておき、過ぎると次の食が出る（pages.css の .one） */
+const TOWN_WORDS = {
+  ja: { head: ['', '見え方', '最大の時の高さ'], sun: ['', '始め', '最大', '終わり', '食分'], begin: '始め', total: '皆既', max: '最大', end: '終わり', mag: '食分', sep: '　', all: '始めから終わりまで見える', after: t => `終わりまで見える（${t} に月の入り）`,
+    cut: t => `欠けたまま ${t} に沈む`, dark: t => `皆既になって ${t} に沈む`, none: '沈んだ後', ring: (a, b) => `金環 ${a}〜${b}`, town: n => n },
+  en: { head: ['', 'What you see', 'Moon’s height at maximum'], sun: ['', 'Begins', 'Maximum', 'Ends', 'Mag.'], begin: 'Begins', total: 'Total', max: 'Maximum', end: 'Ends', mag: 'magnitude', sep: ', ', all: 'Visible from start to finish', after: t => `Visible to the end (Moon sets ${t})`,
+    cut: t => `Moon sets partly eclipsed at ${t}`, dark: t => `Moon sets at ${t}, just after totality begins`, none: 'Already set', ring: (a, b) => `Annular ${a}–${b}`,
+    town: n => ({ 札幌: 'Sapporo', 東京: 'Tokyo', 福岡: 'Fukuoka', 那覇: 'Naha', 石垣島: 'Ishigaki' })[n] },
+};
+function townTables(body, lang) {
+  const w = TOWN_WORDS[lang], min = v => +v.split(':')[0] * 60 + +v.split(':')[1], dash = lang === 'ja' ? '〜' : '–';
+  const table = (head, rows) => `<div class="scroll" tabindex="0"><table class="evtable"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  const moon = s => {
+    const see = p => !p.set ? w.all : s.end && min(p.set) >= min(s.end) ? w.after(p.set) : s.totalStart && min(p.set) > min(s.totalStart) ? w.dark(p.set) : w.cut(p.set);
+    const line = [`${w.begin} ${s.start}`, s.totalStart ? `${w.total} ${s.totalStart}${dash}${s.totalEnd || ''}` : '', s.max ? `${w.max} ${s.max}${lang === 'ja' ? `（${w.mag} ${s.mag}）` : ` (${w.mag} ${s.mag})`}` : '', s.end ? `${w.end} ${s.end}` : ''].filter(Boolean).join(w.sep);
+    return `<p class="num">${line}</p>` + table(w.head, Object.entries(s.towns).map(([n, p]) => `<tr><th>${w.town(n)}</th><td>${see(p)}</td><td class="num">${p.alt === null ? w.none : Math.round(p.alt) + '°'}</td></tr>`));
+  };
+  const sun = s => table(w.sun, Object.entries(s).map(([n, p]) => `<tr><th>${w.town(n)}</th><td class="num">${p.start}</td><td class="num">${p.max}${p.ring ? `<br><small>${w.ring(...p.ring)}</small>` : ''}</td><td class="num">${p.end}</td><td class="num">${p.mag.toFixed(2)}</td></tr>`));
+  return `<div class="one towns">${Object.entries(body === 'moon' ? O.LUNAR_STAGES : O.SOLAR_STAGES).map(([d, s]) => `<div data-date="${d}">${body === 'moon' ? moon(s) : sun(s)}</div>`).join('')}</div>`;
+}
+/** 日本で見られる次の皆既月食（日付の字は言語ごと） */
+const totalMoons = (label, partial) => `<span class="one">${O.ECLIPSES.filter(e => e.type === '皆既月食' && O.LUNAR_STAGES[e.date]).map(e => `<span data-date="${e.date}">${label(e.date)}${e.japan === 'partial' ? partial : ''}</span>`).join('')}</span>`;
+
 /** 流星群のページを最後に作り直した日。確認日（UPDATED）と遅いほうを、「次の〜」を選ぶ基準と三大流星群の dateModified に使う */
 const MODIFIED_SHOWERS = '2026-12-30';
 /** 作る日から見た「これから」（英語版と共用） */
@@ -499,11 +521,10 @@ ${sourceList(all.map(e => e.src[0]), esc)}`;
       return `<tr data-date="${e.date}" data-kind="${body}-eclipse${r.japan !== 'none' && !half ? '-jp' : ''}" data-summary="${esc(`${e.dateLabel || dayLabel(e.date)}　${r.type}`)}"><td>${esc(e.dateLabel || dayLabel(e.date))}</td><td>${esc(r.type)}</td><td data-th="日本での見え方">${vis}</td></tr>`;
     }).join('')}</tbody></table></div>`;
   };
-  /** 月食の時刻（LUNAR_STAGES。分は四捨五入） */
+  /** 月食の時刻（LUNAR_STAGES） */
   function stagesText(date) {
     const s = O.LUNAR_STAGES[date]; if (!s) return '';
-    const hm = v => { const [h, m] = v.split(':'), n = +h * 60 + Math.round(+m); return `${Math.floor(n / 60)}時${n % 60}分`; };
-    return `<br>${hm(s.start)}〜${s.end ? hm(s.end) : ''}${s.totalStart ? `（皆既 ${hm(s.totalStart)}〜${s.totalEnd ? hm(s.totalEnd) : ''}）` : `（最大 ${hm(s.max)}）`}`;
+    return `<br>${s.start}〜${s.end || ''}${s.totalStart ? `（皆既 ${s.totalStart}〜${s.totalEnd || ''}）` : `（最大 ${s.max}）`}`;
   }
   const nextJp = body => events.find(e => e.kind === 'eclipse' && e.rec.body === body && e.rec.japan !== 'none' && e.rec.type !== '半影月食' && upcoming(e));
   {
@@ -515,9 +536,11 @@ ${sourceList(all.map(e => e.src[0]), esc)}`;
 <p class="lead">国立天文台の暦要項より（食分 ${ex.tokyo.mag}）。月食の時刻は日本のどこで見てもほぼ同じで、見られるかどうかは、その時刻に月が地平線の上にあるかで決まります。</p>` : '';
     const body = `${crumbs('月食')}
 <h1>月食カレンダー<small>次に日本で見られる月食・皆既月食はいつ？</small></h1>
-<div class="box next"><div><span class="chip">日本で見られる次の月食</span> <span data-next="moon-eclipse-jp">${esc(nx ? `${dayLabel(nx.date)}　${nx.rec.type}` : '')}</span></div></div>
+<div class="box next"><div><span class="chip">日本で見られる次の月食</span> <span data-next="moon-eclipse-jp">${esc(nx ? `${dayLabel(nx.date)}　${nx.rec.type}` : '')}</span></div>
+<div data-empty=""><span class="chip">次の皆既月食</span> ${totalMoons(dayLabel, '（日本の大半では、皆既の前に沈む）')}</div></div>
+${townTables('moon', 'ja')}
 ${eclipseTable('moon')}
-<p>${O.ECLIPSES[0].date.slice(0, 4)}〜2030年の月食です。${'2027'}年までは国立天文台の暦要項、それより先は国立天文台の日月食等データベース（日付と日本付近での見え方）によります。2028年からの時刻は国立天文台の「<a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsex_l.cgi">月食各地予報</a>」によります（${O.STAGES_CHECKED} に確認）。月の入りの時刻は、同じページで場所を選ぶと分かります。月がわずかに暗くなるだけの「半影月食」は、${yTo}年までの、東京で見える時刻に起こるものを計算でのせています。</p>
+<p>${O.ECLIPSES[0].date.slice(0, 4)}〜2030年の月食です。${'2027'}年までは国立天文台の暦要項、それより先は国立天文台の日月食等データベース（日付と日本付近での見え方）によります。2028年からの時刻と町ごとの見え方は国立天文台の「<a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsex_l.cgi">月食各地予報</a>」によります（${O.STAGES_CHECKED} に確認）。ほかの町も、同じページで調べられます。月がわずかに暗くなるだけの「半影月食」は、${yTo}年までの、東京で見える時刻に起こるものを計算でのせています。</p>
 <h2>月食とは</h2>
 <p>太陽・地球・月がこの順に一直線に並び、地球の影に月が入って欠けて見える現象です。満月のときにだけ起こります。月の一部が影に入るのが「部分月食」、月全体が影に入るのが「皆既月食」です。皆既月食のあいだ、月は真っ暗にはならず、赤銅色（しゃくどういろ）と呼ばれる赤黒い色に見えます。地球の大気を通った赤い光が、わずかに月まで届くためです。</p>
 ${exRow}
@@ -535,8 +558,9 @@ ${sourceList(O.ECLIPSES.filter(e => e.body === 'moon').map(e => e.src), esc)}`;
 <h1>日食カレンダー<small>次に日本で見られる日食はいつ？</small></h1>
 <div class="box warn"><b>⚠ 太陽は絶対に直接見ないでください</b><br>日食のときも、太陽を肉眼や双眼鏡・望遠鏡・カメラのファインダーで直接見ると、目を傷めて視力を失うおそれがあります。下じきや色つきの下敷き、サングラス、すすをつけたガラスなども危険です。観察するときは、日食観察用に作られた専用のグラスを正しく使うか、ピンホールで太陽の像を映すなど、安全な方法で。お子さんは必ず大人といっしょに観察してください。</div>
 <div class="box next"><div><span class="chip">日本で見られる次の日食</span> <span data-next="sun-eclipse-jp">${esc(nx ? `${dayLabel(nx.date)}　${nx.rec.type}` : '')}</span></div></div>
+${townTables('sun', 'ja')}
 ${eclipseTable('sun')}
-<p>${O.ECLIPSES[0].date.slice(0, 4)}〜2030年の日食です。2027年までは国立天文台の暦要項、それより先は国立天文台の日月食等データベース（日付と日本付近での見え方。やや広めの範囲で判定したもの）によります。詳しい時刻や、それぞれの地域での見え方は、国立天文台の「<a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsex_s.cgi">日食各地予報</a>」で調べられます。</p>
+<p>${O.ECLIPSES[0].date.slice(0, 4)}〜2030年の日食です。2027年までは国立天文台の暦要項、それより先は国立天文台の日月食等データベース（日付と日本付近での見え方。やや広めの範囲で判定したもの）によります。町ごとの時刻と食分は国立天文台の「<a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsex_s.cgi">日食各地予報</a>」によります（${O.STAGES_CHECKED} に確認）。ほかの町も、同じページで調べられます。</p>
 <h2>日食とは</h2>
 <p>太陽・月・地球がこの順に一直線に並び、月が太陽をかくす現象です。新月のときにだけ起こります。太陽の一部がかくれるのが「部分日食」、全部がかくれるのが「皆既日食」、月が太陽より少し小さく見えるときに太陽がリングのように残るのが「金環日食」です。皆既日食や金環日食が見られるのは、月の影が通るせまい地域だけで、そのまわりの広い地域では部分日食になります。</p>
 <h2>プラネタリウムでは</h2>
@@ -581,4 +605,4 @@ ${sourceList(rows.map(e => e.src[0]), esc)}`;
   return { files, showerLinks };
 };
 /* 英語版（tools/calendar-pages-en.js）が同じデータ・同じ計算を使うための部品 */
-Object.assign(module.exports, { JAPAN_LABEL, ahead, endOf, pastJs, allEvents, computedEvents, SHOWERS, parts, isoJst, midnightJst, planetView, fullMoonView });
+Object.assign(module.exports, { JAPAN_LABEL, townTables, totalMoons, ahead, endOf, pastJs, allEvents, computedEvents, SHOWERS, parts, isoJst, midnightJst, planetView, fullMoonView });

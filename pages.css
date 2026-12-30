@@ -213,6 +213,12 @@ table.evtable td.memo{min-width:10em;}
   html[lang="ja"] table:has([data-kind="full"]) :is(th:last-child,td:empty){display:none;}
   html[lang="ja"] table:has([data-kind="full"]) td.memo{grid-column:1/-1;padding-top:0;color:var(--ink-dim);}
 }
+/* 次の食の、町ごとの表: 狭い画面でも横送りなしで全部の列を見せる */
+@media (max-width:600px){
+  .towns .scroll>table{min-width:0;}
+  .towns .scroll :is(th,td){padding-inline:4px;}
+  .towns tbody th{white-space:nowrap;}
+}
 table.evtable td a{white-space:nowrap;}
 ul.src{font-size:13px;line-height:1.8;}
 ul.src a{display:inline-block;padding:3px 0;}   /* 押せる高さ 24px 以上（WCAG 2.5.8 target-size。出典が 2 行並ぶ暦のページ） */

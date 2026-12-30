@@ -58,6 +58,18 @@ test('月食の段の月の高さ: 国立天文台の各地予報と 0.3° 以�
   });
 });
 
+test('町ごとの月の入りと高さ: この計算と合い、書いていない町は食の終わりまで沈まない', () => {
+  for (const [d, s] of Object.entries(O.LUNAR_STAGES)) {
+    assert.deepStrictEqual(Object.keys(s.towns).sort(), Object.keys(PLACES).sort());
+    for (const [n, p] of Object.entries(s.towns)) {
+      const [y, m, dd] = d.split('-').map(Number), set = R.moonDay(y, m, dd, ...PLACES[n]).set, end = s.end ? at(d, s.end) : Infinity;
+      if (p.set) assert.ok(Math.abs(moonAlt(PLACES[n], at(d, p.set)) + 0.26) < 0.1, `${d} ${n} ${moonAlt(PLACES[n], at(d, p.set))}`);   // 各地予報の月の入りは月の上の端
+      else assert.ok(!set || set.ms > end + 15 * MIN || set.ms < at(d, s.start), `${d} ${n}: 月の入りが書いていない`);
+      if (s.max && p.alt !== null) assert.ok(Math.abs(R.moonTopo(at(d, s.max), ...PLACES[n]).alt / DEG - p.alt) < 0.4, `${d} ${n} 高さ`);
+    }
+  }
+});
+
 /** 食の最大の食分（太陽が地平線の上にある間） */
 function sunMax(p, date) {
   let best = { mag: 0 };
@@ -86,10 +98,29 @@ test('日食: 「見られない」はどこでも欠けず、2030-06-01 の金�
   }
 });
 
+test('町ごとの日食: 最大の時刻 2 分・食分 0.03 以内', () => {
+  for (const [d, towns] of Object.entries(O.SOLAR_STAGES)) for (const [n, p] of Object.entries(towns)) {
+    const m = sunMax(PLACES[n], d);
+    assert.ok(Math.abs(m.ms - at(d, p.max)) <= 2 * MIN && Math.abs(m.mag - p.mag) < 0.03, `${d} ${n} ${m.mag}`);
+  }
+});
+
+test('頭の表: 日本で見られる食が全部入り、町の時刻が日本語と英語のどちらにも出る', () => {
+  for (const [body, stages] of [['moon', O.LUNAR_STAGES], ['sun', O.SOLAR_STAGES]])
+    assert.deepStrictEqual(Object.keys(stages), O.ECLIPSES.filter(e => e.body === body && e.japan !== 'none' && !e.tokyo).map(e => e.date));
+  const head = f => read(f).match(/<div class="one towns">[\s\S]*?<table class="evtable stack">/)[0].replace(/<[^>]+>/g, ' ').replace(/ +/g, ' ');
+  const ja = head('calendar/lunar-eclipse.html'), en = head('en/calendar/lunar-eclipse.html');
+  for (const h of [ja, en]) for (const t of ['2:08.5', '3:19.8', '4:31.0', '4:06.7']) assert.ok(h.includes(t), t);
+  assert.match(ja, /札幌 欠けたまま 4:06\.7 に沈む 6° 東京 終わりまで見える（4:37\.3 に月の入り） 12° 福岡 始めから終わりまで見える/);
+  assert.match(ja, /福岡 皆既になって 7:20\.8 に沈む 沈んだ後 那覇 欠けたまま 7:14\.3 に沈む/);
+  for (const f of ['calendar/solar-eclipse.html', 'en/calendar/solar-eclipse.html']) assert.match(head(f), /(東京|Tokyo) 15:53\.5 17:07\.9 18:13\.2 0\.80/);
+  assert.match(read('calendar/lunar-eclipse.html'), /次の皆既月食<\/span> <span class="one"><span data-date="2029-01-01">2029年1月1日/);
+});
+
 test('頁と予定の字: 2029-12-21 は日本語・英語・購読用のどれも「見られる」と言わない', () => {
   const row = (f, d) => read(f).match(new RegExp(`<tr data-date="${d}".*?</tr>`))[0].replace(/<[^>]+>/g, ' ');
-  assert.match(row('calendar/lunar-eclipse.html', '2029-12-21'), /欠けたまま沈む\s+5時55分〜（皆既 7時15分〜）\s+皆既が見えるのは/);
-  assert.match(row('calendar/lunar-eclipse.html', '2029-01-01'), /見られる\s+0時7分〜3時37分（皆既 1時16分〜2時28分）/);
+  assert.match(row('calendar/lunar-eclipse.html', '2029-12-21'), /欠けたまま沈む\s+5:55\.1〜（皆既 7:14\.7〜）\s+皆既が見えるのは/);
+  assert.match(row('calendar/lunar-eclipse.html', '2029-01-01'), /見られる\s+0:07\.4〜3:36\.9（皆既 1:16\.0〜2:28\.2）/);
   assert.match(row('en/calendar/lunar-eclipse.html', '2029-12-21'), /Moon sets partly eclipsed\s+Totality shows only/);
   const j = JSON.parse(read('data/tenmon.json')).events.find(e => e.id === 'tenmon-eclipse-2029-12-21-moon');
   assert.strictEqual(j.summary, '皆既月食（日本では欠けたまま沈む）');
