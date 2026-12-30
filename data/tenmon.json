@@ -1,23 +1,25 @@
 {
-  "title": "天文カレンダー（朔弦望・流星群の極大・日食と月食）",
+  "title": "天文カレンダー（朔弦望・流星群の極大・日食と月食・星の食・十三夜・伝統的七夕）",
   "license": "CC0-1.0",
   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
   "publisher": "yorozu-craft（Youhei Oonuki）",
-  "credit": "国立天文台（日時は国立天文台の発表を書き写したもの）",
+  "credit": "国立天文台（日時は国立天文台の発表を書き写したもの。星の食・半影月食・十三夜・伝統的七夕は計算したもの）",
   "homepage": "https://yorozu-craft.com/hoshizora-sanpo/calendar/",
   "data_url": "https://yorozu-craft.com/hoshizora-sanpo/data/tenmon.json",
   "ics_url": "https://yorozu-craft.com/hoshizora-sanpo/data/tenmon.ics",
   "repository": "https://github.com/YouheiOonuki/hoshizora-sanpo",
-  "generated_from": "tools/official-events.js（tools/build-ics.js で書き出し）",
+  "generated_from": "tools/official-events.js・tools/computed-events.js（tools/build-ics.js で書き出し）",
   "checked": "2026-11-13",
   "checked_detail": {
     "moon_new_full_meteor_eclipse": "2026-11-13",
     "moon_quarters": "2026-11-13"
   },
-  "generated": "2026-11-13",
+  "generated": "2026-12-30",
   "source": [
     "https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou263.html",
     "https://www.nao.ac.jp/astro/sky/2026/10.html",
+    "https://yorozu-craft.com/hoshizora-sanpo/about.html",
+    "https://www.nao.ac.jp/astro/sky/2026/09-topics03.html",
     "https://www.nao.ac.jp/astro/sky/2026/11.html",
     "https://www.nao.ac.jp/astro/sky/2026/12-topics02.html",
     "https://www.nao.ac.jp/astro/sky/2026/12.html",
@@ -28,18 +30,20 @@
     "https://www.nao.ac.jp/astro/sky/2027/04.html",
     "https://www.nao.ac.jp/astro/sky/2027/05.html",
     "https://www.nao.ac.jp/astro/sky/2027/07.html",
+    "https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsedb.cgi",
+    "https://www.nao.ac.jp/astro/sky/2027/07-topics03.html",
     "https://www.nao.ac.jp/astro/sky/2027/08.html",
+    "https://www.nao.ac.jp/astro/sky/2027/08-topics01.html",
     "https://www.nao.ac.jp/astro/sky/2027/10.html",
     "https://www.nao.ac.jp/astro/sky/2027/11.html",
-    "https://www.nao.ac.jp/astro/sky/2027/12.html",
-    "https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsedb.cgi"
+    "https://www.nao.ac.jp/astro/sky/2027/12.html"
   ],
   "coverage": {
     "from": "2026-09-23",
     "to": "2027-12-31",
     "note": "日食・月食はデータベースの日付まで"
   },
-  "note": "時刻のある予定の start は UTC の ISO 8601（日本時間は +9 時間）、日付だけの予定（流星群の「このころ」・日食・月食）は日本の日付。お月見・惑星の見ごろは入れていない。",
+  "note": "時刻のある予定の start は UTC の ISO 8601（日本時間は +9 時間）、日付だけの予定（流星群の「このころ」・日食・月食）は日本の日付。中秋の名月・惑星の見ごろ・接近は入れていない。",
   "events": [
     {
       "id": "tenmon-moon-2026-09-27-full",
@@ -103,6 +107,23 @@
         {
           "label": "国立天文台「ほしぞら情報 2026年10月」",
           "url": "https://www.nao.ac.jp/astro/sky/2026/10.html"
+        }
+      ]
+    },
+    {
+      "id": "tenmon-jusanya-2026-10-23",
+      "date": "2026-10-23",
+      "summary": "十三夜",
+      "description": "月の出 15時8分（東京）。",
+      "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html#otsukimi",
+      "sources": [
+        {
+          "label": "ほしぞらさんぽの計算（東京）",
+          "url": "https://yorozu-craft.com/hoshizora-sanpo/about.html"
+        },
+        {
+          "label": "国立天文台「中秋の名月（2026年9月）」",
+          "url": "https://www.nao.ac.jp/astro/sky/2026/09-topics03.html"
         }
       ]
     },
@@ -194,6 +215,19 @@
         {
           "label": "国立天文台「ほしぞら情報 2026年11月」",
           "url": "https://www.nao.ac.jp/astro/sky/2026/11.html"
+        }
+      ]
+    },
+    {
+      "id": "tenmon-occultation-2026-11-24-pleiades",
+      "start": "2026-11-24T09:50:00Z",
+      "summary": "すばる食",
+      "description": "東京では18時50分ごろ〜19時40分ごろ、月がすばるの明るい星をかくす。18時50分の月は東の空、高さ33°。",
+      "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/",
+      "sources": [
+        {
+          "label": "ほしぞらさんぽの計算（東京）",
+          "url": "https://yorozu-craft.com/hoshizora-sanpo/about.html"
         }
       ]
     },
@@ -704,6 +738,23 @@
       ]
     },
     {
+      "id": "tenmon-penumbral-2027-07-19",
+      "start": "2027-07-18T16:03:00Z",
+      "summary": "半影月食",
+      "description": "この時刻に最大。月は南南西の空、高さ29°（東京）。見た目では暗くなったと分からない。",
+      "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/lunar-eclipse.html",
+      "sources": [
+        {
+          "label": "ほしぞらさんぽの計算（東京）",
+          "url": "https://yorozu-craft.com/hoshizora-sanpo/about.html"
+        },
+        {
+          "label": "国立天文台 暦計算室「日月食等データベース」（2026〜2030年、中央標準時、日本付近での見え方）",
+          "url": "https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsedb.cgi"
+        }
+      ]
+    },
+    {
       "id": "tenmon-moon-2027-07-27-last",
       "start": "2027-07-26T16:55:00Z",
       "summary": "下弦の月",
@@ -713,6 +764,23 @@
         {
           "label": "国立天文台 暦計算室「令和9年（2027）暦要項 朔弦望」",
           "url": "https://eco.mtk.nao.ac.jp/koyomi/yoko/2027/rekiyou273.html"
+        }
+      ]
+    },
+    {
+      "id": "tenmon-occultation-2027-07-29-pleiades",
+      "start": "2027-07-28T16:40:00Z",
+      "summary": "すばる食",
+      "description": "東京では前日23時50分ごろ〜0時30分ごろ、月がすばるの明るい星をかくす。月が低い時刻で（高さ8°以下）、1時40分には東北東の空、高さ20°で月のすぐそばに見える。",
+      "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/",
+      "sources": [
+        {
+          "label": "ほしぞらさんぽの計算（東京）",
+          "url": "https://yorozu-craft.com/hoshizora-sanpo/about.html"
+        },
+        {
+          "label": "国立天文台「月が土星とすばるに接近（2027年7月）」",
+          "url": "https://www.nao.ac.jp/astro/sky/2027/07-topics03.html"
         }
       ]
     },
@@ -752,6 +820,23 @@
         {
           "label": "国立天文台 暦計算室「令和9年（2027）暦要項 朔弦望」",
           "url": "https://eco.mtk.nao.ac.jp/koyomi/yoko/2027/rekiyou273.html"
+        }
+      ]
+    },
+    {
+      "id": "tenmon-tanabata-2027-08-08",
+      "date": "2027-08-08",
+      "summary": "伝統的七夕",
+      "description": "東京では21時に、織姫星（ベガ）が頭の真上近く、高さ86°。彦星（アルタイル）が南東の空、高さ57°。",
+      "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/",
+      "sources": [
+        {
+          "label": "ほしぞらさんぽの計算（東京）",
+          "url": "https://yorozu-craft.com/hoshizora-sanpo/about.html"
+        },
+        {
+          "label": "国立天文台「伝統的七夕（2027年8月）」",
+          "url": "https://www.nao.ac.jp/astro/sky/2027/08-topics01.html"
         }
       ]
     },
@@ -886,6 +971,19 @@
       ]
     },
     {
+      "id": "tenmon-jusanya-2027-10-12",
+      "date": "2027-10-12",
+      "summary": "十三夜",
+      "description": "月の出 15時19分（東京）。",
+      "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/full-moon.html#otsukimi",
+      "sources": [
+        {
+          "label": "ほしぞらさんぽの計算（東京）",
+          "url": "https://yorozu-craft.com/hoshizora-sanpo/about.html"
+        }
+      ]
+    },
+    {
       "id": "tenmon-moon-2027-10-15-full",
       "start": "2027-10-15T13:47:00Z",
       "summary": "満月",
@@ -895,6 +993,19 @@
         {
           "label": "国立天文台 暦計算室「令和9年（2027）暦要項 朔弦望」",
           "url": "https://eco.mtk.nao.ac.jp/koyomi/yoko/2027/rekiyou273.html"
+        }
+      ]
+    },
+    {
+      "id": "tenmon-occultation-2027-10-18-pleiades",
+      "start": "2027-10-18T11:20:00Z",
+      "summary": "すばる食",
+      "description": "東京では18時30分ごろ〜20時20分ごろ、月がすばるの明るい星をかくす。20時20分の月は東北東の空、高さ20°。",
+      "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/",
+      "sources": [
+        {
+          "label": "ほしぞらさんぽの計算（東京）",
+          "url": "https://yorozu-craft.com/hoshizora-sanpo/about.html"
         }
       ]
     },
@@ -986,6 +1097,19 @@
         {
           "label": "国立天文台 暦計算室「令和9年（2027）暦要項 朔弦望」",
           "url": "https://eco.mtk.nao.ac.jp/koyomi/yoko/2027/rekiyou273.html"
+        }
+      ]
+    },
+    {
+      "id": "tenmon-occultation-2027-11-15-pleiades",
+      "start": "2027-11-14T19:00:00Z",
+      "summary": "すばる食",
+      "description": "東京では4時ごろ〜5時50分ごろ、月がすばるの明るい星をかくす。4時の月は西の空、高さ36°。",
+      "url": "https://yorozu-craft.com/hoshizora-sanpo/calendar/",
+      "sources": [
+        {
+          "label": "ほしぞらさんぽの計算（東京）",
+          "url": "https://yorozu-craft.com/hoshizora-sanpo/about.html"
         }
       ]
     },

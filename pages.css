@@ -190,6 +190,12 @@ ul.evlist{list-style:none;padding:0;margin:0;}
 .ev-meteor .chip{border-color:rgba(127,212,232,.6);color:var(--line);}
 .ev-eclipse .chip{border-color:rgba(255,160,120,.6);color:#ffc2a3;}
 .ev-planet .chip{border-color:rgba(190,170,255,.6);color:#cfc2ff;}
+.ev-occult .chip{border-color:rgba(127,212,232,.6);color:var(--line);}
+/* 接近は数が多いので、日食・流星群より 1 段軽く（見出しを太くせず、字を小さく） */
+.ev-meet{padding:4px 0;}
+.ev-meet .ev-date,.ev-meet .ev-body{font-size:13px;color:var(--ink-dim);}
+.ev-meet .ev-links{display:inline-flex;margin:0 0 0 12px;}
+table.evtable td.memo{min-width:10em;}
 table.evtable td a{white-space:nowrap;}
 ul.src{font-size:13px;line-height:1.8;}
 ul.src a{display:inline-block;padding:3px 0;}   /* 押せる高さ 24px 以上（WCAG 2.5.8 target-size。出典が 2 行並ぶ暦のページ） */
@@ -302,7 +308,7 @@ details.kz-all{margin:18px 0;} details.kz-all summary{cursor:pointer;color:var(-
   body.paper { --bg: #fff; --bg2: #fff; --ink: #111; --ink-dim: #111; --gold: #111; --line: #111; --edge: #767676; background: #fff; color: #111; }
   body.paper .chip { color: #111; }
   body.paper :is(.ev-full, .ev-moonview) .chip { border-color: #8a6a00; }
-  body.paper .ev-meteor .chip { border-color: #00718a; }
+  body.paper :is(.ev-meteor, .ev-occult) .chip { border-color: #00718a; }
   body.paper .ev-eclipse .chip { border-color: #b34700; }
   body.paper .ev-planet .chip { border-color: #6a4fc0; }
 }

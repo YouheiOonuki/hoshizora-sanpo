@@ -8,6 +8,7 @@
 const A = require('../astro.js');
 const O = require('./official-events.js');
 const C = require('./calendar-pages.js');
+const K = require('./computed-events.js');
 const { CONS, METEOR_SHOWERS: MS } = require('../data.js');
 /* 新月の行の説明。どの新月も同じ文なので行ごとに出さず、一覧の頭に 1 回だけ置く（yorozu-plans D879・Q-1121） */
 const NEW_MOON_SUB = 'No moonlight: a good time for stargazing';
@@ -50,7 +51,7 @@ function srcEn(key) {
   if ((m = key.match(/^rekiyou(\d{4})-(moon|eclipse)$/))) return [`NAOJ Calendar and Ephemeris Office, Rekiyōkō ${m[1]}: ${m[2] === 'moon' ? 'new and full moons' : 'eclipses'}`, url];
   if (key === 'eclipsedb') return ['NAOJ Calendar and Ephemeris Office, eclipse database (2026–2030, visibility near Japan)', url];
   if ((m = key.match(/^sky(\d{4})-(\d\d)(?:-(\w+))?$/))) {
-    const topic = { meigetsu: 'mid-autumn moon', geminids: 'Geminids', quadrantids: 'Quadrantids' }[m[3]];
+    const topic = { meigetsu: 'mid-autumn moon', tanabata: 'traditional Tanabata', geminids: 'Geminids', quadrantids: 'Quadrantids' }[m[3]];
     return [`NAOJ, ${topic ? topic + ', ' : 'sky guide (Hoshizora Jōhō), '}${MONTH[+m[2] - 1]} ${m[1]}`, url];
   }
   throw new Error('英語の出典名が無い: ' + key);
@@ -93,7 +94,7 @@ function moonAt(rec) {
 
 /* ---------------- 全イベント（日本語版の allEvents をそのまま使い、英語の表示を足す） ---------------- */
 function eventsEn() {
-  return C.allEvents().map(e => {
+  return C.allEvents().filter(e => !e.tokyo).map(e => {               // 東京での見え方だけの行（接近・星の食・半影月食）は日本語版だけ
     const x = { ...e, ms: e.at ? Date.parse(e.at) : null };
     x.date = x.ms ? utcDate(x.ms) : e.date;                         // 時刻があれば UTC の日付、無ければ日本時間の日付
     x.jst = !x.ms;
@@ -105,9 +106,10 @@ function eventsEn() {
       x.link = sky({ lt: `${x.date}T21:00`, look: e.kind === 'full' ? 'moon' : '' });
       x.more = e.kind === 'full' ? 'full-moon.html' : 'new-moon.html';
     } else if (e.kind === 'moonview') {
-      const v = O.MOON_VIEWING.find(v => v.date === e.date && v.name === e.title);
-      x.chip = 'Tsukimi'; x.title = `Moon viewing in Japan: ${TSUKIMI[v.name]}`; x.sub = v.en || '';
-      x.link = sky({ lt: `${e.date}T21:00`, look: 'moon' }); x.more = 'full-moon.html#tsukimi';
+      const star = e.id === 'tanabata';
+      x.chip = star ? 'Tanabata' : 'Tsukimi'; x.title = star ? 'Traditional Tanabata (star festival) in Japan' : `Moon viewing in Japan: ${TSUKIMI[e.title]}`;
+      x.sub = star ? 'The seventh night of the old lunar calendar, with Vega and Altair high in the evening sky' : e.rec && e.rec.en || '';
+      x.link = sky({ lt: `${e.date}T21:00`, look: e.look }); x.more = star ? '' : 'full-moon.html#tsukimi';
     } else if (e.kind === 'meteor') {
       const s = SHOWERS_EN[e.shower], r = e.rec;
       x.chip = 'Meteors'; x.title = `${s.name} peak`; x.showerEn = s;
@@ -129,6 +131,7 @@ function eventsEn() {
         : r.kind === 'elong-east' ? `${p} at greatest eastern elongation` : `${p} at greatest western elongation`;
       x.sub = (r.kind === 'opposition' ? 'Up all night, and at its brightest and largest for the year'
         : r.kind === 'brightest' ? `At its brightest${r.en ? ' (' + r.en + ')' : ''}`
+        : e.sight.alt < K.LOW ? `Low and hard to spot (in Tokyo, ${e.sight.alt.toFixed(1)}° up 30 minutes ${r.kind === 'elong-east' ? 'after sunset' : 'before sunrise'})`
         : r.kind === 'elong-east' ? 'Farthest from the Sun in the evening sky, low in the west after sunset'
         : 'Farthest from the Sun in the morning sky, low in the east before sunrise')
         + (r.en && r.kind !== 'brightest' ? `. ${r.en}` : '');
@@ -225,7 +228,7 @@ ${script === false ? '' : PAGE_SCRIPT + script + '\n'}${BEACON}
   function sources(keys) {
     const uniq = [...new Set(keys)].filter(Boolean);
     return `<h2>Sources</h2><ul class="src">${uniq.map(k => { const [n, u] = srcEn(k); return `<li><a href="${u}" hreflang="ja">${esc(n)}</a> (in Japanese)</li>`; }).join('')}</ul>
-<p class="lead">Credit: National Astronomical Observatory of Japan (NAOJ). Dates and times are from NAOJ, checked on ${O.CHECKED}. NAOJ bases meteor shower peaks on predictions by the International Meteor Organization (IMO). Moon illumination, radiant heights and the “See the sky” times are calculated by this site.</p>`;
+<p class="lead">Credit: National Astronomical Observatory of Japan (NAOJ). Dates and times are from NAOJ, checked on ${O.CHECKED}. NAOJ bases meteor shower peaks on predictions by the International Meteor Organization (IMO). Moon illumination, radiant heights, planet heights, the dates of Jūsan-ya and traditional Tanabata, and the “See the sky” times are calculated by this site.</p>`;
   }
   function eventItem(e) {
     const date = e.ms ? utcLabel(e.ms, false) : (e.dateText ? e.dateText.replace(/, \d{4}$/, '') : jstDateLabel(e.date, false));
@@ -233,7 +236,7 @@ ${script === false ? '' : PAGE_SCRIPT + script + '\n'}${BEACON}
     return `<li class="ev ev-${e.kind}" data-date="${C.endOf(e)}" data-kind="${e.kind}" data-summary="${esc(summaryOf(e))}">
   <div class="ev-date">${esc(date)}<small>${small}</small></div>
   <div class="ev-body"><span class="chip">${e.chip}</span> <b>${esc(e.title)}</b>${e.ms ? `<span class="ev-sub">Your time: ${localTime(e.ms)}</span>` : ''}${e.sub ? `<span class="ev-sub">${esc(e.sub)}</span>` : ''}
-    <span class="ev-links">${e.link ? `<a href="${e.link}">See the sky →</a>` : ''}<a href="./${e.more}">Details</a></span></div>
+    <span class="ev-links">${e.link ? `<a href="${e.link}">See the sky →</a>` : ''}${e.more ? `<a href="./${e.more}">Details</a>` : ''}</span></div>
 </li>`;
   }
   const nextBox = rows => `<div class="box next">${rows.map(([label, kind]) => `<div><span class="chip">${label}</span> <span data-next="${kind}">${esc(summaryOf(nextOf(kind)))}</span></div>`).join('')}</div>`;
@@ -265,7 +268,7 @@ ${sources(inRange.flatMap(e => e.src))}`;   // 月食のページは本文の中
   const moonTable = kind => `<div class="scroll" tabindex="0" data-empty="The next dates will be added after checking NAOJ’s announcement."><table class="evtable"><thead><tr><th>Date and time (UTC)</th><th>Your time</th>${kind === 'full' ? '<th>Note</th>' : ''}<th><span class="visually-hidden">Planetarium</span></th></tr></thead><tbody>${events.filter(e => e.kind === kind).map(e =>
     `<tr data-date="${e.date}" data-kind="${kind}" data-summary="${esc(summaryOf(e))}"><td>${utcLabel(e.ms)}<br><span class="num">${utcTime(e.ms)}</span></td><td>${localTime(e.ms)}</td>${kind === 'full' ? `<td>${esc(e.sub)}</td>` : ''}<td><a href="${e.link}">See the sky →</a></td></tr>`).join('')}</tbody></table></div>`;
   {
-    const views = events.filter(e => e.kind === 'moonview').map(e => `<tr data-date="${e.date}"><td>${jstDateLabel(e.date)}</td><td>${esc(TSUKIMI[O.MOON_VIEWING.find(v => v.date === e.date).name])}</td><td>${esc(e.sub)}</td><td><a href="${e.link}">See the sky →</a></td></tr>`).join('');
+    const views = events.filter(e => e.kind === 'moonview' && e.look === 'moon').map(e => `<tr data-date="${e.date}"><td>${jstDateLabel(e.date)}</td><td>${esc(TSUKIMI[e.id === 'jusanya' ? '十三夜' : '中秋の名月'])}</td><td>${esc(e.sub)}</td><td><a href="${e.link}">See the sky →</a></td></tr>`).join('');
     const body = `${crumbs('Full moons')}
 <h1>Full moon calendar<small>When is the next full moon? Dates and times for ${yFrom}–${yTo}</small></h1>
 ${nextBox([['Next full moon', 'full']])}
@@ -279,7 +282,7 @@ ${moonTable('full')}
 <h2 id="tsukimi">Tsukimi: moon viewing in Japan</h2>
 <p>Chūshū no meigetsu, the mid-autumn moon, is the night of the 15th day of the 8th month in the old lunisolar calendar Japan used until 1872. That calendar counts days from the new moon, so the date often differs from the full moon by a day or two. Jūsan-ya is the 13th night of the 9th month, a moon-viewing custom unique to Japan.</p>
 <div class="scroll" tabindex="0" data-empty="The next moon-viewing dates will be added after checking NAOJ’s announcement."><table class="evtable"><thead><tr><th>Date (JST)</th><th>Name</th><th>Note</th><th><span class="visually-hidden">Planetarium</span></th></tr></thead><tbody>${views}</tbody></table></div>
-${sources([...O.MOON_PHASES.map(r => r.src), ...O.MOON_NOTES.map(n => n.src), ...O.MOON_VIEWING.map(v => v.src)])}`;
+${sources([...O.MOON_PHASES.map(r => r.src), ...O.MOON_NOTES.map(n => n.src), ...events.filter(e => e.kind === 'moonview' && e.look === 'moon').flatMap(e => e.src)])}`;
     add('full-moon.html', `Full Moon Calendar ${yFrom}–${yTo}: When Is the Next Full Moon?`,
       `When is the next full moon? Full moon dates and exact times for ${yFrom}–${yTo} from NAOJ, in UTC and your time zone, with the closest full moon of the year and Japan’s moon-viewing nights.`, body,
       breadcrumb('Full moons', 'full-moon.html'));
