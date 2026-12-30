@@ -51,7 +51,7 @@ p{margin:0;}
 blockquote{margin:0 0 8px;padding:4px 0 4px 16px;border-left:3px solid var(--sumi);font-size:17px;line-height:1.8;}
 .cap{font-size:14px;line-height:1.5;color:var(--usu);}
 .tight tbody td{white-space:nowrap;}
-#okure th{white-space:nowrap;}
+#okure th{word-break:keep-all;}
 .kyo{table-layout:fixed;}
 .kurabe .cap,.notes .cap{margin-top:6px;}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;}

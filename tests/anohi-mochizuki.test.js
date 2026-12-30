@@ -24,6 +24,7 @@ test('99% 以上の夜は 121 夜のうち 8 夜で、どれも月は地平線�
   const L = days.filter((o) => o.near);
   assert.deepEqual(L.map((o) => o.iso), ['1018-09-27', '1018-09-28', '1018-10-27', '1018-11-25', '1018-11-26', '1018-12-25', '1019-01-23', '1019-01-24']);
   assert.ok(L.every((o) => o.alt > 0)); assert.equal(days.reduce((a, b) => (b.illum > a.illum ? b : a)).iso, '1018-10-27');
+  assert.ok(fs.readFileSync(path.join(__dirname, '../anohi/mochizuki/app.js'), 'utf8').includes(`約${((on('1018-11-25').illum - on('1018-11-26').illum) * 100).toFixed(2)}ポイント`));
   assert.equal(S.pct(on('1018-10-27')), '99.99%'); assert.equal(S.pct(on('1018-11-26')), '99.5%');
 });
 test('欠けの側は、前日の夜（下）と歌の夜（右上）で入れ替わる', () => {

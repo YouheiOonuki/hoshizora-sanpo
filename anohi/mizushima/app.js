@@ -136,7 +136,7 @@
   const row = (to, L) => { const r = document.createElement('tr'); L.forEach((v, j) => { const e = document.createElement(j ? 'td' : 'th'); if (!j) e.scope = 'row'; e.textContent = v; r.append(e); }); $(to).append(r); };
   const o = S.sky(TIMES.top), at = (e) => S.from(S.same(e).d);
   for (const [n, k] of [['晴れ', 1], ['太陽に薄い雲', 2], ['太陽にふつうの雲', 3], ['空一面に暗い雲', 10]]) row('kumo', [n, k === 1 ? '—' : `${k}分の1`, S.sig(o.lux / k), at(o.lux / k)]);
-  for (const d of [S.DT, 1100, 1560, 2020]) { const q = S.sky(S.times(d).top, d); row('okure', [`${Math.round(d)}秒`, S.clock(q.t), (q.rest * 100).toFixed(1) + '%', at(q.lux)]); }
+  for (const d of [S.DT, 1100, 1560, 2020]) { const q = S.sky(S.times(d).top, d); row('okure', [`${Math.round(d)}秒${d === S.DT ? '\u200b（上の空）' : ''}`, S.clock(q.t), (q.rest * 100).toFixed(1) + '%', at(q.lux)]); }
   const kyo = S.times(null, S.KYOTO), hm = (v) => S.clock(v); row('kyoto', ['このページの計算', hm(kyo.start), hm(kyo.top), hm(kyo.end)]);
   const z = S.times(966.8), y = S.sky(z.top, 966.8), hms = (v) => { const s = Math.round(S.jst(v) * 60); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
   [['欠け始め', hms(z.start), '10:05:35'], ['最大', hms(z.top), '11:43:43'], ['終わり', hms(z.end), '13:27:27'], ['隠れた面積', y.rest ? (1 - y.rest).toFixed(3) : '', '0.897']].forEach((L) => row('kurabe', L));
