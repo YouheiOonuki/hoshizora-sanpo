@@ -23,12 +23,15 @@ const con = id => (CONS.find(c => c.id === id) || {}).en || id;
 const SHOWERS_EN = {
   perseids: { name: MS.perseids.en, long: 'Perseid meteor shower', season: 'every year in mid-August',
     parent: 'comet 109P/Swift–Tuttle',
+    nights: 'Even when the peak falls in your daytime, the nights before and after still bring many meteors.',
     feature: 'The shower is reliable every year, and in the Northern Hemisphere it comes on mild summer nights. The radiant is already up in the evening and climbs toward dawn, so the best hours are from after midnight until the sky starts to brighten. From the Southern Hemisphere the radiant stays low or below the horizon, so fewer meteors are seen.' },
   geminids: { name: MS.geminids.en, long: 'Geminid meteor shower', season: 'every year in mid-December',
     parent: 'asteroid 3200 Phaethon, which is thought to have been active like a comet in the past',
+    nights: 'Even when the peak falls in your daytime, the nights before and after still bring many meteors.',
     feature: 'It is one of the richest showers of the year. The radiant is up almost all night, so you can watch from evening until dawn. In the Northern Hemisphere it comes in one of the coldest times of year, so dress warmly.' },
   quadrantids: { name: MS.quadrantids.en, long: 'Quadrantid meteor shower', season: 'every year in early January',
     parent: 'not settled yet; asteroid 2003 EH1 is the leading candidate',
+    nights: 'The strongest part of the peak lasts only a few hours. If it falls in your daytime, you see few meteors.',
     feature: 'Its peak is short, and the count changes a lot from year to year. It is named after Quadrans Muralis, a constellation no longer in use; the radiant lies near the border of Boötes and Draco. The radiant climbs after midnight, and the best time is before dawn.' },
   orionids: { name: 'Orionids', season: 'late October' },
   leonids: { name: 'Leonids', season: 'mid-November' },
@@ -333,7 +336,7 @@ ${sources(O.MOON_PHASES.map(r => r.src))}`;
 <p class="lead">The ${s.name} are one of the three major annual meteor showers, peaking ${s.season}. ${esc(s.feature)}</p>
 <h2>When is the peak?</h2>
 ${meteorCards(live, false, when)}
-<p>The peak time shifts a little each year. The prediction above is from NAOJ, based on IMO predictions. Even when the peak falls in your daytime, the nights before and after still bring many meteors.</p>
+<p>The peak time shifts a little each year. The prediction above is from NAOJ, based on IMO predictions. ${esc(s.nights)}</p>
 ${one('div', e => `<a class="cta"${when(e)} href="${e.link}">See the ${yearOf(e)} peak-night sky →</a>`)}
 <h2>Where should I look?</h2>
 <p>Meteors seem to shoot out from one point in the sky, the radiant. The ${s.name} radiant is ${C.SHOWERS[id].cons.length > 1 ? 'near the border of ' : 'in '}${radiant}. Meteors appear all over the sky, not only near the radiant, so take in as much sky as you can.</p>
@@ -393,9 +396,10 @@ ${sources(all.map(e => e.src[0]))}`;
 <p class="lead">Times in hours:minutes (JST) from NAOJ’s Rekiyōkō; magnitude ${ex.tokyo.mag}. A lunar eclipse happens at the same moment everywhere; you can see it if the Moon is above your horizon then.</p>` : '';
     const body = `${crumbs('Lunar eclipses')}
 <h1>Lunar eclipse calendar<small>Dates to 2030, and whether each can be seen from Japan</small></h1>
-${nextBox([]).replace('</div>', `<div><span class="chip">Next lunar eclipse visible from Japan</span> <span data-next="moon-eclipse-jp">${esc(nx ? `${jstDateLabel(nx.date)} (JST): ${nx.title}` : '')}</span></div><div data-empty=""><span class="chip">Next total lunar eclipse</span> ${C.totalMoons(jstDateLabel, ' (in most of Japan the Moon sets before totality)')}</div></div>`)}
+${nextBox([]).replace('</div>', `<div><span class="chip">Next lunar eclipse visible from Japan</span> <span data-next="moon-eclipse-jp">${esc(nx ? `${jstDateLabel(nx.date)} (JST): ${nx.title}` : '')}</span></div><div data-empty=""><span class="chip">Next total lunar eclipse</span> ${C.totalMoons(d => `${jstDateLabel(d)} (JST)`, ' (in most of Japan the Moon sets before totality)')}</div></div>`)}
 ${C.townTables('moon', 'en')}
 ${eclipseTable('moon')}
+<p>${JST_NOTE}</p>
 <p>Lunar eclipses from ${O.ECLIPSES[0].date.slice(0, 4)} to 2030. Through 2027 the list follows NAOJ’s Rekiyōkō; later years come from NAOJ’s eclipse database (dates and visibility near Japan). Times (JST) and what each town sees are from <a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsex_l.cgi">NAOJ’s local eclipse predictions</a> (in Japanese), checked on ${O.STAGES_CHECKED}. Like NAOJ, it leaves out penumbral eclipses, when the Moon only dims slightly. For where else an eclipse can be seen, see ${nasa}.</p>
 <h2>What is a lunar eclipse?</h2>
 <p>The Sun, Earth and Moon line up in that order, and the Moon passes into Earth’s shadow. It happens only at full moon. In a partial eclipse, part of the Moon is in the shadow; in a total eclipse, all of it is. During totality the Moon does not go black but turns a dark coppery red, because a little red light bends through Earth’s atmosphere and reaches it.</p>
@@ -415,6 +419,7 @@ ${sources(O.ECLIPSES.filter(e => e.body === 'moon').map(e => e.src))}`;
 ${nextBox([]).replace('</div>', `<div><span class="chip">Next solar eclipse visible from Japan</span> <span data-next="sun-eclipse-jp">${esc(nx ? `${jstDateLabel(nx.date)} (JST): ${nx.title}` : '')}</span></div></div>`)}
 ${C.townTables('sun', 'en')}
 ${eclipseTable('sun')}
+<p>${JST_NOTE}</p>
 <p>Solar eclipses from ${O.ECLIPSES[0].date.slice(0, 4)} to 2030. Through 2027 the list follows NAOJ’s Rekiyōkō; later years come from NAOJ’s eclipse database (dates and visibility near Japan, judged over a slightly wide area). Times (JST) and what each town sees are from <a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/eclipsex_s.cgi">NAOJ’s local eclipse predictions</a> (in Japanese), checked on ${O.STAGES_CHECKED}. For where else an eclipse can be seen, see ${nasa}.</p>
 <h2>What is a solar eclipse?</h2>
 <p>The Sun, Moon and Earth line up in that order, and the Moon hides the Sun. It happens only at new moon. In a partial eclipse the Moon hides part of the Sun; in a total eclipse, all of it. When the Moon looks a little smaller than the Sun, a ring of Sun is left: an annular eclipse. A total or annular eclipse is seen only along the narrow path of the Moon’s shadow; around it, a wide area sees a partial eclipse.</p>
@@ -464,11 +469,12 @@ ${sources(rows.map(e => e.src[0]))}`;
 <li>Open Time to move by hours, days or months, or to fast-forward.</li>
 <li>Tap Moon phase for the Moon’s phase, age and how much of it is lit.</li>
 </ul>
+<p><b>Never look at the Sun directly</b>, with or without binoculars or a telescope. It damages your eyes.</p>
 <p>For a paper version to take outside, <a href="planisphere/">print a planisphere</a> for your latitude.</p>
 <h2>Works for any place on Earth</h2>
 <p>Positions are calculated from your latitude, longitude and time, so the sky is right for any place. City times use that city’s time zone. For your location or typed coordinates, times use your device’s time zone.</p>
 <h2>Accuracy</h2>
-<p>The sky shows about 3,300 real stars down to magnitude 5.6, adjusted for precession. The Sun, Moon and five naked-eye planets come from orbital formulas, and the Moon includes parallax. Moon and planet positions are within a few arcminutes, fine for naked-eye viewing. The planet formulas are meant for 1800–2050. Atmospheric refraction, Uranus, Neptune, comets and satellites are not shown.</p>
+<p>The sky shows about 3,300 real stars down to magnitude 5.6, adjusted for precession. The Sun, Moon and five naked-eye planets come from orbital formulas, and the Moon includes parallax. The Moon, Mercury, Venus and Mars are within a few arcminutes. Jupiter and Saturn can be off by about 10 arcminutes, a third of the Moon’s width. That is fine for naked-eye viewing. The planet formulas are meant for 1800–2050. Atmospheric refraction, Uranus, Neptune, comets and satellites are not shown.</p>
 <h2>What is in English</h2>
 <p>Constellation names are the official IAU names. Star names follow the IAU Working Group on Star Names. Constellation myths, the constellation guide and the kids’ hiragana mode are in Japanese only for now.</p>
 <h2>Sources</h2>
