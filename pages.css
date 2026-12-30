@@ -111,6 +111,7 @@ h3{font-size:16px;margin:24px 0 6px;}
 /* 表記の一覧の種類の見出し: h1 の直後なので段は h2、見た目は h3 と同じ（Lighthouse heading-order） */
 h2.hyoki-h{font-family:inherit;color:inherit;font-weight:700;font-size:16px;letter-spacing:0;margin:24px 0 6px;padding-bottom:0;border-bottom:0;}
 p{margin:0 0 14px;}
+:where(main) :where(ul,ol){padding-left:1.4em;}   /* 箇条の点・番号を本文の幅の中に */
 .lead{color:var(--ink-dim);font-size:16px;}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 18px;}
 .chip{font-size:12px;padding:3px 11px;border-radius:999px;border:1px solid var(--edge);color:var(--ink-dim);}
@@ -135,7 +136,13 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--edge);verti
 th{color:var(--ink-dim);font-weight:400;font-size:12.5px;}
 td.num{font-variant-numeric:tabular-nums;white-space:nowrap;}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 6px currentColor;}
-.scroll{overflow-x:auto;}
+.scroll{overflow-x:auto;position:relative;}   /* relative: 中の読み上げ用の字が、頁の横幅を広げない */
+/* 狭い画面では、列を縮めずに横へ送る。満月・新月の表は列が短いので、詰めて全部見せる */
+@media (max-width:560px){
+  .scroll>table:not(:has([data-kind="full"],[data-kind="new"])){min-width:520px;}
+  .scroll>table:has([data-kind="full"],[data-kind="new"]) :is(th,td){padding-inline:5px;}
+  .scroll>table:has([data-kind="full"],[data-kind="new"]) td:first-child{word-break:keep-all;}
+}
 
 ul.cards{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;}
 ul.cards a{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--edge);border-radius:12px;
@@ -168,6 +175,7 @@ footer.site a{color:var(--ink-dim);}
 .box.warn{border-color:rgba(255,140,120,.6);background:rgba(255,120,100,.08);line-height:1.8;}
 .box.warn b{color:#ffb3a3;font-family:var(--sans);letter-spacing:.02em;}
 nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:6px 0 4px;}
+nav.toc a{display:inline-flex;align-items:center;min-height:28px;}
 .month h2{margin-top:30px;}
 ul.evlist{list-style:none;padding:0;margin:0;}
 .ev{display:grid;grid-template-columns:7.2em 1fr;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--edge);}
@@ -268,7 +276,7 @@ td.variant{color:var(--ink-dim);}
 .kz-find select{font:inherit;font-size:14px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:4px 8px;}
 tr:target{background:rgba(240,200,110,.1);}
 
-table.gods{min-width:760px;} table.kz-table{min-width:620px;} table.els{min-width:600px;}
+table.gods{min-width:760px;} table.kz-table{min-width:620px;} table.els{min-width:600px;} table.wakusei{min-width:620px;} table.wakusei td:nth-child(-n+3){white-space:nowrap;}
 .scroll{-webkit-overflow-scrolling:touch;}
 details.kz-all{margin:18px 0;} details.kz-all summary{cursor:pointer;color:var(--line);font-family:var(--serif);font-size:17px;}
 

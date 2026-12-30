@@ -121,6 +121,20 @@ function gnomonic(c0, raH, decD) {
   const eta = (Math.cos(c0.dec) * Math.sin(d) - Math.sin(c0.dec) * Math.cos(d) * Math.cos(da)) / cosc;
   return [-xi, -eta];
 }
+/** 星の名前の <text>。置き場は星の右下。図の外に出る時と、先に置いた名前に重なる時は、左・右上・左上・右のもっと下・左のもっと下の順に空いた所へ（どこも空かなければ右下のまま） */
+const NAME_PX = 19;
+function starNames(list, w, h) {
+  const boxes = [];
+  return list.map(({ t, x, y }) => {
+    const tw = [...t].reduce((n, ch) => n + (/[\x00-\x7f]/.test(ch) ? 0.6 : 1), 0) * NAME_PX;
+    const spots = [[1, 6], [-1, 6], [1, -20], [-1, -20], [1, 30], [-1, 30]].map(([side, dy]) => ({ side, dy, box: [side > 0 ? x + 10 : x - 10 - tw, y + dy - NAME_PX, tw, NAME_PX + 4] }));
+    const free = ({ box: b }) => b[0] >= 2 && b[0] + b[2] <= w - 2 && b[1] >= 2 && b[1] + b[3] <= h - 2
+      && !boxes.some(o => b[0] < o[0] + o[2] && o[0] < b[0] + b[2] && b[1] < o[1] + o[3] && o[1] < b[1] + b[3]);
+    const s = spots.find(free) || spots[0];
+    boxes.push(s.box);
+    return `<text x="${(x + 10 * s.side).toFixed(1)}" y="${(y + s.dy).toFixed(1)}"${s.side < 0 ? ' text-anchor="end"' : ''}>${esc(t)}</text>`;
+  }).join('');
+}
 function chartSvg(c, { w = 640, h = 420, labels = true, faint = 5.0, id = c.id } = {}) {
   const c0 = center(c);
   const pts = c.ss.map(s => gnomonic(c0, s[0], s[1]));
@@ -144,12 +158,11 @@ function chartSvg(c, { w = 640, h = 420, labels = true, faint = 5.0, id = c.id }
   const main = c.ss.map((s, i) => s[6]
     ? `<circle cx="${X(pts[i])}" cy="${Y(pts[i])}" r="${labels ? 14 : 6}" fill="url(#g-${id})"/>`
     : `<circle cx="${X(pts[i])}" cy="${Y(pts[i])}" r="${sr(s[2]).toFixed(2)}" fill="${bvColor(s[3] ?? 0.3)}"/>`).join('');
-  const names = labels ? c.ss.map((s, i) => s[4]
-    ? `<text x="${(+X(pts[i]) + 10).toFixed(1)}" y="${(+Y(pts[i]) + 6).toFixed(1)}">${esc(s[4].split('（')[0])}</text>` : '').join('') : '';
+  const names = labels ? starNames(c.ss.map((s, i) => s[4] && { t: s[4].split('（')[0], x: +X(pts[i]), y: +Y(pts[i]) }).filter(Boolean), w, h) : '';
   return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(c.jp)}の星図"><defs><radialGradient id="g-${id}"><stop offset="0" stop-color="#cfd8ff" stop-opacity=".8"/><stop offset="1" stop-color="#cfd8ff" stop-opacity="0"/></radialGradient></defs>`
     + `<rect width="${w}" height="${h}" fill="#050814"/>${bg}`
     + `<g stroke="#7fd4e8" stroke-opacity=".55" stroke-width="${labels ? 1.3 : 1}">${lines}</g>${main}`
-    + (names ? `<g fill="#e8ecf7" fill-opacity=".85" font-size="19" font-family="sans-serif">${names}</g>` : '') + `</svg>`;
+    + (names ? `<g fill="#e8ecf7" fill-opacity=".85" font-size="${NAME_PX}" font-family="sans-serif">${names}</g>` : '') + `</svg>`;
 }
 
 /* ---------------- 見ごろの計算（東京・夜9時） ---------------- */

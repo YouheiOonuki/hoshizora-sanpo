@@ -160,7 +160,7 @@ function subscribeBox() {
 <p>新月・上弦・満月・下弦、流星群の極大、日食・月食を、スマホやパソコンのカレンダーで購読できます。国立天文台の発表を見て予定を足すと、登録したカレンダーにも入ります。</p>
 <p><a class="btn" href="webcal://${ICS_PATH}">カレンダーに登録する</a></p>
 <p><label for="ics-url">URL（Google カレンダーの「URL で追加」に貼る）</label><br><input id="ics-url" type="text" readonly value="https://${ICS_PATH}" onfocus="this.select()"></p>
-<p class="lead"><a href="../../calendar-help.html">Google カレンダー・iPhone・Outlook での登録のしかた</a>。データは CC0 で、各予定の説明に出典があります。</p>
+<p class="lead"><a href="../../calendar-help.html">Google カレンダー・iPhone・Outlook での登録のしかた。</a>データは CC0 で、各予定の説明に出典があります。</p>
 </section>`;
 }
 
@@ -278,7 +278,7 @@ ${sourceList(O.MOON_PHASES.map(r => r.src), esc)}`;
     const r = e.rec, s = SHOWERS[e.shower];
     const peak = `${dayLabel(r.peak)}${r.peak.length > 10 ? ' ' + timeLabel(r.peak) + 'ごろ' : 'ごろ'}`;
     return `<div class="box mcard"${when(e)} data-kind="meteor" data-summary="${esc(summaryOf(e))}">
-  <div class="mcard-h">${withName ? `<a href="./${s.page ? s.page + '.html' : '#' + e.shower}">${esc(s.name)}</a>　` : ''}<b>${peak}</b> に極大</div>
+  <div class="mcard-h">${withName ? `<a href="./${s.page ? s.page + '.html' : 'meteor-showers.html#' + e.shower}">${esc(s.name)}</a>　` : ''}<b>${peak}</b> に極大</div>
   <dl class="info"><dt>見ごろ</dt><dd>${esc(r.best)}</dd><dt>流星数のめやす</dt><dd>${esc(r.rate)}</dd><dt>月の条件</dt><dd>${esc(r.moon)}</dd></dl>
   <a href="${skyLink(e.view, e.look)}">見ごろの星空をプラネタリウムで見る →</a>
 </div>`;
