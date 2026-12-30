@@ -94,6 +94,7 @@ table{border-collapse:collapse;width:100%;max-width:760px;font-variant-numeric:t
 th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--sen);vertical-align:top;font-weight:400;}
 thead th{font-size:14px;color:var(--usu);}
 tbody th{white-space:nowrap;}
+.roku .uchi th{padding-left:1em;}
 td span{display:inline-block;margin-right:10px;white-space:nowrap;}
 .cap{margin-top:6px;font-size:14px;line-height:1.55;color:var(--usu);}
 summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;}
@@ -107,6 +108,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
 footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
 .narabi{display:none;}
 
+@media (min-width:981px) and (max-width:1180px){.kazu .k-shita p b{font-size:32px;}.kazu .k-shita li{min-height:24px;}.kazu .k-nashi{margin-top:4px;padding-top:3px;}}
 /* 幅の狭い画面 */
 @media (max-width:980px){
   h1{font-size:20px;}

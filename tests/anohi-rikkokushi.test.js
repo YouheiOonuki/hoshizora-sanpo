@@ -28,7 +28,7 @@ test('記事の無い 4 件の日付・書・食分・時刻が、下調べの�
 test('記事の字: どの件にも日食の字と、その日の干支が在る（794 年だけは底本が癸未）。日付の月と、書の期間が合う', () => {
   for (const r of J(() => true)) { assert.match(r.honbun, /日(有蝕(之)?|蝕無光|蝕十五分之)/, r.iso); if (r.iso !== '794-05-04') assert.ok(r.honbun.includes(r.kan.slice(0, 2)), r.iso); assert.equal(/朔/.test(r.kan), /月1日$/.test(r.wareki), r.iso); assert.ok(r.iso >= r.s0.from && r.iso < r.s0.to, r.iso); }
   assert.equal(by['794-05-04'].honbun, '四月癸未朔。日有蝕。'); assert.equal(by['873-07-28'].honbun, '秋七月癸亥朔。日蝕無光。虧昃如月初生。自午至未乃復。'); assert.equal(S.moto(by['792-11-19']), '日本後紀の逸文（日本紀略）'); assert.equal(S.moto(by['877-05-17']), '日本三代実録 巻31');
-  assert.equal(J((r) => r.sho === 0 && !r.maki).length, 17); assert.ok(J((r) => r.sho > 0).every((r) => r.maki)); assert.match(text, /20件のうち17件は本文が失われ/);
+  assert.equal(J((r) => r.sho === 0 && !r.maki).length, 17); assert.ok(J((r) => r.sho > 0).every((r) => r.maki)); assert.match(html, /<tr class="uchi"><th scope="row">うち逸文<\/th><td><\/td><td>17<\/td>/);
 });
 test('画面の数が、計算の数と同じ', () => {
   const K = S.KAZU; assert.deepEqual(K, { kiji: 89, kaketa: 34, yoru: 34, hiru: 19, nashi: 2, nai: 4 }); assert.equal(K.kaketa + K.yoru + K.hiru + K.nashi, K.kiji);
@@ -36,8 +36,10 @@ test('画面の数が、計算の数と同じ', () => {
   const y = (L) => L.map((r) => r.y).join('・'); assert.ok(text.includes(`欠けた${y(J((r) => r.j.rising || r.j.setting))}年の7件は`)); assert.deepEqual(J((r) => r.j.mag < .1).map((r) => r.iso), ['829-11-30', '867-06-06']); assert.match(text, /829年・867年6月の2件は、食分が0\.1より小さい/);
 });
 test('六国史の表: 前の 2 書は、それぞれのページの計算の数。後の 4 書は、このページの数', () => {
-  const T = [...html.matchAll(/<tr><th scope="row">(?:<a [^>]*>)?([^<]+)(?:<\/a>)?<\/th><td>[^<]*<\/td><td>(\d+)<\/td><td>(\d+)<\/td><td>(\d+)<\/td><td>(\d+)<\/td><\/tr>/g)].map((m) => [m[1], ...m.slice(2).map(Number)]), N = require('../anohi/nihonshoki/sora.js'), Z = require('../anohi/shokunihongi/sora.js').KAZU, k = N.L.map((r) => N.judge(r).kind), c = (f) => k.filter(f).length;
-  assert.deepEqual(T, [['日本書紀', k.length, c((x) => x === 'mieru'), c((x) => ['hiru', 'yoru', 'yama'].includes(x)), c((x) => x === 'nashi')], ['続日本紀', Z.kiji, Z.kaketa, Z.yoru + Z.hiru, Z.nashi], ...S.SHO.map((s, i) => [['日本後紀', '続日本後紀', '文徳実録', '三代実録'][i], s.kiji, s.kaketa, s.mienai, s.nashi])]); for (const t of T) assert.equal(t[1], t[2] + t[3] + t[4], t[0]);
+  const T = [...html.matchAll(/<tr(?: class="uchi")?><th scope="row">(?:<a [^>]*>)?([^<]+)(?:<\/a>)?<\/th><td>[^<]*<\/td><td>(\d+)<\/td><td>(\d+)<\/td><td>(\d+)<\/td><td>(\d+)<\/td><\/tr>/g)].map((m) => [m[1], ...m.slice(2).map(Number)]), N = require('../anohi/nihonshoki/sora.js'), Z = require('../anohi/shokunihongi/sora.js').KAZU, k = N.L.map((r) => N.judge(r).kind), c = (f) => k.filter(f).length;
+  assert.deepEqual(T, [['日本書紀', k.length, c((x) => x === 'mieru'), c((x) => ['hiru', 'yoru', 'yama'].includes(x)), c((x) => x === 'nashi')], ['続日本紀', Z.kiji, Z.kaketa, Z.yoru + Z.hiru, Z.nashi], ...S.SHO.flatMap((s, i) => [[['日本後紀', '続日本後紀', '文徳実録', '三代実録'][i], s.kiji, s.kaketa, s.mienai, s.nashi], ...(i ? [] : [['うち本文', true], ['うち逸文', false]].map(([n, h]) => { const q = J((r) => r.sho === 0 && !!r.maki === h).map((r) => r.j.kind), c = (...k) => q.filter((x) => k.includes(x)).length; return [n, q.length, c('kaketa'), c('yoru', 'hiru'), c('nashi')]; }))])]);
+  const hyo = (s) => /<table class="roku">[^]*?download>[^\n]*/.exec(s)[0].replace(/<\/?a\b[^>]*>/g, ''); for (const a of ['nihonshoki', 'shokunihongi']) assert.equal(hyo(fs.readFileSync(path.join(ROOT, 'anohi', a, 'index.html'), 'utf8')), hyo(html), a);
+  for (const t of T) assert.equal(t[1], t[2] + t[3] + t[4], t[0]);
 });
 /* 49・38・31 は、NASA の表の 792〜887 年の食を全部計算した下調べの数（Q-2851）。記事の数はここで数える */
 test('夜の日食の記事の数: 831 年 3 月まで 2 件、861 年まで 12 件、887 年まで 20 件', () => {
@@ -63,6 +65,12 @@ test('説は、名・題・年・ページつきで論文の節にだけ書く�
 test('リンクと絵の先が在る。前の 2 書のページから、文の中のリンクが 1 本ずつ在る', () => {
   for (const a of ['shokunihongi', 'nihonshoki']) assert.equal((fs.readFileSync(path.join(ROOT, 'anohi', a, 'index.html'), 'utf8').match(/<a href="\.\.\/rikkokushi\/">[^<]/g) || []).length, 1, a);
   for (const [, u] of html.matchAll(/(?:href|src)="(\.[^"]+)"/g)) { const t = path.resolve(DIR, u); if (path.relative(ROOT, t).startsWith('..')) continue; assert.ok(fs.existsSync(u.endsWith('/') ? path.join(t, 'index.html') : t), u); } assert.ok(fs.existsSync(path.join(ROOT, 'anohi/og/rikkokushi.jpg')));
+});
+test('872 年 1 月 16 日: 日食は起きず、夕方に月と金星が近づく事までを書き、隠したとは書かない', () => { assert.match(text, /この日に日食は起きない。夕方、月と金星が0\.2°まで近づく計算になる。/); assert.doesNotMatch(text, /金星を隠/); });
+test('データの表 172 件: 書き出した結果とファイルが同じ。書ごとの数が画面の表と同じ', () => {
+  const B = require('../tools/build-nisshoku.js'), D = JSON.parse(B.read()), c = (b, k) => D.items.filter((r) => r.book === b && k(r)).length; assert.equal(B.output(), B.read()); assert.equal(D.license, 'CC0-1.0'); assert.equal(D.items.length, 172); assert.equal(D.items.filter((r) => r.lost_volume).length, 17);
+  assert.deepEqual(D.items.map((r) => r.date), D.items.map((r) => r.date).sort()); assert.doesNotMatch(B.read(), /NaN|undefined/);
+  for (const [b, n, k] of [['日本書紀', 11, 4], ['続日本紀', 72, 22], ['日本後紀', 20, 15], ['続日本後紀', 12, 7], ['日本文徳天皇実録', 10, 3], ['日本三代実録', 47, 9]]) assert.deepEqual([c(b, () => true), c(b, (r) => r.result === '都で欠けた')], [n, k], b); for (const r of D.items) assert.equal(r.magnitude != null, r.result === '都で欠けた', r.date);
 });
 test('外へ送らない・保存しない', () => { assert.doesNotMatch(fs.readdirSync(DIR).map(read).join('\n'), /localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon|innerHTML/); });
 test('都の絵の寺は、その年に在った物だけ。絵に出る 93 件の全部で確かめる', () => {
