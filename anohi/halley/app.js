@@ -60,7 +60,7 @@
         if (k > 16 && !mark && inside(p, 40)) mark = p; last = p;
       }
       x.globalAlpha = 1;
-      if (mark && last) { const s = last.x < c.x ? 1 : -1, W = sz * 4; put.push(s > 0 ? [mark.x, mark.y, mark.x + W + 16, mark.y + 26] : [mark.x - W - 16, mark.y, mark.x, mark.y + 26]); say(x, '尾の向き', mark.x + s * 10, mark.y + (last.y > c.y ? 18 : -8), sz, s > 0 ? 'left' : 'right', '#ffe08a', back); }
+      if (mark && last) { const s = last.x < c.x ? 1 : -1, W = sz * 4, my = mark.y + (last.y > c.y ? 18 : -8); put.push(s > 0 ? [mark.x, my - sz - 2, mark.x + W + 16, my + 6] : [mark.x - W - 16, my - sz - 2, mark.x, my + 6]); say(x, '尾の向き', mark.x + s * 10, my, sz, s > 0 ? 'left' : 'right', '#ffe08a', back); }
       if (m && o.gap < 45) { x.strokeStyle = 'rgba(255,251,233,.7)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(c.x, c.y); x.lineTo(m.x, m.y); x.stroke(); say(x, Math.round(o.gap) + '°', (c.x + m.x) / 2 + 10, (c.y + m.y) / 2 + 14, sz + 1, 'left', '#fffbe9', back); put.push([(c.x + m.x) / 2, (c.y + m.y) / 2 - 8, (c.x + m.x) / 2 + 48, (c.y + m.y) / 2 + 20]); }
     }
     // 月と太陽。実際より大きく描く
@@ -92,7 +92,7 @@
   }
   const paint = () => { stars(); ctx.clearRect(0, 0, G.w, G.h); draw(ctx); };
 
-  /* ---- 日付と時刻のつまみ。日付の図は、10 日ぶんの 0 時〜24 時を縦に並べ、暗い空に彗星が出ている間を金色にする ---- */
+  /* ---- 日付と時刻のつまみ。日付の図は、10 日ぶん（1222 年は 30 日ぶん。日付の字は 7 日おき）の 0 時〜24 時を縦に並べ、暗い空に彗星が出ている間を金色にする ---- */
   const HT = 104, Y0 = 6; let cells = '', GRID = {};
   const sky0 = (e) => mix([32, 44, 84], [178, 196, 206], ease((e + 14) / 16));
   function grid() { return GRID[N.id] ||= Array.from({ length: N.n }, (_, d) => Array.from({ length: 48 }, (_, k) => { const v = S.sky(N, d, k * 30 + 15); return { sun: v.sun.alt, on: v.comet.alt > 0 && v.dark }; })); }
@@ -100,7 +100,7 @@
     const c = $('g-day'), w = c.clientWidth, cw = w / N.n, y = (m) => Y0 + m / 1440 * HT; if (!w) return;
     if (cells !== N.id + w) {
       cells = N.id + w; c.textContent = ''; c.setAttribute('viewBox', `0 0 ${w} 134`);
-      grid().forEach((col, d) => { col.forEach((v, k) => el('rect', { x: (d * cw + 1).toFixed(2), y: y(k * 30).toFixed(2), width: (cw - 2).toFixed(2), height: (HT / 48 + .5).toFixed(2), fill: v.on ? KI : sky0(v.sun) }, c)); el('text', { x: ((d + .5) * cw).toFixed(1), y: 128, 'text-anchor': 'middle', 'data-d': d }, c, `${d ? '' : N.m + '/'}${N.d0 + d}`); });
+      grid().forEach((col, d) => { col.forEach((v, k) => el('rect', { x: (d * cw + 1).toFixed(2), y: y(k * 30).toFixed(2), width: (cw - 2).toFixed(2), height: (HT / 48 + .5).toFixed(2), fill: v.on ? KI : sky0(v.sun) }, c)); const D = S.date(N, d); if (cw > 24 || d % 7 === 1) el('text', { x: ((d + .5) * cw).toFixed(1), y: 128, 'text-anchor': 'middle', 'data-d': d }, c, `${d && cw > 24 && D.d > 1 ? '' : D.m + '/'}${D.d}`); });
       el('rect', { id: 'cur', y: Y0 - 3, width: cw + 2, height: HT + 6, fill: 'none', stroke: SUMI, 'stroke-width': 3, rx: 3 }, c); el('circle', { id: 'pin', r: 5.5, fill: KAMI, stroke: SUMI, 'stroke-width': 3 }, c);
     }
     $('cur').setAttribute('x', i * cw - 1); $('pin').setAttribute('cx', (i + .5) * cw); $('pin').setAttribute('cy', y(t)); for (const e of c.querySelectorAll('text')) e.classList.toggle('on', +e.dataset.d === i);

@@ -1,6 +1,6 @@
-"""837 年と 684 年のハレー彗星の位置の表を JPL Horizons から取り、anohi/halley/kidou.js と tests/fixtures/halley-horizons.json を書き出す。
+"""837 年・684 年・1222 年のハレー彗星の位置の表を JPL Horizons から取り、anohi/halley/kidou.js と tests/fixtures/halley-horizons.json を書き出す。
 使い方: python tools/build-halley.py
-・kidou.js … 3 時間ごと（世界時）の、都から見た J2000 の赤経・赤緯（光の届く時間を入れた位置）と距離。間は sora.js が補う
+・kidou.js … 3 時間ごと（世界時）の、その場所から見た J2000 の赤経・赤緯（光の届く時間を入れた位置）と距離。間は sora.js が補う
 ・fixtures … 1 時間ごとの方位・高さ（大気の浮き上がり無し）。sora.js の計算をこの値と照らす
 外への要求は 1.6 秒に 1 件"""
 import json, time, urllib.parse, urllib.request
@@ -9,7 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 API = 'https://ssd.jpl.nasa.gov/api/horizons.api?'
 NIGHTS = [('837', '90000015', '135.76,35.02,0.05', 'AD 837-Apr-07 12:00', 'AD 837-Apr-18 00:00'),
-          ('684', '90000013', '135.8206,34.4736,0.1', 'AD 684-Sep-03 06:00', 'AD 684-Sep-13 21:00')]
+          ('684', '90000013', '135.8206,34.4736,0.1', 'AD 684-Sep-03 06:00', 'AD 684-Sep-13 21:00'),
+          ('1222', '90000020', '139.55,35.32,0.02', 'AD 1222-Sep-06 06:00', 'AD 1222-Oct-07 00:00')]
 
 
 def ephemeris(cmd, site, start, stop, step, quantities):
@@ -37,9 +38,9 @@ for name, t in table.items():
     h = int(t['from_'].split(' ')[1][:2])
     lines.append(f"  {name}: {{ y: {int(y)}, m: {month[m]}, d: {int(d)}, h: {h}, step: 3, rows: {json.dumps(t['rows'], separators=(',', ':'))} }}")
 js = """'use strict';
-/* 生成物: tools/build-halley.py（JPL Horizons、1P/Halley の 837 年と 684 年の回帰。https://ssd.jpl.nasa.gov/horizons/）。
-   都から見た J2000 の赤経・赤緯（度）と距離（天文単位）。y・m・d・h（ユリウス暦、世界時）から step 時間ごと */
+/* 生成物: tools/build-halley.py（JPL Horizons、1P/Halley の 837 年・684 年・1222 年の回帰。https://ssd.jpl.nasa.gov/horizons/）。
+   平安京・飛鳥・鎌倉から見た J2000 の赤経・赤緯（度）と距離（天文単位）。y・m・d・h（ユリウス暦、世界時）から step 時間ごと */
 const KIDOU = {
 """ + ',\n'.join(lines) + "\n};\nif (typeof module !== 'undefined') module.exports = KIDOU;\n"
 (ROOT / 'anohi/halley/kidou.js').write_bytes(js.encode())
-(ROOT / 'tests/fixtures/halley-horizons.json').write_bytes((json.dumps({'source': 'JPL Horizons, 1P/Halley (837: 90000015, 684: 90000013). [UT, azimuth, elevation (airless)]', **check}, separators=(',', ':')) + '\n').encode())
+(ROOT / 'tests/fixtures/halley-horizons.json').write_bytes((json.dumps({'source': 'JPL Horizons, 1P/Halley (837: 90000015, 684: 90000013, 1222: 90000020). [UT, azimuth, elevation (airless)]', **check}, separators=(',', ':')) + '\n').encode())

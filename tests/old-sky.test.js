@@ -55,7 +55,7 @@ test('古典の空の頁の全部の場面で、同じ日付・時刻・場所�
 });
 test('古典の空の場所の座標が、各頁の場所と同じ（0.004° の内）', () => {
   const S = (n) => require(`../anohi/${n}/sora.js`), of = (id) => Dt.LOCS_OLD.find((l) => l.id === id), t = S('tosa'), M = S('shokunihongi').MIYAKO, m = (id) => M.find((q) => q.id === id), pt = (d, id) => { const p = t.PTS[d][t.find(d, id)]; return { lat: p.la, lon: p.lo }; };
-  const P = { kyoto: S('meigetsuki').PLACE, nara: m('heijo'), fujiwara: m('fujiwara'), kuni: m('kuni'), nagaoka: m('nagaoka'), hirokawa: S('saigyo').PLACE, maya: S('nanohana').PLACE, azuchi: S('honnoji').PLACES.azuchi, mizushima: S('mizushima').P, maehama: pt(8, 'maehama'), murotsu: pt(20, 'murotsu'), ...S('araumi').PLACES, huangzhou: S('sekiheki').PLACE };
+  const P = { kyoto: S('meigetsuki').PLACE, nara: m('heijo'), fujiwara: m('fujiwara'), kuni: m('kuni'), nagaoka: m('nagaoka'), hirokawa: S('saigyo').PLACE, maya: S('nanohana').PLACE, kamakura: S('halley').NEN[1222], azuchi: S('honnoji').PLACES.azuchi, mizushima: S('mizushima').P, maehama: pt(8, 'maehama'), murotsu: pt(20, 'murotsu'), ...S('araumi').PLACES, huangzhou: S('sekiheki').PLACE };
   for (const [id, p] of Object.entries(P)) { assert.ok(Math.abs(of(id).lat - p.lat) < .004 && Math.abs(of(id).lon - p.lon) < .004, id); }
   assert.deepEqual(Dt.LOCS_OLD.map((l) => l.id).filter((id) => !P[id]), ['asuka']);
   assert.equal(new Set(PLACES.concat(Dt.LOCS_WORLD).map((l) => l.id)).size, PLACES.length + Dt.LOCS_WORLD.filter((l) => !PLACES.includes(l)).length, 'id は重ならない');

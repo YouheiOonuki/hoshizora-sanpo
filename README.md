@@ -77,8 +77,8 @@
 | `tools/build-nisshoku.js` | 六国史の日食の記事 172 件の表（`data/nisshoku.json`、CC0）を、日本書紀・続日本紀・日本後紀〜三代実録の 3 ページの計算から書き出す |
 | `tests/anohi-rikkokushi.test.js` | 89 件の分類・食分・時刻と、記事の無い 4 件を、下調べの表（`tests/fixtures/rikkokushi-*`）と照合。六国史の表（3 ページで同じか）、`data/nisshoku.json`、国立天文台の値、記事の字、画面の字の数、絵の寺の年 |
 | `anohi/mizushima/`（`sora.js`・`ku.js`・`app.js`・`mizushima.css`・`index.html`） | 水島の戦いの日（1183-11-17、ユリウス暦）の日食と、空の明るさ。残る光（隠れていない面積）と、晴れた空の照度（米海軍天文台 Circular No. 171 の式）が同じになる夕方の時刻を並べる。`?t=1143` で時刻を渡す。絵の明るさは照度の対数。保存しない |
-| `anohi/halley/`（`kidou.js`・`sora.js`・`app.js`・`halley.css`・`index.html`） | 837 年（平安京）と 684 年（飛鳥）のハレー彗星。`kidou.js` は `tools/build-halley.py` が JPL Horizons から作る 3 時間ごとの位置。記事の字の札 4 つと、日付・時刻のつまみ。尾は太陽の反対側の向きだけを描く（長さは出さない）。`?d=0837-04-12&t=1900`（ユリウス暦・地方時）で渡す。保存しない |
-| `tests/anohi-halley.test.js` | 1 時間ごとの方位・高さを Horizons の値（`tests/fixtures/halley-horizons.json`）と照合、記事の 4 つの夜の彗星と月、画面の数字、書かない事 |
+| `anohi/halley/`（`kidou.js`・`sora.js`・`app.js`・`halley.css`・`index.html`） | 837 年（平安京）・684 年（飛鳥）・1222 年（鎌倉、吾妻鏡）のハレー彗星。`kidou.js` は `tools/build-halley.py` が JPL Horizons から作る 3 時間ごとの位置。記事の字の札 8 つと、日付・時刻のつまみ。尾は太陽の反対側の向きだけを描く（長さは出さない）。`?d=0837-04-12&t=1900`（ユリウス暦・地方時）で渡す。保存しない |
+| `tests/anohi-halley.test.js` | 1 時間ごとの方位・高さを Horizons の値（`tests/fixtures/halley-horizons.json`）と照合、記事の 8 つの夜の彗星と月、画面の数字、書かない事 |
 | `tests/anohi-mizushima.test.js` | 食の時刻・食分・面積を国立天文台の値と照合、ΔT を変えた時の残る光、照度の式を元の資料の例と照合、日の入りとの換算、画面の数字 |
 | `tests/anohi-tosa.test.js` | 月の位置を JPL Horizons の値と、稜線の高さを別の式と照合、海か山かの答え、点の表、絵の字と拡大図の重なり、説の日付と人、出典の字、URL の日と点 |
 | `tests/anohi-saigyo.test.js` | 光っている面・高さ・方位を JPL Horizons の値と照合、満月の瞬間、亡くなった時刻と月の出、旧暦と今の暦、URL の日付 |
