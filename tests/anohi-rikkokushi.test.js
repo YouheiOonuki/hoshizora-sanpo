@@ -54,8 +54,8 @@ test('都: 794 年 11 月 18 日から平安京。座標は、大極殿遺址碑
   assert.deepEqual(['794-05-04', '795-04-24'].map((d) => by[d].m0.name), ['長岡京', '平安京']); assert.ok(S.L.every((r) => r.m0)); const h = S.MIYAKO.find((m) => m.id === 'heian'); near(h.lat, 35 + 1 / 60 + 8.9 / 3600, 1e-5, '緯度'); near(h.lon, 135 + 44 / 60 + 32 / 3600, 1e-5, '経度');
 });
 test('どの件の字にも壊れた値が無い。食の無い 2 件は、最も近い食の日付を出す', () => {
-  for (const r of S.L) { const w = S.words(r); assert.doesNotMatch(w.ans.join('') + w.sub + r.wareki, /NaN|undefined|null|-/, r.iso); } assert.equal(S.words(by['816-03-13']).sub, '最も近い日食は816年3月3日'); assert.equal(S.words(by['840-10-30']).sub, '食の最大は前の日の午後1時3分。太陽は南南西、高さ37°');
-  assert.deepEqual(S.words(by['873-07-28']), { ans: ['太陽の直径の', '89%', 'が欠けた'], sub: '午後0時39分に最大。太陽は南南西、高さ72°' });
+  for (const r of S.L) { const w = S.words(r); assert.doesNotMatch(w.ans.join('') + w.sub + r.wareki, /NaN|undefined|null|-/, r.iso); } assert.equal(S.words(by['816-03-13']).sub, '最も近い日食は816年3月3日'); assert.equal(S.words(by['840-10-30']).sub, '食の最大は前の日の午後1時3分（地方時）。太陽は南南西、高さ37°');
+  assert.deepEqual(S.words(by['873-07-28']), { ans: ['太陽の直径の', '89%', 'が欠けた'], sub: '午後0時39分（地方時）に最大。太陽は南南西、高さ72°' });
 });
 test('URL の ?d=: 在る日はその件、無い日と壊れた値は 873 年 7 月 28 日', () => { for (const d of [null, '', '873-07-29', '<b>', '__proto__']) assert.equal(S.L[S.parse(d)].iso, '873-07-28'); for (const r of S.L) assert.equal(S.parse(r.iso), r.i); });
 test('説は、名・題・年・ページつきで論文の節にだけ書く。議論の引用は底本の字', () => {
