@@ -1,0 +1,93 @@
+/* 837 年と 684 年のハレー彗星の空。見た目の方針:
+   1. 主役は夜の空の絵。記事の漢文は、縦書きの紙片にして絵の横（狭い画面では絵の下）に並べ、押すとその夜になる
+   2. 金色は彗星にだけ使う: 彗星・尾の向き・彗星のいる方角・彗星が夜空に出ている時間
+   3. 紙と墨は anohi/ のほかの頁と同じ。漢文だけ明朝 */
+:root{color-scheme:light;--kami:#f4ead3;--sumi:#2b2723;--usu:#645a4e;--sen:#cdbf9f;--ki:#efb81c;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif;--m:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","BIZ UDPMincho",serif;--x:clamp(16px,4.4vw,72px);}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--kami);color:var(--sumi);font:400 16px/1.65 var(--f);}
+a{color:inherit;text-underline-offset:3px;}
+:focus-visible{outline:3px solid var(--sumi);outline-offset:3px;}
+[hidden]{display:none !important;}
+.nw{white-space:nowrap;}
+.bar{padding:0 var(--x);}
+.bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;}
+.ttl,.lead{padding:0 var(--x) 8px;}
+.ttl h1{margin:0;font-size:24px;line-height:1.4;}
+.lead{max-width:1080px;}
+.lead p{margin:0;}
+.e{display:grid;grid-template-columns:minmax(0,1fr) auto;}
+.scene{position:relative;height:clamp(380px,calc(100vh - 400px),620px);overflow:hidden;background:#141d3d;}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.fuda{display:flex;flex-direction:row-reverse;gap:10px;padding:0 var(--x) 0 18px;}
+.fuda section{display:flex;flex-direction:column;}
+.fuda h2{margin:0 0 6px;font-size:14px;line-height:1.4;font-weight:700;}
+.fuda section>div{display:flex;flex-direction:row-reverse;gap:8px;flex:1;}
+.fuda section+section{padding-right:10px;border-right:1px solid var(--sen);}
+.fuda button{writing-mode:vertical-rl;flex:1;min-width:64px;min-height:230px;padding:14px 8px;border:1px solid var(--sen);border-radius:3px;background:#fbf5e5;color:var(--sumi);font:400 15px/1.5 var(--f);text-align:left;cursor:pointer;}
+.fuda b{display:block;font:700 26px/1.35 var(--m);letter-spacing:.06em;white-space:nowrap;}
+.fuda span{white-space:nowrap;}
+.fuda i{font-style:normal;text-combine-upright:all;}
+.fuda button:hover{border-color:var(--sumi);}
+.fuda button[aria-pressed=true]{background:#17214a;border-color:#17214a;color:#ffe08a;}
+.kumi{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.5fr);gap:4px 44px;padding:12px var(--x) 0;}
+.read p{margin:0;}
+.date b{display:block;font-size:clamp(26px,2.8vw,34px);line-height:1.3;}
+.date span{margin-right:12px;font-weight:700;}
+.read dl{display:grid;grid-template-columns:auto 1fr;gap:0 14px;margin:6px 0 0;}
+.read dt{font-weight:700;}
+.read dd{margin:0;font-variant-numeric:tabular-nums;}
+.read #yaku{margin-top:6px;font-weight:700;}
+.tsumami h2{margin:0;font-size:15px;line-height:1.6;}
+.tsumami h2 small{margin-left:12px;font-size:14px;font-weight:400;color:var(--usu);}
+.tsumami i{display:inline-block;width:12px;height:12px;margin-right:5px;background:var(--ki);vertical-align:-1px;}
+.strip{position:relative;touch-action:pan-y;}
+.strip svg{display:block;width:100%;height:100%;overflow:visible;}
+.strip text{font:400 14px var(--f);fill:var(--usu);font-variant-numeric:tabular-nums;}
+.strip text.on{fill:var(--sumi);font-weight:700;}
+.strip input{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;}
+.strip input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:100px;}
+.strip input::-moz-range-thumb{width:30px;height:100px;border:0;}
+.d{height:134px;}
+.t{height:62px;}
+.t input{left:-15px;width:calc(100% + 30px);}
+.strip:has(input:focus-visible){outline:3px solid var(--sumi);outline-offset:4px;}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.acts button{min-height:46px;padding:6px 18px;border:2px solid var(--sumi);border-radius:4px;background:var(--sumi);color:var(--kami);font:700 16px/1.3 var(--f);cursor:pointer;}
+.msg{min-height:26px;margin:4px 0 0;font-size:15px;overflow-wrap:anywhere;}
+.notes{padding:12px var(--x) 32px;max-width:1080px;}
+.notes h2{font-size:20px;margin:22px 0 8px;}
+.notes p{margin:0 0 8px;}
+.notes table{border-collapse:collapse;width:100%;}
+.notes th,.notes td{text-align:left;padding:10px 16px 10px 0;border-bottom:1px solid var(--sen);vertical-align:top;font-weight:400;}
+.notes thead th{font-size:15px;color:var(--usu);}
+.notes q{font:700 18px/1.6 var(--m);quotes:none;}
+.notes .cap{margin-top:8px;font-size:15px;}
+.notes ul{margin:0;padding-left:1.2em;font-size:15px;}
+.notes li{margin:0 0 6px;}
+footer{padding:12px var(--x) 28px;border-top:1px solid var(--sen);}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;}
+footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
+@media (max-width:899px){
+  .e{display:block;}
+  .fuda{gap:8px;padding:10px var(--x) 0;}
+  .fuda section:first-child{flex:3;}
+  .fuda section+section{flex:1;padding-right:8px;}
+  .fuda section>div{gap:6px;}
+  .fuda button{min-width:0;min-height:176px;padding:10px 4px;font-size:14px;}
+  .fuda b{font-size:21px;}
+  .kumi{display:block;}
+  .tsumami{margin-top:10px;}
+}
+@media (max-width:640px){
+  .ttl h1{font-size:20px;}
+  .lead{font-size:15px;}
+  .scene{height:clamp(330px,46vh,400px);}
+  .notes table,.notes tbody,.notes tr,.notes td{display:block;}
+  .notes thead{display:none;}
+  .notes td{border:0;padding:0;}
+  .notes tr{border-bottom:1px solid var(--sen);padding:10px 0;}
+  .notes td:first-child{font-weight:700;}
+}
+@media (max-width:360px){.fuda b{font-size:18px;}.ttl h1{font-size:18px;}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;}}
